@@ -195,7 +195,7 @@ export default function CandidatesPage() {
       if (importStatusData?.status && importStatusData.status !== "pending") {
         // Finished
         setIsPolling(false);
-        if (importStatusData.status === "completed") {
+        if (importStatusData.status) {
           toast.success(importStatusData.message ?? "Import completed successfully");
           setShowModal(false);
           setShowImportModal(false);
@@ -255,7 +255,7 @@ export default function CandidatesPage() {
       const result = !status ? await addCampusVendor(formdata) : await addImportVendor(formdata);
       if (result?.error) {
         // console.log("eww", result)
-        return toast.error(result?.error?.data?.detail ?? "Pls Fill Correct Info");
+        return toast.error(result?.error?.data?.detail?.message ?? "Pls Fill Correct Info");
       }
       // If import API returns an import ID, start polling
       const importIdFromResp = result?.data?.import_id;
