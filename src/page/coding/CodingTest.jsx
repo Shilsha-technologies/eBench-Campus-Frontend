@@ -698,7 +698,7 @@ export default function ExamPortal({
                             setModal("submitted");
                             setTimeout(() => {
                                 localStorage.clear();
-                                window.location.href = "/test-success";
+                                window.location.href = `${import.meta.env.BASE_URL}test-success`;
                             }, 1500);
 
                         } catch (err) {

@@ -136,7 +136,7 @@ export default function CandidatesPage() {
   const { data: countryData, isLoading: countryLoading } = useGetCountryDataQuery();
 
   if (error?.status === 401) {
-    window.location.href = "/login";
+    window.location.href = `${import.meta.env.BASE_URL}login`;
     localStorage.clear();
     return;
   }

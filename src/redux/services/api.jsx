@@ -1,5 +1,6 @@
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
 import toast from 'react-hot-toast';
+import { appPath } from '../../libs/appPath';
 
 // Base API instance
 export const base = import.meta.env.VITE_BASE_URL;
@@ -8,7 +9,8 @@ const baseQueryWith401Handling = async (args, api, extraOptions) => {
   // debugger;
   const result = await rawBaseQuery(args, api, extraOptions);
   let localValue = null
-  if ((result?.error?.status === 401 || result?.error?.status === 403) && (window.location.pathname !== "/login" && window.location.pathname !== '/admin-login' && window.location.pathname !== '/employee/login' && window.location.pathname !== '/record')) {
+  const currentPath = window.location.pathname.replace(import.meta.env.BASE_URL.replace(/\/$/, ''), '') || '/';
+  if ((result?.error?.status === 401 || result?.error?.status === 403) && (currentPath !== "/login" && currentPath !== '/admin-login' && currentPath !== '/employee/login' && currentPath !== '/record')) {
     // toast.error("Your session has expired. Please sign in again.")
     if (localStorage.getItem('role') == "sub_vendor") {
       localValue = "sub_vendor"
@@ -18,11 +20,11 @@ const baseQueryWith401Handling = async (args, api, extraOptions) => {
     // ✅ Redirect to login
     if (localValue == "sub_vendor") {
       setTimeout(() => {
-        window.location.replace("/employee/login");
+        window.location.replace(appPath("/employee/login"));
       }, 500)
     } else {
       setTimeout(() => {
-        window.location.replace("/");
+        window.location.replace(appPath("/"));
       }, 500)
     }
   }

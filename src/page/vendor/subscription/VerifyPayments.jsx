@@ -16,10 +16,10 @@ const ProcessingPayment = () => {
         const data = await res.json();
         // console.log("verify-data",data);
         if(data?.status==="failed"){
-             window.location.href = "/payment-failed"
+             window.location.href = `${import.meta.env.BASE_URL}payment-failed`
         }
         if (data.status === "paid") {
-          window.location.href = "/payment-success";
+          window.location.href = `${import.meta.env.BASE_URL}payment-success`;
         }
       } catch (err) {
         toast.error(err?.message??"Something went wrong.")

@@ -9,8 +9,12 @@ export const requestPermission = async () => {
         const permission = await Notification.requestPermission();
 
         if (permission === "granted") {
+            const serviceWorkerRegistration = await navigator.serviceWorker.register(
+                `${import.meta.env.BASE_URL}firebase-messaging-sw.js`
+            );
             const token = await getToken(messaging, {
-                vapidKey: VITE_KEY_PAIR
+                vapidKey: VITE_KEY_PAIR,
+                serviceWorkerRegistration
             });
 
             const detail = {
