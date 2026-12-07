@@ -192,8 +192,10 @@ export default function CandidatesPage() {
   useEffect(() => {
     let timer;
     if (isPolling && importId) {
+      console.log("isPolling",isPolling,importId,importStatusData);
       if (importStatusData?.status && importStatusData.status !== "pending") {
         // Finished
+
         setIsPolling(false);
         if (importStatusData.status) {
           toast.success(importStatusData.message ?? "Import completed successfully");
@@ -205,7 +207,11 @@ export default function CandidatesPage() {
       } else {
         // Continue polling after interval (5 seconds)
         timer = setTimeout(() => {
-          triggerImportStatus(importId);
+          triggerImportStatus(importId).then((res) => {
+            if(res?.error){
+              toast.error(res?.error?.data?.import?.message??"failed to add candidates")
+            }
+          })
         }, 5000);
       }
     }

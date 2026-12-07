@@ -14,6 +14,7 @@ import { store } from "./redux/store";
 import { StudentProvider } from "./context/StudentContext";
 import AssessmentManagement from "./page/admin/Assessment";
 import CodingTest from "./page/coding/CodingTest";
+import ComingSoon from "./libs/ComingSoon";
 
 /* =========================
   Lazy Loaded Layout
@@ -240,8 +241,8 @@ function App() {
                       </ProtectedRoute>
                     }
                   >
-                    <Route path="dashboard" element={<SuperAdminDashboard />} />
-                    <Route path="users" element={<StudentManagement />} />
+                    <Route path="dashboard" element={<ComingSoon feature="SuperAdmin Dashboard" />} />
+                    <Route path="users" element={<ComingSoon feature="Student Management" />} />
                     <Route path="campuses" element={<CampusManagement />} />
                     <Route path="campuses/:campusId" element={<CampusDetail />} />
                     <Route path="subscription" element={<SubscriptionList />} />

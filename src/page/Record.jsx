@@ -350,6 +350,8 @@ export default function RecordInterviewPage() {
   const location = useLocation();
   const candidateId = location?.state?.data ?? null;
   const [uploadTest, { isLoading }] = useUploadTestMutation();
+  const [showInstructionModal, setShowInstructionModal] = useState(true);
+  const [showInstructions, setShowInstructions] = useState(false);
 
   // console.log("local-video-ref", localVideoRef);
 
@@ -511,6 +513,146 @@ export default function RecordInterviewPage() {
   return (
     <>
       <Header />
+
+      {/* Instruction Modal */}
+      {showInstructionModal && (
+        <div className="fixed inset-0 z-100 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+          <div className="bg-white rounded-3xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+            <div className="p-6 border-b border-gray-100">
+              <h2 className="text-2xl font-bold text-[#0f5e87]">Interview Instructions</h2>
+              <p className="text-sm text-gray-500 mt-1">Please read these guidelines before starting your interview</p>
+            </div>
+
+            <div className="p-6 space-y-6">
+              {/* Camera Guidelines */}
+              <div className="bg-blue-50 rounded-2xl p-5">
+                <div className="flex items-center gap-3 mb-3">
+                  <div className="w-10 h-10 rounded-full bg-blue-500 flex items-center justify-center text-white text-xl">📷</div>
+                  <h3 className="text-lg font-semibold text-gray-800">Camera Setup Guidelines</h3>
+                </div>
+                <ul className="space-y-2 text-sm text-gray-700">
+                  <li className="flex items-start gap-2">
+                    <span className="text-blue-500 mt-1">✓</span>
+                    <span>Position your camera at eye level for a professional appearance</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <span className="text-blue-500 mt-1">✓</span>
+                    <span>Ensure good lighting on your face (avoid backlighting)</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <span className="text-blue-500 mt-1">✓</span>
+                    <span>Choose a quiet, well-lit room with minimal background distractions</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <span className="text-blue-500 mt-1">✓</span>
+                    <span>Keep your face clearly visible throughout the recording</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <span className="text-blue-500 mt-1">✓</span>
+                    <span>Test your camera before starting to ensure clear video quality</span>
+                  </li>
+                </ul>
+              </div>
+
+              {/* Audio Guidelines */}
+              <div className="bg-green-50 rounded-2xl p-5">
+                <div className="flex items-center gap-3 mb-3">
+                  <div className="w-10 h-10 rounded-full bg-green-500 flex items-center justify-center text-white text-xl">🎤</div>
+                  <h3 className="text-lg font-semibold text-gray-800">Audio Guidelines</h3>
+                </div>
+                <ul className="space-y-2 text-sm text-gray-700">
+                  <li className="flex items-start gap-2">
+                    <span className="text-green-500 mt-1">✓</span>
+                    <span>Use a headset or external microphone for best audio quality</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <span className="text-green-500 mt-1">✓</span>
+                    <span>Speak clearly and at a normal pace</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <span className="text-green-500 mt-1">✓</span>
+                    <span>Minimize background noise (close windows, turn off fans)</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <span className="text-green-500 mt-1">✓</span>
+                    <span>Complete the microphone test before proceeding</span>
+                  </li>
+                </ul>
+              </div>
+
+              {/* Introduction Guidelines */}
+              <div className="bg-purple-50 rounded-2xl p-5">
+                <div className="flex items-center gap-3 mb-3">
+                  <div className="w-10 h-10 rounded-full bg-purple-500 flex items-center justify-center text-white text-xl">👋</div>
+                  <h3 className="text-lg font-semibold text-gray-800">Introduction Guidelines</h3>
+                </div>
+                <ul className="space-y-2 text-sm text-gray-700">
+                  <li className="flex items-start gap-2">
+                    <span className="text-purple-500 mt-1">✓</span>
+                    <span>Start with your name and a brief professional greeting</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <span className="text-purple-500 mt-1">✓</span>
+                    <span>Mention your current role or educational background</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <span className="text-purple-500 mt-1">✓</span>
+                    <span>Share your key skills and areas of expertise</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <span className="text-purple-500 mt-1">✓</span>
+                    <span>Keep your introduction concise (2-3 minutes maximum)</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <span className="text-purple-500 mt-1">✓</span>
+                    <span>Speak naturally and confidently, maintain eye contact with camera</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <span className="text-purple-500 mt-1">✓</span>
+                    <span>Example: "Hi, I'm [Name]. I'm a [current role/student] with experience in [key skills]. I'm excited to discuss [relevant topic]..."</span>
+                  </li>
+                </ul>
+              </div>
+
+              {/* Recording Tips */}
+              <div className="bg-amber-50 rounded-2xl p-5">
+                <div className="flex items-center gap-3 mb-3">
+                  <div className="w-10 h-10 rounded-full bg-amber-500 flex items-center justify-center text-white text-xl">💡</div>
+                  <h3 className="text-lg font-semibold text-gray-800">Important Tips</h3>
+                </div>
+                <ul className="space-y-2 text-sm text-gray-700">
+                  <li className="flex items-start gap-2">
+                    <span className="text-amber-500 mt-1">✓</span>
+                    <span>Recording time limit: 2 minutes maximum</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <span className="text-amber-500 mt-1">✓</span>
+                    <span>You can pause and resume recording if needed</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <span className="text-amber-500 mt-1">✓</span>
+                    <span>Review your recording before uploading</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <span className="text-amber-500 mt-1">✓</span>
+                    <span>Use Google Chrome browser for best experience</span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+
+            <div className="p-6 border-t border-gray-100 flex justify-end gap-3">
+              <button
+                onClick={() => setShowInstructionModal(false)}
+                className="px-6 py-3 rounded-xl bg-[#0f5e87] text-white font-semibold hover:bg-[#1675a5] transition-colors"
+              >
+                I Understand, Let's Start
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       <div className="min-h-screen bg-linear-to-br pt-20 from-slate-50 via-white to-blue-50 p-6 flex items-center justify-center">
         <motion.div
           initial={{ opacity: 0, y: 18 }}
@@ -518,6 +660,8 @@ export default function RecordInterviewPage() {
           transition={{ duration: 0.45 }}
           className="w-full max-w-6xl bg-white rounded-3xl shadow-2xl p-8 relative overflow-hidden"
         >
+          
+
           <div className="grid grid-cols-12 gap-6">
             <div className="col-span-7 pr-4">
               <div className="mb-4 flex items-center justify-between">
@@ -548,6 +692,65 @@ export default function RecordInterviewPage() {
                     {transcript}
                     <span className="text-gray-400"> {interim}</span>
                   </p>
+                </div>
+              </div>
+              <div className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+                {/* Camera Guidelines */}
+                <div className="bg-blue-50 rounded-xl p-4">
+                  <div className="flex items-center gap-2 mb-2">
+                    <span className="text-xl">📷</span>
+                    <h4 className="font-semibold text-gray-800">Camera Setup</h4>
+                  </div>
+                  <ul className="space-y-1 text-xs text-gray-700">
+                    <li>• Position camera at eye level</li>
+                    <li>• Ensure good lighting on face</li>
+                    <li>• Choose quiet, well-lit room</li>
+                    <li>• Keep face clearly visible</li>
+                    <li>• Test camera before starting</li>
+                  </ul>
+                </div>
+
+                {/* Audio Guidelines */}
+                <div className="bg-green-50 rounded-xl p-4">
+                  <div className="flex items-center gap-2 mb-2">
+                    <span className="text-xl">🎤</span>
+                    <h4 className="font-semibold text-gray-800">Audio Guidelines</h4>
+                  </div>
+                  <ul className="space-y-1 text-xs text-gray-700">
+                    <li>• Use headset or external mic</li>
+                    <li>• Speak clearly at normal pace</li>
+                    <li>• Minimize background noise</li>
+                    <li>• Complete mic test first</li>
+                  </ul>
+                </div>
+
+                {/* Introduction Guidelines */}
+                <div className="bg-purple-50 rounded-xl p-4">
+                  <div className="flex items-center gap-2 mb-2">
+                    <span className="text-xl">👋</span>
+                    <h4 className="font-semibold text-gray-800">Introduction Tips</h4>
+                  </div>
+                  <ul className="space-y-1 text-xs text-gray-700">
+                    <li>• Start with name & greeting</li>
+                    <li>• Mention current role/education</li>
+                    <li>• Share key skills & expertise</li>
+                    <li>• Keep it concise (2-3 min)</li>
+                    <li>• Speak naturally & confidently</li>
+                  </ul>
+                </div>
+
+                {/* Important Tips */}
+                <div className="bg-amber-50 rounded-xl p-4">
+                  <div className="flex items-center gap-2 mb-2">
+                    <span className="text-xl">💡</span>
+                    <h4 className="font-semibold text-gray-800">Important Tips</h4>
+                  </div>
+                  <ul className="space-y-1 text-xs text-gray-700">
+                    <li>• Recording limit: 2 minutes</li>
+                    <li>• Can pause & resume</li>
+                    <li>• Review before uploading</li>
+                    <li>• Use Chrome for best experience</li>
+                  </ul>
                 </div>
               </div>
             </div>

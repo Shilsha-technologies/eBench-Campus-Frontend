@@ -185,178 +185,197 @@ export default function ResultsPage() {
 
   return (
     <div className="p-2 space-y-6">
-      <div>
-        <h2 className="text-xl font-bold text-gray-900">Test & Results</h2>
-        <p className="text-sm text-gray-500 mt-0.5">Monitor test attempts, scores and analytics</p>
-      </div>
-
-      <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
-        <StatCard label="Tests Sent" value={stats.sent} icon="📤" color="blue" />
-        <StatCard label="Completed" value={stats.completed} icon="✅" color="emerald" />
-        <StatCard label="Passed" value={stats.passed} icon="🏆" color="emerald" />
-        <StatCard label="Failed" value={stats.failed} icon="❌" color="rose" />
-        <StatCard label="Avg Score" value={`${stats.avgScore}/100`} icon="📊" color="indigo" />
-      </div>
-
-      {stats.completed > 0 && (
-        <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5">
-          <h3 className="font-semibold text-gray-900 mb-4">Score Distribution</h3>
-          <div className="flex h-6 rounded-full overflow-hidden gap-0.5">
-            <div className="bg-emerald-400 flex items-center justify-center text-white text-xs font-medium" style={{ width: `${(stats.passed / stats.completed) * 100}%` }}>
-              {stats.passed > 0 && `${stats.passed} Passed`}
-            </div>
-            <div className="bg-red-400 flex items-center justify-center text-white text-xs font-medium" style={{ width: `${(stats.failed / stats.completed) * 100}%` }}>
-              {stats.failed > 0 && `${stats.failed} Failed`}
-            </div>
+      {total === 0 ? (
+        <div className="flex flex-col items-center justify-center min-h-[60vh] space-y-6">
+          <div className="w-32 h-32 rounded-full bg-indigo-50 flex items-center justify-center">
+            <span className="text-6xl">📋</span>
           </div>
-          <div className="flex justify-between mt-2 text-xs text-gray-500">
-            <span>Pass rate: {Math.round((stats.passed / stats.completed) * 100)}%</span>
-            <span>Fail rate: {Math.round((stats.failed / stats.completed) * 100)}%</span>
+          <div className="text-center space-y-2">
+            <h2 className="text-2xl font-bold text-gray-900">No test results yet</h2>
+            <p className="text-gray-500">Send test links to candidates to start tracking their progress</p>
           </div>
-        </div>
-      )}
-      <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 flex flex-wrap gap-3">
-        {/* Search */}
-        <div className="flex-1 min-w-48">
-          <input placeholder="🔍 Search by name or email..." value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-50" />
-        </div>
-
-
-        {/* Nationality */}
-        <select value={filterNationality} onChange={(e) => setFilterNationality(e.target.value)}
-          className="border max-w-48 outline-none border-gray-200 rounded-xl px-3 py-2.5 text-sm bg-white">
-          <option value="">Nationality (All)</option>
-          {countryData?.data?.map((item) => <option key={item.name} value={item.name}>{item.name}</option>)}
-        </select>
-
-        {/* Date Range Picker */}
-        <div className="relative">
-          <button onClick={() => setShowCalendar(p => !p)}
-            className={`border rounded-xl px-3 py-2.5 text-sm bg-white min-w-[200px] text-left
-        ${fromDate && toDate ? 'border-indigo-400 text-indigo-600' : 'border-gray-200 text-gray-500'}`}>
-            {fromDate && toDate ? `${fromDate} → ${toDate}` : '📅 Select date range'}
+          <button
+            onClick={() => navigate(role === 'sub_vendor' ? '/subvendor/candidates' : '/vendor/candidates')}
+            className="px-8 py-3 bg-indigo-600 text-white rounded-xl text-sm font-medium hover:bg-indigo-700 transition-colors"
+          >
+            Send Test Link
           </button>
+        </div>
+      ) : (
+        <>
+          <div>
+            <h2 className="text-xl font-bold text-gray-900">Test & Results</h2>
+            <p className="text-sm text-gray-500 mt-0.5">Monitor test attempts, scores and analytics</p>
+          </div>
 
-          {showCalendar && (
-            <div className="absolute z-50 mt-1 bg-white border border-gray-200 rounded-2xl shadow-xl p-4 w-72">
-              {/* Calendar Header */}
-              <div className="flex items-center justify-between mb-3">
-                <button onClick={() => { if (calViewMonth === 0) { setCalViewMonth(11); setCalViewYear(y => y - 1); } else setCalViewMonth(m => m - 1); }}
-                  className="p-1 hover:bg-gray-100 rounded-lg text-gray-500">‹</button>
-                <span className="text-sm font-semibold">
-                  {['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][calViewMonth]} {calViewYear}
-                </span>
-                <button onClick={() => { if (calViewMonth === 11) { setCalViewMonth(0); setCalViewYear(y => y + 1); } else setCalViewMonth(m => m + 1); }}
-                  className="p-1 hover:bg-gray-100 rounded-lg text-gray-500">›</button>
+          <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
+            <StatCard label="Tests Sent" value={stats.sent} icon="📤" color="blue" />
+            <StatCard label="Completed" value={stats.completed} icon="✅" color="emerald" />
+            <StatCard label="Passed" value={stats.passed} icon="🏆" color="emerald" />
+            <StatCard label="Failed" value={stats.failed} icon="❌" color="rose" />
+            <StatCard label="Avg Score" value={`${stats.avgScore}/100`} icon="📊" color="indigo" />
+          </div>
+
+          {stats.completed > 0 && (
+            <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5">
+              <h3 className="font-semibold text-gray-900 mb-4">Score Distribution</h3>
+              <div className="flex h-6 rounded-full overflow-hidden gap-0.5">
+                <div className="bg-emerald-400 flex items-center justify-center text-white text-xs font-medium" style={{ width: `${(stats.passed / stats.completed) * 100}%` }}>
+                  {stats.passed > 0 && `${stats.passed} Passed`}
+                </div>
+                <div className="bg-red-400 flex items-center justify-center text-white text-xs font-medium" style={{ width: `${(stats.failed / stats.completed) * 100}%` }}>
+                  {stats.failed > 0 && `${stats.failed} Failed`}
+                </div>
               </div>
-
-              {/* Day Labels */}
-              <div className="grid grid-cols-7 mb-1">
-                {['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].map(d =>
-                  <div key={d} className="text-center text-xs text-gray-400 font-medium py-1">{d}</div>)}
-              </div>
-
-              {/* Days */}
-              <div className="grid grid-cols-7 gap-0.5">
-                {Array(new Date(calViewYear, calViewMonth, 1).getDay()).fill(null).map((_, i) =>
-                  <div key={`e${i}`} />)}
-                {Array(new Date(calViewYear, calViewMonth + 1, 0).getDate()).fill(null).map((_, i) => {
-                  const d = i + 1;
-                  const key = `${calViewYear}-${String(calViewMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-                  const isStart = key === fromDate, isEnd = key === toDate;
-                  const inRange = fromDate && toDate && key > fromDate && key < toDate;
-                  return (
-                    <button key={key} onClick={() => {
-                      if (!fromDate || (fromDate && toDate)) {
-                        setFromDate(key); setToDate(""); setSelectingEnd(true);
-                      } else {
-                        if (key < fromDate) { setToDate(fromDate); setFromDate(key); }
-                        else setToDate(key);
-                        setSelectingEnd(false);
-                      }
-                    }}
-                      className={`text-xs py-1.5 rounded-lg text-center transition-colors
-                  ${isStart || isEnd ? 'bg-indigo-600 text-white' : ''}
-                  ${inRange ? 'bg-indigo-50 text-indigo-700' : ''}
-                  ${!isStart && !isEnd && !inRange ? 'hover:bg-gray-100 text-gray-700' : ''}
-                `}>
-                      {d}
-                    </button>
-                  );
-                })}
-              </div>
-
-              {/* Hint */}
-              <p className="text-xs text-gray-400 mt-2 text-center">
-                {!fromDate ? 'Select start date' : !toDate ? 'Select end date' : `${fromDate} → ${toDate}`}
-              </p>
-
-              {/* Footer */}
-              <div className="flex justify-between mt-3">
-                <button onClick={() => { setFromDate(""); setToDate(""); setSelectingEnd(false); }}
-                  className="text-xs text-gray-500 hover:text-gray-700">Clear</button>
-                <button onClick={() => setShowCalendar(false)}
-                  className="text-xs bg-indigo-600 text-white px-3 py-1 rounded-lg">Apply</button>
+              <div className="flex justify-between mt-2 text-xs text-gray-500">
+                <span>Pass rate: {Math.round((stats.passed / stats.completed) * 100)}%</span>
+                <span>Fail rate: {Math.round((stats.failed / stats.completed) * 100)}%</span>
               </div>
             </div>
           )}
-        </div>
-
-        {/* CGPA Range Dropdown */}
-        <select
-          onChange={(e) => {
-            const val = e.target.value;
-            if (!val) { setMinCgpa(""); setMaxCgpa(""); }
-            else { const [mn, mx] = val.split(","); setMinCgpa(mn); setMaxCgpa(mx); }
-          }}
-          className="border border-gray-200 rounded-xl px-3 py-2.5 text-sm outline-none focus:border-indigo-400 bg-white">
-          <option value="">All CGPA</option>
-          <option value="0.0,0.4">Below 4.0</option>
-          <option value="0.4,0.5">4.0 – 5.0</option>
-          <option value="0.5,0.6">5.0 – 6.0</option>
-          <option value="0.6,0.7">6.0 – 7.0</option>
-          <option value="0.7,0.8">7.0 – 8.0</option>
-          <option value="0.8,0.9">8.0 – 9.0</option>
-          <option value="0.9,1.0">9.0 – 10.0</option>
-        </select>
-      </div>
-      <div className="bg-white rounded-2xl border border-gray-100 shadow-sm">
-        <div className="p-4  border-gray-100 flex gap-2 flex-wrap">
-          {["all", "completed", "pending", "passed", "failed"].map(f => (
-            <button key={f || 'all'} onClick={() => setStatusFilter(f)}
-              className={`px-4 py-1.5 rounded-full text-sm font-medium transition-colors capitalize ${statusFilter === f ? "bg-indigo-600 text-white" : "bg-gray-100 text-gray-600 hover:bg-gray-200"}`}>
-              {f || 'all'}
-            </button>
-          ))}
-        </div>
-        <div className=" w-[96%] mx-auto">
-          <Table columns={columns} data={filtered} emptyMessage="No results found" />
-          {
-            filtered?.length > 0 &&
-            <div className="p-4 flex items-center justify-between">
-              <div className="text-xs text-[#286a94]">
-                Showing {Math.min((page - 1) * pageSize + 1, total)}-
-                {Math.min(page * pageSize, total)} of {total} users
-              </div>
-
-              <div className="flex items-center gap-4">
-                <div className="flex items-center gap-2">
-                  <span className="text-sm text-[#286a94]">Rows</span>
-                  <select value={pageSize} onChange={(e) => setPageSize(Number(e.target.value))}
-                    className="px-2 py-1 rounded-md text-xs outline-none   border border-[#286a94] text-[#286a94] bg-white">
-                    {[10, 20, 50].map((s) => <option key={s} value={s}>{s}</option>)}
-                  </select>
-                </div>
-
-                <Pagination page={page} totalPages={data?.total_pages} setPage={setPage} />
-              </div>
+          <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 flex flex-wrap gap-3">
+            {/* Search */}
+            <div className="flex-1 min-w-48">
+              <input placeholder="🔍 Search by name or email..." value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-50" />
             </div>
-          }
-        </div>
-      </div>
-     
+
+
+            {/* Nationality */}
+            <select value={filterNationality} onChange={(e) => setFilterNationality(e.target.value)}
+              className="border max-w-48 outline-none border-gray-200 rounded-xl px-3 py-2.5 text-sm bg-white">
+              <option value="">Nationality (All)</option>
+              {countryData?.data?.map((item) => <option key={item.name} value={item.name}>{item.name}</option>)}
+            </select>
+
+            {/* Date Range Picker */}
+            <div className="relative">
+              <button onClick={() => setShowCalendar(p => !p)}
+                className={`border rounded-xl px-3 py-2.5 text-sm bg-white min-w-[200px] text-left
+            ${fromDate && toDate ? 'border-indigo-400 text-indigo-600' : 'border-gray-200 text-gray-500'}`}>
+                {fromDate && toDate ? `${fromDate} → ${toDate}` : '📅 Select date range'}
+              </button>
+
+              {showCalendar && (
+                <div className="absolute z-50 mt-1 bg-white border border-gray-200 rounded-2xl shadow-xl p-4 w-72">
+                  {/* Calendar Header */}
+                  <div className="flex items-center justify-between mb-3">
+                    <button onClick={() => { if (calViewMonth === 0) { setCalViewMonth(11); setCalViewYear(y => y - 1); } else setCalViewMonth(m => m - 1); }}
+                      className="p-1 hover:bg-gray-100 rounded-lg text-gray-500">‹</button>
+                    <span className="text-sm font-semibold">
+                      {['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][calViewMonth]} {calViewYear}
+                    </span>
+                    <button onClick={() => { if (calViewMonth === 11) { setCalViewMonth(0); setCalViewYear(y => y + 1); } else setCalViewMonth(m => m + 1); }}
+                      className="p-1 hover:bg-gray-100 rounded-lg text-gray-500">›</button>
+                  </div>
+
+                  {/* Day Labels */}
+                  <div className="grid grid-cols-7 mb-1">
+                    {['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].map(d =>
+                      <div key={d} className="text-center text-xs text-gray-400 font-medium py-1">{d}</div>)}
+                  </div>
+
+                  {/* Days */}
+                  <div className="grid grid-cols-7 gap-0.5">
+                    {Array(new Date(calViewYear, calViewMonth, 1).getDay()).fill(null).map((_, i) =>
+                      <div key={`e${i}`} />)}
+                    {Array(new Date(calViewYear, calViewMonth + 1, 0).getDate()).fill(null).map((_, i) => {
+                      const d = i + 1;
+                      const key = `${calViewYear}-${String(calViewMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+                      const isStart = key === fromDate, isEnd = key === toDate;
+                      const inRange = fromDate && toDate && key > fromDate && key < toDate;
+                      return (
+                        <button key={key} onClick={() => {
+                          if (!fromDate || (fromDate && toDate)) {
+                            setFromDate(key); setToDate(""); setSelectingEnd(true);
+                          } else {
+                            if (key < fromDate) { setToDate(fromDate); setFromDate(key); }
+                            else setToDate(key);
+                            setSelectingEnd(false);
+                          }
+                        }}
+                          className={`text-xs py-1.5 rounded-lg text-center transition-colors
+                      ${isStart || isEnd ? 'bg-indigo-600 text-white' : ''}
+                      ${inRange ? 'bg-indigo-50 text-indigo-700' : ''}
+                      ${!isStart && !isEnd && !inRange ? 'hover:bg-gray-100 text-gray-700' : ''}
+                    `}>
+                          {d}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {/* Hint */}
+                  <p className="text-xs text-gray-400 mt-2 text-center">
+                    {!fromDate ? 'Select start date' : !toDate ? 'Select end date' : `${fromDate} → ${toDate}`}
+                  </p>
+
+                  {/* Footer */}
+                  <div className="flex justify-between mt-3">
+                    <button onClick={() => { setFromDate(""); setToDate(""); setSelectingEnd(false); }}
+                      className="text-xs text-gray-500 hover:text-gray-700">Clear</button>
+                    <button onClick={() => setShowCalendar(false)}
+                      className="text-xs bg-indigo-600 text-white px-3 py-1 rounded-lg">Apply</button>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* CGPA Range Dropdown */}
+            <select
+              onChange={(e) => {
+                const val = e.target.value;
+                if (!val) { setMinCgpa(""); setMaxCgpa(""); }
+                else { const [mn, mx] = val.split(","); setMinCgpa(mn); setMaxCgpa(mx); }
+              }}
+              className="border border-gray-200 rounded-xl px-3 py-2.5 text-sm outline-none focus:border-indigo-400 bg-white">
+              <option value="">All CGPA</option>
+              <option value="0.0,0.4">Below 4.0</option>
+              <option value="0.4,0.5">4.0 – 5.0</option>
+              <option value="0.5,0.6">5.0 – 6.0</option>
+              <option value="0.6,0.7">6.0 – 7.0</option>
+              <option value="0.7,0.8">7.0 – 8.0</option>
+              <option value="0.8,0.9">8.0 – 9.0</option>
+              <option value="0.9,1.0">9.0 – 10.0</option>
+            </select>
+          </div>
+          <div className="bg-white rounded-2xl border border-gray-100 shadow-sm">
+            <div className="p-4  border-gray-100 flex gap-2 flex-wrap">
+              {["all", "completed", "pending", "passed", "failed"].map(f => (
+                <button key={f || 'all'} onClick={() => setStatusFilter(f)}
+                  className={`px-4 py-1.5 rounded-full text-sm font-medium transition-colors capitalize ${statusFilter === f ? "bg-indigo-600 text-white" : "bg-gray-100 text-gray-600 hover:bg-gray-200"}`}>
+                  {f || 'all'}
+                </button>
+              ))}
+            </div>
+            <div className=" w-[96%] mx-auto">
+              <Table columns={columns} data={filtered} emptyMessage="No results found" />
+              {
+                filtered?.length > 0 &&
+                <div className="p-4 flex items-center justify-between">
+                  <div className="text-xs text-[#286a94]">
+                    Showing {Math.min((page - 1) * pageSize + 1, total)}-
+                    {Math.min(page * pageSize, total)} of {total} users
+                  </div>
+
+                  <div className="flex items-center gap-4">
+                    <div className="flex items-center gap-2">
+                      <span className="text-sm text-[#286a94]">Rows</span>
+                      <select value={pageSize} onChange={(e) => setPageSize(Number(e.target.value))}
+                        className="px-2 py-1 rounded-md text-xs outline-none   border border-[#286a94] text-[#286a94] bg-white">
+                        {[10, 20, 50].map((s) => <option key={s} value={s}>{s}</option>)}
+                      </select>
+                    </div>
+
+                    <Pagination page={page} totalPages={data?.total_pages} setPage={setPage} />
+                  </div>
+                </div>
+              }
+            </div>
+          </div>
+        </>
+      )}
 
       <Modal isOpen={!!selectedResult} onClose={() => setSelectedResult(null)} title="Result Details" size="sm">
         {selectedResult && (

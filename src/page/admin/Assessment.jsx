@@ -41,7 +41,7 @@ const Toggle = ({ checked, onChange }) => (
     aria-checked={checked}
     onClick={() => onChange(!checked)}
     className={`relative w-10 h-[22px] rounded-full transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-green-500 flex-shrink-0
-      ${checked ? "bg-green-600" : "bg-slate-200"}`}
+      ${checked ? "bg-green-600" : "bg-green-400"}`}
   >
     <span className={`absolute top-[2px] left-[2px] w-[18px] h-[18px] bg-white rounded-full shadow transition-transform duration-200 ${checked ? "translate-x-[18px]" : ""}`} />
   </button>
@@ -61,21 +61,37 @@ const Field = ({ label, note, children }) => (
   </div>
 );
 
-const SliderField = ({ label, note, min, max, step, value, onChange, unit = "", color = "green" }) => (
-  <Field label={label} note={note}>
-    <div className="flex items-center gap-3">
+
+const SliderField = ({
+  label,
+  note,
+  min,
+  max,
+  step,
+  value,
+  onChange,
+}) => {
+  const percentage = ((value - min) / (max - min)) * 100;
+
+  return (
+    <Field label={label} note={note}>
       <input
-        type="range" min={min} max={max} step={step} value={value}
-        onChange={e => onChange(+e.target.value)}
-        className={`flex-1 accent-${color}-600`}
+        type="range"
+        min={min}
+        max={max}
+        step={step}
+        value={value}
+        onChange={(e) => onChange(Number(e.target.value))}
+        style={{
+          background: `linear-gradient(to right, #16a34a ${percentage}%, #e2e8f0 ${percentage}%)`,
+        }}
+        className="w-full h-2 rounded-full appearance-none cursor-pointer accent-green-600"
       />
-      <span className={`text-sm font-bold text-${color}-600 w-16 text-right tabular-nums`}>{value}{unit}</span>
-    </div>
-    <div className="flex justify-between text-xs text-slate-300 mt-0.5 px-0.5">
-      <span>{min}{unit}</span><span>{max}{unit}</span>
-    </div>
-  </Field>
-);
+ <span className="text-sm font-semibold text-slate-600 whitespace-nowrap tabular-nums">
+      {value}/{max}
+    </span>    </Field>
+  );
+};
 
 const ToggleRow = ({ label, sub, checked, onChange, campusOnly, isCampus }) => {
   const disabled = campusOnly && !isCampus;
@@ -88,7 +104,7 @@ const ToggleRow = ({ label, sub, checked, onChange, campusOnly, isCampus }) => {
         </div>
         {sub && <p className="text-xs text-slate-400 mt-0.5">{sub}</p>}
       </div>
-      <Toggle checked={!disabled && checked} onChange={disabled ? () => { } : onChange} />
+      <Toggle checked={!disabled && checked}  onChange={disabled ? () => { } : onChange} />
     </div>
   );
 };
@@ -188,10 +204,10 @@ const DiffModal = ({ diff, levelNum, onSave, onClose, isSaving }) => {
             {/* Scenario Count */}
             <SliderField label="Scenario Questions" min={0} max={60} step={1} value={d.scenario_count} onChange={v => set("scenario_count", v)} color="purple" />
             {/* Total Questions (read-only) */}
-            <div className="flex items-center gap-2">
+            {/* <div className="flex items-center gap-2">
               <span className="font-medium text-sm text-slate-700">Total Questions</span>
               <span className="text-lg font-bold text-slate-900">{totalQ}</span>
-            </div>
+            </div> */}
             <SliderField label="Time Limit" min={5} max={120} step={5} value={d.time} onChange={v => set("time", v)} unit=" min" color="sky" />
           </div>
 
