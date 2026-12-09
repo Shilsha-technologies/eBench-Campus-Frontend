@@ -192,6 +192,9 @@
 //   const [mapError, setMapError] = useState("");
 //   const [selectedLocation, setSelectedLocation] = useState(null);
 
+//   // Always display the map when an address already exists (View and Edit modes).
+//   const mapVisible = Boolean(value?.trim()) || showMap;
+
 //   // Keep the latest React Hook Form callbacks without reloading Google Maps.
 //   callbacksRef.current = {
 //     setAddress,
@@ -228,6 +231,33 @@
 //       }
 //     }
 //   }, [latitude, longitude]);
+
+//   // If the API has an address but no saved coordinates, geocode it once in View mode.
+//   // This supports your current API response, which contains address/city/state/pincode
+//   // but does not yet return latitude and longitude.
+//   useEffect(() => {
+//     if (!mapsLoaded || disabled !== true || !value?.trim() || selectedLocation) return;
+
+//     const hasSavedCoordinates =
+//       latitude !== undefined && latitude !== "" &&
+//       longitude !== undefined && longitude !== "" &&
+//       Number.isFinite(Number(latitude)) && Number.isFinite(Number(longitude));
+
+//     if (hasSavedCoordinates) return;
+
+//     const geocoder = new window.google.maps.Geocoder();
+//     geocoder.geocode({ address: value }, (results, status) => {
+//       if (status === "OK" && results?.[0]?.geometry?.location) {
+//         const location = results[0].geometry.location;
+//         const coordinates = { lat: location.lat(), lng: location.lng() };
+//         setSelectedLocation(coordinates);
+//         callbacksRef.current.setLocation?.(coordinates);
+//       } else {
+//         console.error("Unable to locate saved campus address:", status);
+//         setMapError("Could not locate this saved address on the map.");
+//       }
+//     });
+//   }, [mapsLoaded, disabled, value, latitude, longitude, selectedLocation]);
 
 //   // Keep the input synchronized when React Hook Form resets the profile.
 //   useEffect(() => {
@@ -345,9 +375,9 @@
 //     };
 //   }, [mapsLoaded]);
 
-//   // Create/destroy the map when the map panel is opened or closed.
+//   // Create the map whenever an address exists, including in read-only View mode.
 //   useEffect(() => {
-//     if (!mapsLoaded || !showMap || !mapElementRef.current) return;
+//     if (!mapsLoaded || !mapVisible || !mapElementRef.current) return;
 
 //     const initialCenter = selectedLocation || {
 //       lat: 20.5937,
@@ -368,21 +398,21 @@
 //     const marker = new window.google.maps.Marker({
 //       position: selectedLocation || undefined,
 //       map: selectedLocation ? map : null,
-//       draggable: true,
+//       draggable: !disabled,
 //       title: "Campus Location",
 //     });
 
 //     markerRef.current = marker;
 
 //     const clickListener = map.addListener("click", (event) => {
-//       if (!event.latLng) return;
+//       if (disabled || !event.latLng) return;
 //       marker.setPosition(event.latLng);
 //       marker.setMap(map);
 //       reverseGeocode(event.latLng);
 //     });
 
 //     const dragListener = marker.addListener("dragend", (event) => {
-//       if (event.latLng) reverseGeocode(event.latLng);
+//       if (!disabled && event.latLng) reverseGeocode(event.latLng);
 //     });
 
 //     listenersRef.current = [clickListener, dragListener];
@@ -396,7 +426,21 @@
 //       markerRef.current = null;
 //       mapInstanceRef.current = null;
 //     };
-//   }, [mapsLoaded, showMap]);
+//   }, [mapsLoaded, mapVisible, disabled]);
+
+//   // Move the marker when saved coordinates or geocoding results become available.
+//   useEffect(() => {
+//     if (!mapInstanceRef.current || !selectedLocation) return;
+
+//     mapInstanceRef.current.panTo(selectedLocation);
+//     mapInstanceRef.current.setZoom(16);
+
+//     if (markerRef.current) {
+//       markerRef.current.setPosition(selectedLocation);
+//       markerRef.current.setMap(mapInstanceRef.current);
+//       markerRef.current.setDraggable(!disabled);
+//     }
+//   }, [selectedLocation, disabled]);
 
 //   const handleManualChange = (event) => {
 //     const newValue = event.target.value;
@@ -425,14 +469,16 @@
 //           className={`min-w-0 flex-1 px-3 py-2.5 rounded-xl border border-gray-200 text-sm outline-none transition-all focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100 ${disabled ? "bg-gray-50 text-gray-500 cursor-default border-gray-100" : "bg-white"}`}
 //         />
 
-//         <button
-//           type="button"
-//           disabled={disabled || !mapsLoaded}
-//           onClick={() => setShowMap((previous) => !previous)}
-//           className="shrink-0 px-3 py-2.5 rounded-xl border border-indigo-200 bg-indigo-50 text-indigo-600 text-sm font-medium hover:bg-indigo-100 disabled:opacity-50 disabled:cursor-not-allowed"
-//         >
-//           {showMap ? "Hide Map" : "Select on Map"}
-//         </button>
+//         {!value?.trim() && (
+//           <button
+//             type="button"
+//             disabled={disabled || !mapsLoaded}
+//             onClick={() => setShowMap((previous) => !previous)}
+//             className="shrink-0 px-3 py-2.5 rounded-xl border border-indigo-200 bg-indigo-50 text-indigo-600 text-sm font-medium hover:bg-indigo-100 disabled:opacity-50 disabled:cursor-not-allowed"
+//           >
+//             {showMap ? "Hide Map" : "Select on Map"}
+//           </button>
+//         )}
 //       </div>
 
 //       {mapError && <p className="text-xs text-red-500">{mapError}</p>}
@@ -441,7 +487,7 @@
 //         <p className="text-xs text-gray-500">Loading Google Maps...</p>
 //       )}
 
-//       {showMap && mapsLoaded && (
+//       {mapVisible && mapsLoaded && (
 //         <div className="mt-2 overflow-hidden rounded-xl border border-gray-200">
 //           <div className="bg-indigo-50 px-4 py-3 text-sm text-indigo-700">
 //             Search for your campus address above, or click on the map / drag the marker to select the exact location.
@@ -470,9 +516,6 @@
 //   const { data } = useGetVendorProfileQuery();
 //   const [updateProfile, { isLoading }] = useUpdateVendorProfileMutation();
 //   const { updateProfileCompleteness } = useAuth();
-//   const [showMap, setShowMap] = useState(false);
-
-// const mapVisible = Boolean(value?.trim()) || showMap;
 
 //   // ── Location data ───────────────────────────────────────────────────────────
 //   const {
@@ -582,7 +625,7 @@
 //         state: stateName || formdata.state || "",
 //         city: selectedCity || formdata.city || "",
 //       };
-//       debugger;
+
 //       const payload = new FormData();
 //       payload.append("campus", JSON.stringify(submissionData));
 
@@ -1048,7 +1091,6 @@
 // }
 
 
-
 import { useState, useEffect, useRef } from "react";
 import { useForm, Controller } from "react-hook-form";
 import { useGetVendorProfileQuery, useUpdateVendorProfileMutation } from "../../redux/services/vendorApi";
@@ -1124,7 +1166,7 @@ const Input = ({
       placeholder={placeholder}
       disabled={disable}
       {...props}
-      className={`px-3 py-2.5 rounded-xl border text-sm outline-none transition-all
+      className={`px-3 py-2.5 rounded-xl border text-sm outline-none transition-all w-full
         ${disable ? "bg-gray-50 text-gray-500 cursor-default" : ""}
         ${error
           ? "border-red-400 bg-red-50 focus:border-red-500 focus:ring-2 focus:ring-red-100"
@@ -1151,7 +1193,7 @@ const Select = ({ label, required, options = [], error, disable = false, classNa
     <select
       disabled={disable}
       {...props}
-      className={`px-3 py-2.5 rounded-xl border text-sm outline-none transition-all
+      className={`px-3 py-2.5 rounded-xl border text-sm outline-none transition-all w-full
         ${disable ? "bg-gray-50 text-gray-500 cursor-default border-gray-100" : ""}
         ${error
           ? "border-red-400 bg-red-50 focus:border-red-500 focus:ring-2 focus:ring-red-100"
@@ -1540,17 +1582,17 @@ const AddressAutocomplete = ({
 
       {mapVisible && mapsLoaded && (
         <div className="mt-2 overflow-hidden rounded-xl border border-gray-200">
-          <div className="bg-indigo-50 px-4 py-3 text-sm text-indigo-700">
+          <div className="bg-indigo-50 px-3 sm:px-4 py-2.5 sm:py-3 text-xs sm:text-sm text-indigo-700">
             Search for your campus address above, or click on the map / drag the marker to select the exact location.
           </div>
 
-          <div ref={mapElementRef} className="w-full h-[350px]" />
+          <div ref={mapElementRef} className="w-full h-[250px] sm:h-[350px]" />
 
           {selectedLocation && (
-            <div className="bg-gray-50 px-4 py-3 text-xs text-gray-600">
-              Latitude: {selectedLocation.lat.toFixed(6)}
-              <span className="mx-3">|</span>
-              Longitude: {selectedLocation.lng.toFixed(6)}
+            <div className="bg-gray-50 px-3 sm:px-4 py-2.5 sm:py-3 text-xs text-gray-600 flex flex-wrap gap-x-3 gap-y-1">
+              <span>Latitude: {selectedLocation.lat.toFixed(6)}</span>
+              <span className="hidden sm:inline mx-1">|</span>
+              <span>Longitude: {selectedLocation.lng.toFixed(6)}</span>
             </div>
           )}
         </div>
@@ -1698,18 +1740,18 @@ export default function ProfilePage() {
   const previewCompletion = data?.profile_complete_percentage ?? 0;
 
   return (
-    <div className="p-4 lg:p-6 space-y-6">
+    <div className="p-4 lg:p-6 space-y-4 sm:space-y-6">
 
       {/* ── Header ── */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="text-xl font-bold text-gray-900">Campus Profile</h2>
-          <p className="text-sm text-gray-500 mt-0.5">
+          <h2 className="text-lg sm:text-xl font-bold text-gray-900">Campus Profile</h2>
+          <p className="text-xs sm:text-sm text-gray-500 mt-0.5">
             Complete your profile to unlock all features
           </p>
         </div>
         {previewCompletion < 100 && (
-          <div className="flex items-center gap-2 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">
+          <div className="flex items-center gap-2 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 self-start sm:self-auto">
             <span className="text-amber-500 text-sm">⚠</span>
             <span className="text-xs font-semibold text-amber-700">
               {previewCompletion}% complete
@@ -1720,31 +1762,25 @@ export default function ProfilePage() {
 
       {/* ── Progress Card ── */}
       <div
-        className={`rounded-2xl p-5 border ${previewCompletion === 100
+        className={`rounded-2xl p-4 sm:p-5 border ${previewCompletion === 100
           ? "bg-emerald-50 border-emerald-200"
           : "bg-white border-gray-100 shadow-sm"
           }`}
       >
-        <div className="flex items-center gap-4 mb-3">
-          {/* <div
-            className={`w-12 h-12 rounded-2xl flex items-center justify-center text-2xl ${previewCompletion === 100 ? "bg-emerald-100" : "bg-indigo-50"
-              }`}
-          >
-            {previewCompletion === 100 ? "jfeiojf" : ""}
-          </div> */}
-          <div className="flex-1">
-            <div className="font-semibold text-gray-900">
+        <div className="flex items-center gap-3 sm:gap-4 mb-3">
+          <div className="flex-1 min-w-0">
+            <div className="font-semibold text-sm sm:text-base text-gray-900">
               {previewCompletion === 100
                 ? "Profile Complete! All features unlocked."
                 : `Profile ${previewCompletion}% complete`}
             </div>
-            <div className="text-sm text-gray-500 mt-0.5">
+            <div className="text-xs sm:text-sm text-gray-500 mt-0.5">
               {previewCompletion < 100
                 ? "Fill all required fields to unlock the dashboard"
                 : "Your campus profile is fully set up"}
             </div>
           </div>
-          <div className="text-2xl font-bold text-gray-900">{previewCompletion}%</div>
+          <div className="text-xl sm:text-2xl font-bold text-gray-900 shrink-0">{previewCompletion}%</div>
         </div>
         <ProgressBar
           value={previewCompletion}
@@ -1755,10 +1791,10 @@ export default function ProfilePage() {
 
       {/* ── Form ── */}
       <form onSubmit={handleSubmit(onSubmit)} noValidate>
-        <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
+        <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 sm:p-6">
 
           {/* Section header with mode badge */}
-          <div className="flex items-center justify-between mb-5">
+          <div className="flex items-center justify-between mb-4 sm:mb-5">
             <h3 className="font-semibold text-gray-900">Campus Information</h3>
             <span
               className={`text-xs font-medium px-2.5 py-1 rounded-full ${isEditing
@@ -1772,7 +1808,7 @@ export default function ProfilePage() {
 
           {/* Edit mode hint banner */}
           {isEditing && (
-            <div className="flex items-center gap-2 bg-indigo-50 border border-indigo-200 rounded-xl px-4 py-2.5 mb-5 text-sm text-indigo-700">
+            <div className="flex items-start sm:items-center gap-2 bg-indigo-50 border border-indigo-200 rounded-xl px-3 sm:px-4 py-2.5 mb-4 sm:mb-5 text-xs sm:text-sm text-indigo-700">
               <span></span>
               <span>Fields are now editable — make your changes and click <strong>Save Profile</strong>.</span>
             </div>
@@ -1826,7 +1862,7 @@ export default function ProfilePage() {
                   value?.trim().length > 0 || "Address is required",
               }}
               render={({ field }) => (
-                <div className="flex flex-col col-span-2 gap-1">
+                <div className="flex flex-col col-span-1 sm:col-span-2 gap-1">
                   <label className="text-sm font-medium text-gray-700">
                     Address <span className="text-red-500 ml-0.5">*</span>
                   </label>
@@ -1887,7 +1923,7 @@ export default function ProfilePage() {
                       field.onChange(value);
                       handleStateChange(value);
                     }}
-                    className={`px-3 py-2.5 rounded-xl border text-sm outline-none transition-all
+                    className={`px-3 py-2.5 rounded-xl border text-sm outline-none transition-all w-full
                       ${!isEditing || loadingStates
                         ? "bg-gray-50 text-gray-500 cursor-default border-gray-100"
                         : errors.state
@@ -1939,7 +1975,7 @@ export default function ProfilePage() {
                       field.onChange(value);
                       handleCityChange(value);
                     }}
-                    className={`px-3 py-2.5 rounded-xl border text-sm outline-none transition-all
+                    className={`px-3 py-2.5 rounded-xl border text-sm outline-none transition-all w-full
                       ${!isEditing || loadingCities || !selectedState
                         ? "bg-gray-50 text-gray-500 cursor-default border-gray-100"
                         : errors.city
@@ -1962,9 +1998,6 @@ export default function ProfilePage() {
                       <span>⚠</span> {citiesError}
                     </span>
                   )}
-                  {/* {!selectedState && !loadingStates && (
-                    <span className="text-xs text-gray-500">Please select a state first</span>
-                  )} */}
                   {errors.city && (
                     <span className="text-xs text-red-500 flex items-center gap-1 mt-0.5">
                       <span>⚠</span> {errors.city.message}
@@ -1989,18 +2022,6 @@ export default function ProfilePage() {
                 },
               })}
             />
-
-            {/* Total Students */}
-            {/* <Input
-              label="Total Students"
-              placeholder="2500"
-              type="number"
-              disable={!isEditing}
-              error={errors.totalStudents}
-              {...register("totalStudents", {
-                min: { value: 1, message: "Must be at least 1" },
-              })}
-            /> */}
 
             {/* Contact Email — always locked */}
             <Input
@@ -2044,29 +2065,32 @@ export default function ProfilePage() {
                 },
               }}
               render={({ field }) => (
-                <div className="flex flex-col gap-1">
+                <div className="flex flex-col gap-1 min-w-0">
                   <label className="text-sm font-medium text-gray-700">
                     Contact Phone <span className="text-red-500 ml-0.5">*</span>
                   </label>
-                  <PhoneInput
-                    country={userCountry.toLowerCase()}
-                    disabled={!isEditing}
-                    value={field.value ? `${watch("countryCode") || "+91"}${field.value}` : ""}
-                    inputStyle={{ width: "100%" }}
-                    onChange={(val, countryData) => {
-                      // Extract local number without country code
-                      const localNumber = val.startsWith(countryData.dialCode)
-                        ? val.substring(countryData.dialCode.length)
-                        : val;
-                      field.onChange(localNumber);
-                      // Update country code separately with + symbol
-                      setValue("countryCode", `+${countryData.dialCode}`);
-                    }}
-                    inputProps={{
-                      required: true,
-                      name: "contactPhone",
-                    }}
-                  />
+                  <div className="w-full min-w-0">
+                    <PhoneInput
+                      country={userCountry.toLowerCase()}
+                      disabled={!isEditing}
+                      value={field.value ? `${watch("countryCode") || "+91"}${field.value}` : ""}
+                      containerStyle={{ width: "100%" }}
+                      inputStyle={{ width: "100%" }}
+                      onChange={(val, countryData) => {
+                        // Extract local number without country code
+                        const localNumber = val.startsWith(countryData.dialCode)
+                          ? val.substring(countryData.dialCode.length)
+                          : val;
+                        field.onChange(localNumber);
+                        // Update country code separately with + symbol
+                        setValue("countryCode", `+${countryData.dialCode}`);
+                      }}
+                      inputProps={{
+                        required: true,
+                        name: "contactPhone",
+                      }}
+                    />
+                  </div>
                   {errors.contactPhone && (
                     <span className="text-xs text-red-500 flex items-center gap-1 mt-0.5">
                       <span>⚠</span> {errors.contactPhone.message}
@@ -2091,22 +2115,17 @@ export default function ProfilePage() {
                 },
               })}
             />
-            {/* {errors.website && (
-              <span className="text-xs text-red-500 flex items-center gap-1 mt-0.5">
-                <span>⚠</span> {errors.website.message}
-              </span>
-            )} */}
           </div>
 
           {/* ── Action Buttons ── */}
-          <div className="mt-6 flex gap-3 justify-end">
+          <div className="mt-6 flex flex-col-reverse sm:flex-row gap-2 sm:gap-3 sm:justify-end">
             {isEditing ? (
               <>
                 {/* Cancel — revert & exit edit mode */}
                 <button
                   type="button"
                   onClick={handleCancel}
-                  className="border cursor-pointer border-gray-200 text-gray-700 px-5 py-2.5 rounded-xl text-sm font-medium hover:bg-gray-50 transition-colors"
+                  className="w-full sm:w-auto border cursor-pointer border-gray-200 text-gray-700 px-5 py-2.5 rounded-xl text-sm font-medium hover:bg-gray-50 transition-colors"
                 >
                   ✕ Cancel
                 </button>
@@ -2115,7 +2134,7 @@ export default function ProfilePage() {
                 <button
                   type="submit"
                   disabled={isLoading}
-                  className={`px-6 py-2.5 rounded-xl text-sm font-semibold transition-all shadow-md
+                  className={`w-full sm:w-auto px-6 py-2.5 rounded-xl text-sm font-semibold transition-all shadow-md
                     ${isLoading
                       ? "bg-emerald-400 text-white shadow-emerald-100 cursor-not-allowed"
                       : "bg-emerald-500 hover:bg-emerald-600 text-white shadow-emerald-200"
@@ -2129,7 +2148,7 @@ export default function ProfilePage() {
               <button
                 type="button"
                 onClick={() => setIsEditing(true)}
-                className="px-6 py-2.5 cursor-pointer rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-md shadow-indigo-200 transition-all"
+                className="w-full sm:w-auto px-6 py-2.5 cursor-pointer rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-md shadow-indigo-200 transition-all"
               >
                 ✏️ Edit Profile
               </button>

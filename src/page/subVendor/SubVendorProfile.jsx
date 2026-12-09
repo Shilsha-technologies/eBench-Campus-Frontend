@@ -39,13 +39,13 @@ function Avatar({ name, image, size = "lg" }) {
       <img
         src={image}
         alt={name}
-        className={`${sizeClass} z-50 rounded-full object-cover ring-2 ring-white shadow`}
+        className={`${sizeClass}  rounded-full z-2 object-cover ring-2 ring-white shadow`}
       />
     );
   }
   return (
     <div
-      className={`${sizeClass} rounded-full flex z-50 items-center justify-center font-semibold bg-indigo-100 text-indigo-700 ring-2 ring-white shadow select-none`}
+      className={`${sizeClass} rounded-full flex z-2 items-center justify-center font-semibold bg-indigo-100 text-indigo-700 ring-2 ring-white shadow select-none`}
     >
       {initials}
     </div>
@@ -276,22 +276,25 @@ export default function EmployeeProfile() {
           {/* ── RIGHT ── */}
           <div className="md:col-span-2 space-y-5">
 
-             <div className="grid grid-cols-3 gap-3">
-              {[
-                { label: "Status", value: subvendor.active ? 'Active' : 'deactive', color: "text-emerald-600 bg-emerald-50 border-emerald-200" },
-                { label: "Role", value: "Employee", color: "text-indigo-600 bg-indigo-50 border-indigo-200" },
-                { label: "Region", value: subvendor.country, color: "text-amber-600 bg-amber-50 border-amber-200" },
-              ].map(({ label, value, color }) => (
-                <div
-                  key={label}
-                  className={`rounded-xl border px-3 py-3 text-center ${color}`}
-                >
-                  <p className="text-[11px] font-semibold uppercase tracking-wider opacity-70">{label}</p>
-                  <p className="text-sm font-bold mt-1 truncate">{value}</p>
-                </div>
-              ))}
-            </div>
-
+            <div className="grid grid-cols-1 xs:grid-cols-3 sm:grid-cols-3 gap-2.5 sm:gap-3">
+  {[
+    { label: "Status", value: subvendor.active ? 'Active' : 'Deactive', color: "text-emerald-600 bg-emerald-50 border-emerald-200" },
+    { label: "Role", value: "Employee", color: "text-indigo-600 bg-indigo-50 border-indigo-200" },
+    { label: "Region", value: subvendor.country, color: "text-amber-600 bg-amber-50 border-amber-200" },
+  ].map(({ label, value, color }) => (
+    <div
+      key={label}
+      className={`rounded-xl border px-2.5 sm:px-3 py-2.5 sm:py-3 text-center min-w-0 ${color}`}
+    >
+      <p className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wide sm:tracking-wider opacity-70 truncate">
+        {label}
+      </p>
+      <p className="text-xs sm:text-sm font-bold mt-1 truncate" title={value}>
+        {value}
+      </p>
+    </div>
+  ))}
+</div>
             {/* Employee Info */}
             <SectionCard
               title="Employee Information"

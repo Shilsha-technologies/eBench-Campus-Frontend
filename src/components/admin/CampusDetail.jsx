@@ -7,15 +7,12 @@ import { Loader } from "lucide-react";
 
 const PAGE_LIMIT = 10;
 
-
 // ─── Helper utils ────────────────────────────────────────────────────────────
 function getInitials(name = "") {
-  if (!name || typeof name !== 'string') {
-    return "NA";
-  }
+  if (!name || typeof name !== 'string') return "NA";
   return name
     .split(" ")
-    .filter(Boolean) // Remove empty strings
+    .filter(Boolean)
     .map((w) => w[0]?.toUpperCase())
     .slice(0, 2)
     .join("");
@@ -54,7 +51,7 @@ function Badge({ variant = "neutral", children }) {
     neutral: "bg-gray-100 text-gray-600 border border-gray-200",
   };
   return (
-    <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${variants[variant]}`}>
+    <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium whitespace-nowrap ${variants[variant]}`}>
       {children}
     </span>
   );
@@ -73,8 +70,8 @@ function StatCard({ label, value, icon }) {
     <div className="bg-gray-50 rounded-xl p-4 border border-gray-100">
       <p className="text-xs text-gray-500 mb-1 font-medium uppercase tracking-wide">{label}</p>
       <div className="flex items-end gap-2">
-        <span className="text-2xl font-semibold text-gray-800">{value}</span>
-        {icon && <span className="text-lg mb-0.5">{icon}</span>}
+        <span className="text-xl sm:text-2xl font-semibold text-gray-800 truncate">{value}</span>
+        {icon && <span className="text-lg mb-0.5 shrink-0">{icon}</span>}
       </div>
     </div>
   );
@@ -82,9 +79,11 @@ function StatCard({ label, value, icon }) {
 
 function InfoRow({ label, value }) {
   return (
-    <div className="flex items-center justify-between py-2.5 border-b border-gray-100 last:border-0 text-sm">
-      <span className="text-gray-500">{label}</span>
-      <span className="font-medium text-gray-800 text-right max-w-[55%] break-words">{value ?? "-"}</span>
+    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5 sm:gap-3 py-2.5 border-b border-gray-100 last:border-0 text-sm">
+      <span className="text-gray-500 shrink-0">{label}</span>
+      <span className="font-medium text-gray-800 sm:text-right max-w-full sm:max-w-[60%] break-words">
+        {value ?? "-"}
+      </span>
     </div>
   );
 }
@@ -100,14 +99,14 @@ const TABS = [
 // ─── Overview Tab ────────────────────────────────────────────────────────────
 function OverviewTab({ vendor }) {
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
       {/* Left column */}
-      <div className="space-y-6">
+      <div className="space-y-4 sm:space-y-6">
         <div className="bg-white border border-green-100/15 rounded-2xl overflow-hidden" style={{
           boxShadow: "0 8px 32px rgba(0,0,0,.08), 0 0 0 1px rgba(255,255,255,.5) inset"
         }}>
           <div className="h-1.5 bg-gradient-to-r from-green-500 via-green-600 to-emerald-500 w-full"></div>
-          <div className="p-5">
+          <div className="p-4 sm:p-5">
             <h3 className="text-sm font-bold text-gray-800 mb-2">Campus Details</h3>
             <div>
               <InfoRow label="Campus name" value={vendor?.name ?? "-"} />
@@ -115,9 +114,7 @@ function OverviewTab({ vendor }) {
               <InfoRow label="Established" value={vendor?.established} />
               <InfoRow label="Address" value={vendor?.campus_address} />
               <InfoRow label="City / State" value={
-                vendor?.city && vendor?.state
-                  ? `${vendor.city}, ${vendor.state}`
-                  : '-'
+                vendor?.city && vendor?.state ? `${vendor.city}, ${vendor.state}` : '-'
               } />
               <InfoRow label="Pincode" value={vendor?.pincode} />
               <InfoRow label="Total students" value={vendor?.total_students ?? 0} />
@@ -144,7 +141,7 @@ function OverviewTab({ vendor }) {
           boxShadow: "0 8px 32px rgba(0,0,0,.08), 0 0 0 1px rgba(255,255,255,.5) inset"
         }}>
           <div className="h-1.5 bg-gradient-to-r from-green-500 via-green-600 to-emerald-500 w-full"></div>
-          <div className="p-5">
+          <div className="p-4 sm:p-5">
             <h3 className="text-sm font-bold text-gray-800 mb-2">Account Details</h3>
             <div>
               <InfoRow label="Email" value={vendor.email} />
@@ -161,52 +158,24 @@ function OverviewTab({ vendor }) {
       </div>
 
       {/* Right column */}
-      <div className="space-y-6">
+      <div className="space-y-4 sm:space-y-6">
         <div className="bg-white border border-green-100/15 rounded-2xl overflow-hidden" style={{
           boxShadow: "0 8px 32px rgba(0,0,0,.08), 0 0 0 1px rgba(255,255,255,.5) inset"
         }}>
           <div className="h-1.5 bg-gradient-to-r from-green-500 via-green-600 to-emerald-500 w-full"></div>
-          <div className="p-5">
+          <div className="p-4 sm:p-5">
             <h3 className="text-sm font-bold text-gray-800 mb-2">Departments</h3>
             <div className="divide-y divide-gray-100">
               {vendor.departmentStats?.map(([name, count, color]) => (
                 <div key={name} className="flex items-center gap-3 py-2.5 text-sm">
                   <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ background: color }} />
-                  <span className="flex-1 text-gray-700">{name}</span>
-                  <span className="font-semibold text-gray-800">{count}</span>
+                  <span className="flex-1 text-gray-700 truncate">{name}</span>
+                  <span className="font-semibold text-gray-800 shrink-0">{count}</span>
                 </div>
               ))}
             </div>
           </div>
         </div>
-
-        {/* <div className="bg-white border border-green-100/15 rounded-2xl overflow-hidden" style={{
-          boxShadow: "0 8px 32px rgba(0,0,0,.08), 0 0 0 1px rgba(255,255,255,.5) inset"
-        }}>
-          <div className="h-1.5 bg-gradient-to-r from-green-500 via-green-600 to-emerald-500 w-full"></div>
-          <div className="p-5">
-            <h3 className="text-sm font-bold text-gray-800 mb-2">Recent Activity</h3>
-            <div className="divide-y divide-gray-100">
-              {vendor?.recentActivity?.map(([title, desc, time, icon], i) => (
-                <div key={i} className="flex items-start gap-3 py-3">
-                  <div className="w-8 h-8 rounded-lg bg-green-50/50 border border-green-100/50 flex items-center justify-center text-base shrink-0">
-                    {icon}
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium text-gray-800">{title}</p>
-                    <p className="text-xs text-gray-500 mt-0.5">{desc}</p>
-                    <p className="text-xs text-gray-400 mt-0.5">{time}</p>
-                  </div>
-                </div>
-              ))}
-               {vendor?.recentActivity?.length === 0 && (
-                <p className="py-4 text-center text-sm text-gray-400">
-                  No recent activity
-                </p>
-              )}
-            </div>
-          </div>
-        </div> */}
       </div>
     </div>
   );
@@ -218,18 +187,18 @@ function StudentsTab() {
   const [studentsPage, setStudentsPage] = useState(1);
   const { campusId } = useParams();
 
-
-  const { data: candidatesData, isLoading: candidatesLoading } = useGetVendorCandidatesQuery({ vendorId: campusId, page: studentsPage, limit: PAGE_LIMIT, search: search });
-
-  console.log("candidatesData", candidatesData);
+  const { data: candidatesData, isLoading: candidatesLoading } = useGetVendorCandidatesQuery({
+    vendorId: campusId, page: studentsPage, limit: PAGE_LIMIT, search: search
+  });
 
   const candidates = candidatesData?.candidates || [];
 
-
   if (candidatesLoading) {
-    return <div className="flex items-center justify-center h-32">
-      <Loader className="animate-spin" />
-    </div>;
+    return (
+      <div className="flex items-center justify-center h-32">
+        <Loader className="animate-spin" />
+      </div>
+    );
   }
 
   return (
@@ -244,7 +213,7 @@ function StudentsTab() {
           placeholder="Search students by name, email, phone…"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="w-full pl-9 pr-4 py-2.5 text-sm border border-gray-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-green-100 focus:border-green-300 placeholder-gray-400"
+          className="w-full pl-9 pr-4 py-2.5 text-base sm:text-sm border border-gray-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-green-100 focus:border-green-300 placeholder-gray-400"
         />
       </div>
 
@@ -253,16 +222,14 @@ function StudentsTab() {
         boxShadow: "0 4px 16px rgba(34,197,94,.06)"
       }}>
         <div className="overflow-x-auto">
-          <table className="w-full text-sm">
+          <table className="w-full min-w-[720px] text-sm">
             <thead>
               <tr className="bg-gray-50 border-b border-gray-100">
-                <th className="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">Student</th>
-                <th className="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">Email</th>
-                <th className="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">Phone</th>
-                <th className="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">Branch</th>
-                <th className="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">Added by</th>
-                <th className="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">Test</th>
-                <th className="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">Status</th>
+                {["Student", "Email", "Phone", "Branch", "Added by", "Test", "Status"].map((h) => (
+                  <th key={h} className="text-left px-3 sm:px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide whitespace-nowrap">
+                    {h}
+                  </th>
+                ))}
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-50">
@@ -275,28 +242,23 @@ function StudentsTab() {
               ) : (
                 candidates?.map((c, i) => (
                   <tr key={c._id} className="hover:bg-gray-50 transition-colors">
-                    <td className="px-4 py-3">
-                      <div className="flex items-center gap-2.5">
+                    <td className="px-3 sm:px-4 py-3">
+                      <div className="flex items-center gap-2.5 min-w-0">
                         <Avatar name={c.name} index={i} />
-                        <span
-                          className="font-medium text-gray-800 capitalize"
-                          title={c.name.length > 25 ? c.name : undefined}
-                        >
-                          {c.name.length > 25 ? `${c.name.slice(0, 25)}...` : c.name}
-                        </span>                      </div>
+                        <span className="font-medium text-gray-800 capitalize truncate max-w-[160px]" title={c.name}>
+                          {c.name}
+                        </span>
+                      </div>
                     </td>
-                    <td
-                      className="px-4 py-3 text-gray-500 max-w-[200px] truncate"
-                      title={c.email.length > 25 ? c.email : undefined}
-                    >
-                      {c.email.length > 25 ? `${c.email.slice(0, 25)}...` : c.email}
+                    <td className="px-3 sm:px-4 py-3 text-gray-500 max-w-[200px] truncate" title={c.email}>
+                      {c.email}
                     </td>
-                    <td className="px-4 py-3 text-gray-500">{c.phone}</td>
-                    <td className="px-4 py-3">
-                      <Badge variant="info"> {c.branch}</Badge>
+                    <td className="px-3 sm:px-4 py-3 text-gray-500 whitespace-nowrap">{c.phone}</td>
+                    <td className="px-3 sm:px-4 py-3">
+                      <Badge variant="info">{c.branch}</Badge>
                     </td>
-                    <td className="px-4 py-3 capitalize text-gray-600">{c.addedBy}</td>
-                    <td className="px-4 py-3">
+                    <td className="px-3 sm:px-4 py-3 capitalize text-gray-600 whitespace-nowrap">{c.addedBy}</td>
+                    <td className="px-3 sm:px-4 py-3">
                       {(() => {
                         const status = c?.test_status;
                         const statusMap = {
@@ -313,16 +275,12 @@ function StudentsTab() {
                           auto_submitted: "blue",
                           expired: "red",
                         };
-                        const label = statusMap[status] || status;
+                        const label = statusMap[status] || status || "—";
                         const variant = variantMap[status] || "gray";
-                        return (
-                          <Badge variant={variant}>
-                            {label??""}
-                          </Badge>
-                        );
+                        return <Badge variant={variant}>{label}</Badge>;
                       })()}
                     </td>
-                    <td className="px-4 py-3">
+                    <td className="px-3 sm:px-4 py-3">
                       <Badge variant={c.status === "active" ? "success" : "danger"}>
                         {c.status}
                       </Badge>
@@ -333,101 +291,85 @@ function StudentsTab() {
             </tbody>
           </table>
         </div>
-        {
-          candidates?.length > 0 &&
-          <div className="px-4 py-2.5 bg-gray-50 border-t border-gray-100 text-xs text-gray-400 w-full flex justify-end text-right">
+        {candidates?.length > 0 && (
+          <div className="px-3 sm:px-4 py-2.5 bg-gray-50 border-t border-gray-100 text-xs text-gray-400 w-full flex justify-end text-right">
             <Pagination totalPages={candidatesData?.totalPages} page={studentsPage} setPage={setStudentsPage} />
           </div>
-        }
+        )}
       </div>
     </div>
   );
 }
 
-// ─── SubVendor Tab ───────────────────────────────────────────────────────────────
+// ─── SubVendor Tab ───────────────────────────────────────────────────────────
 function StaffTab() {
   const [search, setSearch] = useState("");
-
   const { campusId } = useParams();
   const [staffPage, setStaffPage] = useState(1);
-  // Paginated staff (subvendors)
-  const { data: staffData, isLoading: staffLoading } = useGetVendorSubvendorsQuery({ vendorId: campusId, page: staffPage, limit: PAGE_LIMIT, search: search });
+
+  const { data: staffData, isLoading: staffLoading } = useGetVendorSubvendorsQuery({
+    vendorId: campusId, page: staffPage, limit: PAGE_LIMIT, search: search
+  });
   const staff = staffData?.subvendors || [];
   const staffTotal = staffData?.totalPages || 0;
 
   if (staffLoading) {
     return (
-      <div className="flex items-center justify-center ">
-        <div className="text-center">
-          <Loader className="animate-spin" />
-        </div>
+      <div className="flex items-center justify-center h-32">
+        <Loader className="animate-spin" />
       </div>
-    )
+    );
   }
 
   return (
     <div className="bg-white border border-gray-100 rounded-xl overflow-hidden">
-      <div className="relative mb-4">
-        <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <div className="relative p-3 sm:p-4 pb-0">
+        <svg className="absolute left-6 sm:left-7 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0z" />
         </svg>
         <input
           type="text"
-          placeholder="Search students by name, email, phone…"
+          placeholder="Search subvendors by name, email, phone…"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="w-full pl-9 pr-4 py-2.5 text-sm border border-gray-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-green-100 focus:border-green-300 placeholder-gray-400"
+          className="w-full pl-9 pr-4 py-2.5 text-base sm:text-sm border border-gray-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-green-100 focus:border-green-300 placeholder-gray-400"
         />
       </div>
       <div className="overflow-x-auto">
-        <table className="w-full text-sm">
+        <table className="w-full min-w-[820px] text-sm">
           <thead>
             <tr className="bg-gray-50 border-b border-gray-100">
-              <th className="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">Employee</th>
-              <th className="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">Email</th>
-              <th className="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">Phone</th>
-              <th className="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">Role</th>
-              <th className="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">Department</th>
-              <th className="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">Joined</th>
-              <th className="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">Students added</th>
-              <th className="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">Status</th>
+              {["Employee", "Email", "Phone", "Role", "Department", "Joined", "Students added", "Status"].map((h) => (
+                <th key={h} className="text-left px-3 sm:px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide whitespace-nowrap">
+                  {h}
+                </th>
+              ))}
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-50">
             {staff?.map((s, i) => (
               <tr key={s._id} className="hover:bg-gray-50 transition-colors">
-                <td className="px-4 py-3">
-                  <div className="flex items-center gap-2.5">
+                <td className="px-3 sm:px-4 py-3">
+                  <div className="flex items-center gap-2.5 min-w-0">
                     <Avatar name={s.name} index={i} />
-                    <span
-                      className="font-medium text-gray-800 capitalize"
-                      title={s?.name?.length > 25 ? s.name : undefined}
-                    >
-                      {s?.name
-                        ? s.name.length > 25
-                          ? `${s.name.slice(0, 25)}...`
-                          : s.name
-                        : "-"}
-                    </span>                  </div>
+                    <span className="font-medium text-gray-800 capitalize truncate max-w-[160px]" title={s?.name}>
+                      {s?.name || "-"}
+                    </span>
+                  </div>
                 </td>
-                <td
-                  className="px-4 py-3 text-gray-500"
-                  title={s?.email?.length > 25 ? s.email : undefined}
-                >
-                  {s?.email
-                    ? s.email.length > 25
-                      ? `${s.email.slice(0, 25)}...`
-                      : s.email
-                    : "-"}
+                <td className="px-3 sm:px-4 py-3 text-gray-500 max-w-[200px] truncate" title={s?.email}>
+                  {s?.email || "-"}
                 </td>
-                <td className="px-4 py-3 text-gray-500">{s.phone}</td>
-                <td className="px-4 py-3">
+                <td className="px-3 sm:px-4 py-3 text-gray-500 whitespace-nowrap">{s.phone}</td>
+                <td className="px-3 sm:px-4 py-3">
                   <Badge variant="info">{s?.role}</Badge>
                 </td>
-                <td className="px-4 py-3 text-gray-600">{s.department}</td>
-                <td className="px-4 py-3 text-gray-500">{s.joinDate}</td>
-                <td className="px-4 py-3 text-center font-medium">{s.studentsAdded}</td>
-                <td className="px-4 py-3">
+                <td className="px-3 sm:px-4 py-3 text-gray-600 truncate max-w-[160px]" title={s.department}>
+                  {s.department}
+                </td>
+                <td className="px-3 sm:px-4 py-3 text-gray-500 whitespace-nowrap">{s.joinDate}</td>
+                <td className="px-3 sm:px-4 py-3 text-center font-medium">{s.studentsAdded}</td>
+                <td className="px-3 sm:px-4 py-3">
                   <Badge variant={s.status === "active" ? "success" : "danger"}>
                     {s.status}
                   </Badge>
@@ -443,18 +385,12 @@ function StaffTab() {
             )}
           </tbody>
         </table>
-        {
-          staff?.length > 0 &&
-          <div className="px-4 py-2.5 bg-gray-50 border-t border-gray-100 text-xs text-gray-400 w-full flex justify-end text-right">
-            <Pagination
-              totalPages={staffTotal}
-              page={staffPage}
-              setPage={setStaffPage}
-            />
-          </div>
-        }
-
       </div>
+      {staff?.length > 0 && (
+        <div className="px-3 sm:px-4 py-2.5 bg-gray-50 border-t border-gray-100 text-xs text-gray-400 w-full flex justify-end text-right">
+          <Pagination totalPages={staffTotal} page={staffPage} setPage={setStaffPage} />
+        </div>
+      )}
     </div>
   );
 }
@@ -470,19 +406,27 @@ function ActivityTab() {
       <div className="flex items-center justify-center h-32">
         <Loader className="w-8 h-8 animate-spin" />
       </div>
-    )
+    );
+  }
+
+  if (!recentActivity.length) {
+    return (
+      <div className="bg-white border border-gray-100 rounded-xl py-10 text-center text-sm text-gray-400">
+        No recent activity
+      </div>
+    );
   }
 
   return (
-    <div className="bg-white border border-gray-100 rounded-xl px-4 divide-y divide-gray-100">
+    <div className="bg-white border border-gray-100 rounded-xl px-3 sm:px-4 divide-y divide-gray-100">
       {recentActivity.map(([title, desc, time, icon], i) => (
-        <div key={i} className="flex items-start gap-4 py-4">
-          <div className="w-10 h-10 rounded-xl bg-gray-50 border border-gray-100 flex items-center justify-center text-lg shrink-0">
+        <div key={i} className="flex items-start gap-3 sm:gap-4 py-4">
+          <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gray-50 border border-gray-100 flex items-center justify-center text-base sm:text-lg shrink-0">
             {icon}
           </div>
           <div className="flex-1 min-w-0">
-            <p className="text-sm font-semibold text-gray-800">{title}</p>
-            <p className="text-sm text-gray-500 mt-0.5">{desc}</p>
+            <p className="text-sm font-semibold text-gray-800 break-words">{title}</p>
+            <p className="text-sm text-gray-500 mt-0.5 break-words">{desc}</p>
             <p className="text-xs text-gray-400 mt-1">{time}</p>
           </div>
         </div>
@@ -494,30 +438,19 @@ function ActivityTab() {
 // ─── Main Page ───────────────────────────────────────────────────────────────
 export default function VendorDetailPage() {
   const [activeTab, setActiveTab] = useState("overview");
-  const [studentsPage, setStudentsPage] = useState(1);
   const { campusId } = useParams();
   const navigate = useNavigate();
 
   const { data: vendorData, isLoading: vendorLoading, error } = useGetCampusDetailsQuery(campusId);
   const vendor = vendorData?.vendor;
-  console.log("ff", vendor)
-  // Paginated candidates (students)
-
   const stats = vendorData?.statistics;
 
-
-
-
-
-
-  const onBack = () => {
-    navigate(-1);
-  };
+  const onBack = () => navigate(-1);
 
   if (vendorLoading) {
     return (
       <div className="flex items-center justify-center h-screen bg-gray-50">
-        <div className="text-center">
+        <div className="text-center px-4">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-green-600 mx-auto mb-4"></div>
           <p className="text-gray-500">Loading vendor details...</p>
         </div>
@@ -528,7 +461,7 @@ export default function VendorDetailPage() {
   if (error || !vendor) {
     return (
       <div className="flex items-center justify-center h-screen bg-gray-50">
-        <div className="text-center">
+        <div className="text-center px-4">
           <h2 className="text-xl font-bold text-gray-900 mb-2">Vendor Not Found</h2>
           <p className="text-gray-500 mb-4">The requested vendor does not exist.</p>
           <button
@@ -544,12 +477,12 @@ export default function VendorDetailPage() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6">
 
         {/* Back button */}
         <button
           onClick={onBack}
-          className="flex cursor-pointer items-center gap-1.5 text-sm text-gray-500 hover:text-gray-800 transition-colors mb-5"
+          className="flex cursor-pointer items-center gap-1.5 text-sm text-gray-500 hover:text-gray-800 transition-colors mb-4 sm:mb-5"
         >
           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
@@ -558,40 +491,41 @@ export default function VendorDetailPage() {
         </button>
 
         {/* ── Vendor Header Card ── */}
-        <div className="bg-white border border-green-100/15 rounded-2xl overflow-hidden mb-6 shadow-lg" style={{
+        <div className="bg-white border border-green-100/15 rounded-2xl overflow-hidden mb-4 sm:mb-6 shadow-lg" style={{
           boxShadow: "0 8px 32px rgba(0,0,0,.08), 0 0 0 1px rgba(255,255,255,.5) inset"
         }}>
-          {/* Green gradient top strip */}
           <div className="h-1.5 bg-gradient-to-r from-green-500 via-green-600 to-emerald-500 w-full"></div>
-          {/* Top strip */}
-          <div className="flex flex-wrap items-center gap-4 px-6 py-5 border-b border-green-50">
-            {/* Logo / initials */}
-            <div className="w-14 h-14 rounded-xl bg-green-200 text-green-700 flex items-center justify-center text-xl font-bold shrink-0">
-              {getInitials(vendor?.name)}
-            </div>
-            <div className="flex-1 min-w-0">
-              <h1
-                className="text-lg font-bold text-gray-900 truncate"
-                title={vendor?.name?.length > 55 ? vendor.name : undefined}
-              >
-                {vendor?.name
-                  ? vendor.name.length > 55
-                    ? `${vendor.name.slice(0, 55)}...`
-                    : vendor.name
-                  : "-"}
-              </h1>              <p className="text-sm text-gray-500 mt-0.5 truncate">
-                {vendor.university} &nbsp;·&nbsp; {vendor.city}, {vendor.state}
-              </p>
-            </div>
-            <div className="flex items-center gap-2 shrink-0">
-              {vendor.is_verified && <Badge variant="success">Verified</Badge>}
-              {vendor.is_subscribed && <Badge variant="info">Subscribed</Badge>}
-              {vendor.is_disabled && <Badge variant="danger">Disabled</Badge>}
-            </div>
-          </div>
 
-          {/* Stats grid */}
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 divide-x divide-y sm:divide-y-0 divide-green-50">
+          {/* Header row */}
+         <div className="flex flex-wrap items-center gap-3 sm:gap-4 px-4 sm:px-6 py-4 sm:py-5 border-b border-green-50">
+  {/* Avatar — always shrink-0 so it never collapses */}
+  <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-green-200 text-green-700 flex items-center justify-center text-lg sm:text-xl font-bold shrink-0">
+    {getInitials(vendor?.name)}
+  </div>
+
+  {/* Name / subtitle — grows, wraps fully, no truncation */}
+  <div className="flex-1 min-w-0">
+    <h1
+      className="text-base sm:text-lg font-bold text-gray-900 break-words leading-snug"
+      title={vendor?.name}
+    >
+      {vendor?.name || "-"}
+    </h1>
+    <p className="text-xs sm:text-sm text-gray-500 mt-0.5 break-words">
+      {vendor.university} · {vendor.city}, {vendor.state}
+    </p>
+  </div>
+
+  {/* Badges — full-width row on mobile, inline on sm+ */}
+  <div className="flex items-center gap-2 flex-wrap w-full sm:w-auto">
+    {vendor.is_verified && <Badge variant="success">Verified</Badge>}
+    {vendor.is_subscribed && <Badge variant="info">Subscribed</Badge>}
+    {vendor.is_disabled && <Badge variant="danger">Disabled</Badge>}
+  </div>
+</div>
+
+          {/* Stats grid — avoid broken divide borders on small screens */}
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-px bg-green-50">
             {[
               { label: "Total students", value: stats?.totalCandidates || 0, icon: "👥" },
               { label: "Tests sent", value: stats?.totalTestSent || 0, icon: "📤" },
@@ -600,11 +534,11 @@ export default function VendorDetailPage() {
               { label: "SubVendor", value: stats?.totalSubvendors || 0, icon: "🧑‍💼" },
               { label: "Plan credits", value: stats?.subscription_credits || 0, icon: "💳" },
             ].map(({ label, value, icon }) => (
-              <div key={label} className="px-5 py-4">
-                <p className="text-xs text-gray-400 font-medium uppercase tracking-wide mb-1">{label}</p>
+              <div key={label} className="bg-white px-4 sm:px-5 py-3 sm:py-4">
+                <p className="text-[10px] sm:text-xs text-gray-400 font-medium uppercase tracking-wide mb-1 truncate">{label}</p>
                 <div className="flex items-end gap-1.5">
-                  <span className="text-2xl font-bold text-gray-800">{value}</span>
-                  <span className="text-base mb-0.5">{icon}</span>
+                  <span className="text-xl sm:text-2xl font-bold text-gray-800 truncate">{value}</span>
+                  <span className="text-sm sm:text-base mb-0.5 shrink-0">{icon}</span>
                 </div>
               </div>
             ))}
@@ -612,31 +546,20 @@ export default function VendorDetailPage() {
         </div>
 
         {/* ── Tabs ── */}
-        <div className="border-b border-green-100/30 mb-6">
+        <div className="border-b border-green-100/30 mb-4 sm:mb-6">
           <div className="flex gap-1 -mb-px overflow-x-auto">
-            {TABS.map((tab) => {
-              // const counts = {
-              //   students: ` (${candidates?.length??0})`,
-              //   staff: ` (${staff?.length??0})`,
-              // };
-              return (
-                <button
-                  key={tab.key}
-                  onClick={() => setActiveTab(tab.key)}
-                  className={`px-4 py-2.5 text-sm font-medium whitespace-nowrap border-b-2 transition-colors ${activeTab === tab.key
-                    ? "border-green-600 text-green-600"
-                    : "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300"
-                    }`}
-                >
-                  {tab.label}
-                  {/* {counts[tab.key] && (
-                    <span className="ml-1.5 text-xs bg-gray-100 text-gray-500 rounded-full px-1.5 py-0.5">
-                      {tab.key === "students" ? candidates.length : staff.length}
-                    </span>
-                  )} */}
-                </button>
-              );
-            })}
+            {TABS.map((tab) => (
+              <button
+                key={tab.key}
+                onClick={() => setActiveTab(tab.key)}
+                className={`px-3 sm:px-4 py-2.5 text-sm font-medium whitespace-nowrap border-b-2 transition-colors ${activeTab === tab.key
+                  ? "border-green-600 text-green-600"
+                  : "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300"
+                  }`}
+              >
+                {tab.label}
+              </button>
+            ))}
           </div>
         </div>
 
@@ -645,7 +568,6 @@ export default function VendorDetailPage() {
         {activeTab === "students" && <StudentsTab />}
         {activeTab === "staff" && <StaffTab />}
         {activeTab === "activity" && <ActivityTab />}
-
       </div>
     </div>
   );

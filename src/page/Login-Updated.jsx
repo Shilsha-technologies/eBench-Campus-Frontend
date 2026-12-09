@@ -171,7 +171,7 @@ export default function CreateAccount() {
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          padding: "40px 20px",
+          padding: "clamp(16px, 3vw, 40px) clamp(10px, 2vw, 20px)",
         }}
       >
         <motion.div
@@ -180,39 +180,42 @@ export default function CreateAccount() {
           transition={{ duration: 0.55, ease: "easeOut" }}
           style={{
             display: "flex",
+            flexDirection: "column",
             maxWidth: 900,
             width: "100%",
-            borderRadius: 24,
+            borderRadius: "clamp(16px, 3vw, 24px)",
             overflow: "hidden",
             boxShadow: "0 32px 80px rgba(43,127,255,0.15)",
           }}
+          className="signup-card"
         >
           {/* ── LEFT PANEL ── */}
           <div
+            className="signup-left-panel"
             style={{
               flex: "1 1 300px",
-              minWidth: 280,
+              minWidth: 0,
               background: "linear-gradient(180deg, #0F2744, #1A3F6E)",
-              padding: "48px 40px",
+              padding: "clamp(24px, 4vw, 48px) clamp(20px, 3.5vw, 40px)",
               display: "flex",
               flexDirection: "column",
               justifyContent: "space-between",
-              minHeight: 560,
+              minHeight: "auto",
             }}
           >
             {/* Logo */}
-            <div className=" cursor-pointer" onClick={() => navigate('/')} style={{ display: "flex", alignItems: "center", gap: 10 }}>
-              <img src={logo} alt="eBench Logo" style={{ width: 110, objectFit: "contain" }} />
+            <div className="cursor-pointer" onClick={() => navigate('/')} style={{ display: "flex", alignItems: "center", gap: 10 }}>
+              <img src={logo} alt="eBench Logo" style={{ width: "clamp(80px, 12vw, 110px)", objectFit: "contain" }} />
             </div>
 
             {/* Middle content */}
-            <div>
+            <div style={{ marginTop: "clamp(20px, 4vw, 40px)" }}>
               <h2
                 style={{
-                  fontSize: 28,
+                  fontSize: "clamp(20px, 3vw, 28px)",
                   fontWeight: 800,
                   color: "white",
-                  marginBottom: 12,
+                  marginBottom: "clamp(8px, 1.5vw, 12px)",
                   letterSpacing: "-0.5px",
                   lineHeight: 1.25,
                 }}
@@ -221,10 +224,10 @@ export default function CreateAccount() {
               </h2>
               <p
                 style={{
-                  fontSize: 15,
+                  fontSize: "clamp(13px, 1.6vw, 15px)",
                   color: "#94B8D8",
                   lineHeight: 1.75,
-                  marginBottom: 32,
+                  marginBottom: "clamp(16px, 3vw, 32px)",
                 }}
               >
                 Log in to manage vendor operations, collaborate efficiently, and access AI-powered tools.
@@ -238,31 +241,31 @@ export default function CreateAccount() {
               ].map(([icon, label]) => (
                 <div
                   key={label}
-                  style={{ display: "flex", alignItems: "center", gap: 14, marginBottom: 18 }}
+                  style={{ display: "flex", alignItems: "center", gap: "clamp(10px, 1.5vw, 14px)", marginBottom: "clamp(10px, 2vw, 18px)" }}
                 >
                   <div
                     style={{
-                      width: 38,
-                      height: 38,
+                      width: "clamp(30px, 4vw, 38px)",
+                      height: "clamp(30px, 4vw, 38px)",
                       borderRadius: 11,
                       background: "rgba(43,127,255,0.2)",
                       border: "1px solid rgba(43,127,255,0.3)",
                       display: "flex",
                       alignItems: "center",
                       justifyContent: "center",
-                      fontSize: 16,
+                      fontSize: "clamp(13px, 1.8vw, 16px)",
                       flexShrink: 0,
                     }}
                   >
                     {icon}
                   </div>
-                  <span style={{ fontSize: 14, color: "#CBD5E1" }}>{label}</span>
+                  <span style={{ fontSize: "clamp(12px, 1.5vw, 14px)", color: "#CBD5E1" }}>{label}</span>
                 </div>
               ))}
             </div>
 
 
-            <div style={{ fontSize: 12, color: "#6B84A0" }}>© 2026 eBench</div>
+            <div style={{ fontSize: "clamp(10px, 1.2vw, 12px)", color: "#6B84A0", marginTop: "clamp(16px, 3vw, 24px)" }}>© 2026 eBench</div>
           </div>
 
 
@@ -270,9 +273,9 @@ export default function CreateAccount() {
           <div
             style={{
               flex: "1 1 320px",
-              minWidth: 280,
+              minWidth: 0,
               background: "white",
-              padding: "48px 40px",
+              padding: "clamp(24px, 4vw, 48px) clamp(20px, 3.5vw, 40px)",
               display: "flex",
               flexDirection: "column",
               justifyContent: "center",
@@ -280,7 +283,7 @@ export default function CreateAccount() {
           >
             <h1
               style={{
-                fontSize: 24,
+                fontSize: "clamp(20px, 3vw, 24px)",
                 fontWeight: 800,
                 color: "#0F2744",
                 marginBottom: 6,
@@ -289,7 +292,7 @@ export default function CreateAccount() {
             >
               Log In
             </h1>
-            <p style={{ fontSize: 14, color: "#6B84A0", marginBottom: 28 }}>
+            <p style={{ fontSize: "clamp(12px, 1.6vw, 14px)", color: "#6B84A0", marginBottom: "clamp(18px, 3vw, 28px)" }}>
               Don't have a vendor account?{" "}
               <Link
                 to="/signup"
@@ -305,10 +308,10 @@ export default function CreateAccount() {
               noValidate
             >
               {/* ── Login As (module selector) ── */}
-              <div style={{ marginBottom: 20 }}>
+              <div style={{ marginBottom: "clamp(14px, 2.5vw, 20px)" }}>
                 <label
                   style={{
-                    fontSize: 13,
+                    fontSize: "clamp(12px, 1.5vw, 13px)",
                     fontWeight: 600,
                     color: "#3A5068",
                     display: "block",
@@ -317,7 +320,7 @@ export default function CreateAccount() {
                 >
                   Login as
                 </label>
-                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
+                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "clamp(8px, 1.5vw, 10px)" }}>
                   {["student", "campus"].map((mod) => (
                     <label
                       key={mod}
@@ -325,15 +328,16 @@ export default function CreateAccount() {
                         display: "flex",
                         alignItems: "center",
                         justifyContent: "space-between",
-                        padding: "11px 14px",
+                        padding: "clamp(9px, 1.5vw, 11px) clamp(10px, 1.8vw, 14px)",
                         borderRadius: 12,
                         border: `1.5px solid ${watchedModule === mod ? "#2B7FFF" : "#D9E9F8"}`,
                         background: watchedModule === mod ? "#EAF3FF" : "white",
                         cursor: "pointer",
                         transition: "all 0.2s",
+                        minWidth: 0,
                       }}
                     >
-                      <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                      <div style={{ display: "flex", alignItems: "center", gap: "clamp(6px, 1.2vw, 10px)", minWidth: 0 }}>
                         {/* Custom radio */}
                         <div
                           style={{
@@ -368,10 +372,13 @@ export default function CreateAccount() {
                         />
                         <span
                           style={{
-                            fontSize: 14,
+                            fontSize: "clamp(12px, 1.5vw, 14px)",
                             fontWeight: 600,
                             color: watchedModule === mod ? "#0F2744" : "#6B84A0",
                             textTransform: "capitalize",
+                            overflow: "hidden",
+                            textOverflow: "ellipsis",
+                            whiteSpace: "nowrap",
                           }}
                         >
                           {mod}
@@ -379,6 +386,7 @@ export default function CreateAccount() {
                       </div>
                       {watchedModule === mod && (
                         <span
+                          className="signup-selected-badge"
                           style={{
                             fontSize: 11,
                             fontWeight: 700,
@@ -386,6 +394,8 @@ export default function CreateAccount() {
                             background: "#DBEAFE",
                             padding: "2px 8px",
                             borderRadius: 999,
+                            flexShrink: 0,
+                            marginLeft: 6,
                           }}
                         >
                           Selected
@@ -397,11 +407,11 @@ export default function CreateAccount() {
               </div>
 
               {/* ── Email ── */}
-              <div style={{ marginBottom: 18 }}>
+              <div style={{ marginBottom: "clamp(14px, 2.5vw, 18px)" }}>
                 <label
                   htmlFor="email"
                   style={{
-                    fontSize: 13,
+                    fontSize: "clamp(12px, 1.5vw, 13px)",
                     fontWeight: 600,
                     color: "#3A5068",
                     display: "block",
@@ -476,7 +486,7 @@ export default function CreateAccount() {
                   }}
                 >
                   <label
-                    style={{ fontSize: 13, fontWeight: 600, color: "#3A5068" }}
+                    style={{ fontSize: "clamp(12px, 1.5vw, 13px)", fontWeight: 600, color: "#3A5068" }}
                     htmlFor="password"
                   >
                     Password
@@ -545,7 +555,7 @@ export default function CreateAccount() {
                 <Link className="flex justify-end mt-2"
                   to="/forgot-password"
                   style={{
-                    fontSize: 13,
+                    fontSize: "clamp(11px, 1.4vw, 13px)",
                     fontWeight: 600,
                     color: "#2B7FFF",
                     textDecoration: "none",
@@ -561,12 +571,12 @@ export default function CreateAccount() {
               </div>
 
               {/* ── Remember me ── */}
-              <div
+              {/* <div
                 style={{
                   display: "flex",
                   alignItems: "center",
                   gap: 10,
-                  marginBottom: 24,
+                  marginBottom: "clamp(16px, 3vw, 24px)",
                   cursor: "pointer",
                   marginTop: 14,
                 }}
@@ -595,7 +605,7 @@ export default function CreateAccount() {
                 <span style={{ fontSize: 14, color: "#3A5068" }}>
                   Remember me for 30 days
                 </span>
-              </div>
+              </div> */}
 
               {/* ── Submit ── */}
               <button
@@ -603,14 +613,14 @@ export default function CreateAccount() {
                 disabled={isLoading}
                 style={{
                   width: "100%",
-                  padding: "14px 0",
+                  padding: "clamp(11px, 2vw, 14px) 0",
                   background: isLoading
                     ? "linear-gradient(135deg, #93C5FD, #7DD3FC)"
                     : "linear-gradient(135deg, #2B7FFF, #0FA8E0)",
                   border: "none",
                   cursor: isLoading ? "not-allowed" : "pointer",
                   color: "white",
-                  fontSize: 15,
+                  fontSize: "clamp(13px, 1.8vw, 15px)",
                   fontWeight: 700,
                   borderRadius: 12,
                   boxShadow: isLoading ? "none" : "0 6px 24px rgba(43,127,255,0.4)",
@@ -620,7 +630,7 @@ export default function CreateAccount() {
                   justifyContent: "center",
                   gap: 8,
                   fontFamily: "inherit",
-                  marginBottom: 18,
+                  marginBottom: "clamp(12px, 2.5vw, 18px)",
                 }}
                 onMouseEnter={(e) => {
                   if (!isLoading) {
@@ -661,26 +671,26 @@ export default function CreateAccount() {
               </button>
 
               {/* ── Divider ── */}
-              <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 16 }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: "clamp(10px, 2vw, 16px)" }}>
                 <div style={{ flex: 1, height: 1, background: "#E2EDF8" }} />
-                <span style={{ fontSize: 12, color: "#94B8D8" }}>or continue with</span>
+                <span style={{ fontSize: "clamp(11px, 1.3vw, 12px)", color: "#94B8D8", whiteSpace: "nowrap" }}>or continue with</span>
                 <div style={{ flex: 1, height: 1, background: "#E2EDF8" }} />
               </div>
 
               {/* ── Social buttons ── */}
-              <div style={{ display: "flex", gap: 12 }}>
+              <div style={{ display: "flex", gap: "clamp(8px, 1.5vw, 12px)" }}>
                 {["Google", "LinkedIn"].map((s) => (
                   <button
                     key={s}
                     type="button"
                     style={{
                       flex: 1,
-                      padding: "11px 0",
+                      padding: "clamp(9px, 1.6vw, 11px) 0",
                       background: "white",
                       border: "1.5px solid #D9E9F8",
                       borderRadius: 12,
                       cursor: "pointer",
-                      fontSize: 14,
+                      fontSize: "clamp(12px, 1.5vw, 14px)",
                       fontWeight: 600,
                       color: "#3A5068",
                       transition: "all 0.2s",
@@ -714,18 +724,19 @@ export default function CreateAccount() {
                 alignItems: "center",
                 justifyContent: "center",
                 zIndex: 1000,
+                padding: "16px",
               }}>
                 <div style={{
                   background: "#fff",
                   borderRadius: 12,
-                  padding: "24px 32px",
+                  padding: "clamp(20px, 4vw, 24px) clamp(20px, 5vw, 32px)",
                   maxWidth: 360,
-                  width: "90%",
+                  width: "100%",
                   boxShadow: "0 12px 30px rgba(0,0,0,0.2)",
                   textAlign: "center",
                 }}>
-                  <h2 style={{ marginBottom: 12, color: "#111", fontSize: 20, fontWeight: "600" }}>Enable Geolocation</h2>
-                  <p style={{ marginBottom: 16, color: "#555", fontSize: 14 }}>
+                  <h2 style={{ marginBottom: 12, color: "#111", fontSize: "clamp(17px, 2.5vw, 20px)", fontWeight: "600" }}>Enable Geolocation</h2>
+                  <p style={{ marginBottom: 16, color: "#555", fontSize: "clamp(13px, 1.8vw, 14px)" }}>
                     {geoError || "We need your location to provide personalized services. Please allow location access."}
                   </p>
                   <button
@@ -738,7 +749,7 @@ export default function CreateAccount() {
                       borderRadius: 8,
                       padding: "8px 16px",
                       cursor: geoLoading ? "not-allowed" : "pointer",
-                      fontSize: 14,
+                      fontSize: "clamp(13px, 1.7vw, 14px)",
                       fontWeight: "500",
                       display: "flex",
                       alignItems: "center",
@@ -783,6 +794,23 @@ export default function CreateAccount() {
       <style>{`
         @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
         @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap');
+
+        /* Laptop and up: side-by-side layout */
+        @media (min-width: 768px) {
+          .signup-card {
+            flex-direction: row !important;
+          }
+          .signup-left-panel {
+            min-height: 560px !important;
+          }
+        }
+
+        /* Mobile: hide the "Selected" badge to save space */
+        @media (max-width: 479px) {
+          .signup-selected-badge {
+            display: none !important;
+          }
+        }
       `}</style>
     </div>
   );
@@ -794,7 +822,7 @@ const inputStyle = {
   padding: "12px 16px 12px 40px",
   borderRadius: 12,
   border: "1.5px solid #D9E9F8",
-  fontSize: 15,
+  fontSize: "clamp(13px, 1.8vw, 15px)",
   color: "#0F2744",
   outline: "none",
   boxSizing: "border-box",

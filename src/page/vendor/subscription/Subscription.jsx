@@ -156,52 +156,52 @@ const VendorSubscriptionPage = () => {
 
 
                 {/* Subscription Plans */}
-                <div className="grid md:grid-cols-3 gap-8  mx-auto">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 lg:gap-8 max-w-6xl mx-auto px-4 sm:px-6">
                     {data?.plans.map((plan, idx) => {
                         return (
                             <div
                                 key={plan.id}
-                                className="group relative border border-gray-300 rounded-2xl p-6 bg-white
+                                className="group relative border border-gray-300 rounded-2xl p-5 sm:p-6 bg-white
              transition-all duration-300
              hover:shadow-xl hover:-translate-y-2
-            //  hover:border-[#286a94]"
+             flex flex-col"
                             >
                                 {/* Header */}
-                                <div className="flex items-center justify-between">
-                                    <h3 className="text-xl font-semibold capitalize text-indigo-600 ">
+                                <div className="flex items-start justify-between gap-2">
+                                    <h3 className="text-lg sm:text-xl font-semibold capitalize text-indigo-600 break-words min-w-0">
                                         {plan.name}
                                     </h3>
                                     <Zap
                                         size={22}
-                                        className=" text-indigo-600 opacity-60 group-hover:opacity-100"
+                                        className="text-indigo-600 opacity-60 group-hover:opacity-100 shrink-0"
                                     />
                                 </div>
 
                                 {/* Duration */}
-                                <p className="mt-3 flex items-center gap-2 text-gray-500">
-                                    <Calendar size={18} className="text-indigo-500" />
+                                <p className="mt-3 flex items-center gap-2 text-sm sm:text-base text-gray-500">
+                                    <Calendar size={18} className="text-indigo-500 shrink-0" />
                                     {plan.duration_days} Days Access
                                 </p>
 
                                 {/* Price */}
-                                <div className="my-4 flex items-end gap-1">
-                                    <span className="text-2xl font-bold text-indigo-600 ">
+                                <div className="my-4 flex items-end gap-1 flex-wrap">
+                                    <span className="text-xl sm:text-2xl font-bold text-indigo-600 break-words">
                                         {plan.currency} {plan.price}
                                     </span>
                                 </div>
 
                                 {/* Features */}
-                                <ul className="space-y-3 text-gray-600 mt-4">
+                                <ul className="space-y-3 text-sm sm:text-base text-gray-600 mt-4 flex-1">
                                     <li className="flex items-center gap-2">
-                                        <Coins size={18} className="text-yellow-500" />
+                                        <Coins size={18} className="text-yellow-500 shrink-0" />
                                         {plan.credits} Credits
                                     </li>
                                     <li className="flex items-center gap-2">
-                                        <CheckCircle size={18} className="text-green-500" />
+                                        <CheckCircle size={18} className="text-green-500 shrink-0" />
                                         Full Features
                                     </li>
                                     <li className="flex items-center gap-2">
-                                        <CheckCircle size={18} className="text-green-500" />
+                                        <CheckCircle size={18} className="text-green-500 shrink-0" />
                                         Priority Support
                                     </li>
                                 </ul>
@@ -211,9 +211,8 @@ const VendorSubscriptionPage = () => {
                                     onClick={() => handleSubscribe(plan)}
                                     disabled={loadhandle === plan.id}
                                     className={`mt-6 cursor-pointer w-full flex items-center justify-center gap-2
-      text-white py-2.5 rounded-lg font-medium
+      text-white py-2.5 rounded-lg font-medium text-sm sm:text-base
     transition-all duration-300
-    
     active:scale-95
     ${loadhandle === plan.id ? "opacity-70 cursor-not-allowed" : ""}
     ${plan?.is_active ? 'opacity-70 bg-gray-400 hover:bg-gray-400 cursor-not-allowed' : 'hover:bg-indigo-700 bg-indigo-600 hover:shadow-md'}
@@ -236,12 +235,9 @@ const VendorSubscriptionPage = () => {
                                             )}
                                         </>)
                                     }
-
                                 </button>
-
                             </div>
                         )
-
                     })}
                 </div>
 

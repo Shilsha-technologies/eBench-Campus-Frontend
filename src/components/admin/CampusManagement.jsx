@@ -15,9 +15,9 @@ export default function CampusManagement() {
   const navigate = useNavigate();
   const [statusFilter, setStatusFilter] = useState("all");
 
-  const [search, setSearch] = useState('')
+  const [search, setSearch] = useState('');
   const [selectedUsers, setSelectedUsers] = useState([]);
-  const [sign, setSign] = useState(false)
+  const [sign, setSign] = useState(false);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const debouncedQuery = useDebounce(search, 500);
@@ -33,15 +33,12 @@ export default function CampusManagement() {
   } = useGetAllVendorQuery({ search: debouncedQuery, status: statusFilter, page, limit: pageSize });
 
   useEffect(() => {
-    setPage(1)
-  }, [statusFilter, debouncedQuery])
+    setPage(1);
+  }, [statusFilter, debouncedQuery]);
 
+  const filtered = data?.vendors || [];
+  let total = data?.total ?? 0;
 
-  const filtered = data?.vendors || []
-  // console.log("campus-management", filtered);
-
-
-  let total = data?.total ?? 0
   const columns = [
     {
       key: "name",
@@ -52,15 +49,9 @@ export default function CampusManagement() {
             {getInitials(value || 'Unknown')}
           </div>
           <div className="min-w-0 flex-1">
-            <div
-              className="font-semibold text-sm text-[#1e293b] truncate max-w-full"
-              title={value || 'N/A'}
-            >
-              {value && value.length > 15
-                ? `${value.slice(0, 15)}...`
-                : value || 'N/A'}
+            <div className="font-semibold text-sm text-[#1e293b] truncate max-w-full" title={value || 'N/A'}>
+              {value && value.length > 15 ? `${value.slice(0, 15)}...` : value || 'N/A'}
             </div>
-
             {row?.established && (
               <div className="text-xs text-[#64748b]">Est. {row?.established}</div>
             )}
@@ -71,11 +62,9 @@ export default function CampusManagement() {
     {
       key: "email",
       label: "Email",
-      render: (value, row) => {
+      render: (value) => {
         const email = value || "N/A";
-        const displayEmail =
-          email.length > 24 ? `${email.substring(0, 24)}...` : email;
-
+        const displayEmail = email.length > 24 ? `${email.substring(0, 24)}...` : email;
         return (
           <div className="text-sm text-[#1e293b]" title={email}>
             {displayEmail}
@@ -95,22 +84,11 @@ export default function CampusManagement() {
         );
       }
     },
-    // {
-    //   key: "total_students",
-    //   label: "Students",
-    //   render: (value) => (
-    //     <div className="text-sm text-[#1e293b] font-medium">
-    //       {value || 0}
-    //     </div>
-    //   )
-    // },
     {
       key: "candidate_count",
       label: "Candidates",
       render: (value) => (
-        <div className="text-sm text-[#1e293b] font-medium">
-          {value || 0}
-        </div>
+        <div className="text-sm text-[#1e293b] font-medium">{value || 0}</div>
       )
     },
     {
@@ -141,7 +119,7 @@ export default function CampusManagement() {
     {
       key: "university",
       label: "University",
-      render: (value, row) => (
+      render: (value) => (
         <div className="text-sm text-[#1e293b] truncate" title={value || 'N/A'}>
           {value || 'N/A'}
         </div>
@@ -155,7 +133,7 @@ export default function CampusManagement() {
           {row.is_disabled ? (
             <button
               onClick={() => handleToggleStatus(row)}
-              className="px-3 cursor-pointer py-1.5 bg-green-50 text-green-600 hover:bg-green-100 rounded-lg text-xs font-medium transition-colors"
+              className="px-3 cursor-pointer py-1.5 bg-green-50 text-green-600 hover:bg-green-100 rounded-lg text-xs font-medium transition-colors whitespace-nowrap"
               title="Activate campus"
             >
               Active
@@ -163,7 +141,7 @@ export default function CampusManagement() {
           ) : (
             <button
               onClick={() => handleToggleStatus(row)}
-              className="px-3 cursor-pointer py-1.5 bg-red-50 text-red-600 hover:bg-red-100 rounded-lg text-xs font-medium transition-colors"
+              className="px-3 cursor-pointer py-1.5 bg-red-50 text-red-600 hover:bg-red-100 rounded-lg text-xs font-medium transition-colors whitespace-nowrap"
               title="Deactivate campus"
             >
               Deactive
@@ -177,16 +155,8 @@ export default function CampusManagement() {
               }`}
             title="View campus details"
           >
-            <svg
-              className="w-4 h-4"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
                 d="M15 12a3 3 0 11-6 0 3 3 0 016 0zM2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
               />
             </svg>
@@ -196,24 +166,20 @@ export default function CampusManagement() {
     }
   ];
 
-  // Handle active/inactive toggle
   const handleToggleStatus = (row) => {
     setSelectedCampus(row);
     setShowConfirmModal(true);
   };
 
-  // Confirm status change
   const confirmStatusChange = async () => {
     if (!selectedCampus) return;
-    const formdata = new FormData()
-    formdata.append('vendor_ids', selectedCampus?.id)
-    formdata.append('is_disabled', !selectedCampus.is_disabled)
+    const formdata = new FormData();
+    formdata.append('vendor_ids', selectedCampus?.id);
+    formdata.append('is_disabled', !selectedCampus.is_disabled);
     try {
       const result = await aciveInactive(formdata).unwrap();
-      // debugger;
       if (result?.status) {
-        toast.success('Status updated successfully')
-        // console.log('Status updated successfully:', result);
+        toast.success('Status updated successfully');
         setShowConfirmModal(false);
         setSelectedCampus(null);
       }
@@ -222,7 +188,6 @@ export default function CampusManagement() {
     }
   };
 
-  // Cancel status change
   const cancelStatusChange = () => {
     setShowConfirmModal(false);
     setSelectedCampus(null);
@@ -231,10 +196,10 @@ export default function CampusManagement() {
   return (
     <div className="flex flex-col min-h-screen bg-[#f8fafb] text-[#1e293b] overflow-hidden font-sans">
       {/* ── Top bar ─────────────────────────────────────────── */}
-      <div className="px-6 py-4 bg-grey-200 border-b border-[rgba(40,186,94,.15)] bg- flex-shrink-0">
+      <div className="px-4 sm:px-6 py-4 bg-grey-200 border-b border-[rgba(40,186,94,.15)] flex-shrink-0">
         <div className="flex items-center justify-between mb-4">
-          <div>
-            <h1 className=" font-extrabold text-[22px] text-[#28ba5e] tracking-tight" style={{ fontFamily: "Syne, sans-serif" }}>
+          <div className="min-w-0">
+            <h1 className="font-extrabold text-lg sm:text-[22px] text-[#28ba5e] tracking-tight truncate" style={{ fontFamily: "Syne, sans-serif" }}>
               Campus Management
             </h1>
             <p className="text-xs text-[#64748b] mt-0.5">
@@ -243,8 +208,8 @@ export default function CampusManagement() {
           </div>
         </div>
 
-        {/* Stats row */}
-        <div className="flex gap-2.5 flex-wrap">
+        {/* Stats row — responsive grid */}
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
           <StatCard label="Total Campuses" value={data?.totalCampuses || 0} />
           <StatCard label="Active" value={data?.activeCampuses || 0} accent="#3b82f6" />
           <StatCard label="Inactive" value={data?.inactiveCampuses || 0} accent="#64748b" />
@@ -257,37 +222,40 @@ export default function CampusManagement() {
       {/* ── Main layout ──────────────────────────────────────── */}
       <div className="flex-1 overflow-auto">
         {/* Search + filters */}
-        <div className="px-6 py-3  border-[rgba(40,186,94,.15)] bg-[#f8fafb] flex gap-2 flex-shrink-0">
+        <div className="px-4 sm:px-6 py-3 border-[rgba(40,186,94,.15)] bg-[#f8fafb] flex flex-wrap gap-2 flex-shrink-0">
           <input
-            className="flex-1 bg-white border border-[rgba(40,186,94,.15)] text-[#1e293b] rounded-lg px-3 py-2 text-sm outline-none focus:border-[rgba(40,186,94,0.4)] placeholder:text-[#64748b] transition-colors"
+            className="w-full sm:flex-1 sm:min-w-0 bg-white border border-[rgba(40,186,94,.15)] text-[#1e293b] rounded-lg px-3 py-2 text-sm outline-none focus:border-[rgba(40,186,94,0.4)] placeholder:text-[#64748b] transition-colors"
             placeholder="Search campuses..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
-
-          {["all", "active", "inactive"].map((s) => (
-            <button
-              key={s}
-              onClick={() => setStatusFilter(s)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all flex-shrink-0 ${statusFilter === s
-                ? "bg-[rgba(40,186,94,0.1)] text-[#28ba5e] border-[rgba(40,186,94,0.3)]"
-                : "bg-transparent text-[#64748b] border-[rgba(40,186,94,.15)] hover:bg-white hover:text-[#1e293b]"
-                }`}
-            >
-              {s.charAt(0).toUpperCase() + s.slice(1)}
-            </button>
-          ))}
+          <div className="flex gap-2 flex-wrap">
+            {["all", "active", "inactive"].map((s) => (
+              <button
+                key={s}
+                onClick={() => setStatusFilter(s)}
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all flex-shrink-0 ${statusFilter === s
+                  ? "bg-[rgba(40,186,94,0.1)] text-[#28ba5e] border-[rgba(40,186,94,0.3)]"
+                  : "bg-transparent text-[#64748b] border-[rgba(40,186,94,.15)] hover:bg-white hover:text-[#1e293b]"
+                  }`}
+              >
+                {s.charAt(0).toUpperCase() + s.slice(1)}
+              </button>
+            ))}
+          </div>
         </div>
 
         {/* Table */}
-        <div className="flex-1 overflow-auto p-6">
+        <div className="flex-1 overflow-auto p-3 sm:p-6">
           {isLoading ? (
             <div className="flex items-center justify-center py-16">
               <div className="text-[#64748b]">Loading campuses...</div>
             </div>
           ) : isError ? (
-            <div className="flex items-center justify-center py-16">
-              <div className="text-red-500">Error loading campuses: {error?.message || 'Unknown error'}</div>
+            <div className="flex items-center justify-center py-16 px-4">
+              <div className="text-red-500 text-center text-sm">
+                Error loading campuses: {error?.message || 'Unknown error'}
+              </div>
             </div>
           ) : (
             <div className="bg-white rounded-2xl border border-[rgba(40,186,94,.15)] shadow-sm">
@@ -299,27 +267,28 @@ export default function CampusManagement() {
                 headerTextColor="text-white"
               />
               {/* Pagination */}
-              {
-                filtered?.length > 0 &&
-                <div className="p-4 flex items-center justify-between">
+              {filtered?.length > 0 && (
+                <div className="p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                   <div className="text-xs text-[#28ba5e]">
                     Showing {Math.min((page - 1) * pageSize + 1, total)}-
                     {Math.min(page * pageSize, total)} of {total} users
                   </div>
 
-                  <div className="flex items-center gap-4">
+                  <div className="flex items-center gap-3 sm:gap-4 flex-wrap">
                     <div className="flex items-center gap-2">
                       <span className="text-sm text-[#28ba5e]">Rows</span>
-                      <select value={pageSize} onChange={(e) => setPageSize(Number(e.target.value))}
-                        className="px-2 py-1 rounded-md text-xs outline-none   border border-[#28ba5e] text-[#28ba5e] bg-white">
+                      <select
+                        value={pageSize}
+                        onChange={(e) => setPageSize(Number(e.target.value))}
+                        className="px-2 py-1 rounded-md text-xs outline-none border border-[#28ba5e] text-[#28ba5e] bg-white"
+                      >
                         {[10, 20, 50].map((s) => <option key={s} value={s}>{s}</option>)}
                       </select>
                     </div>
-
                     <Pagination page={page} totalPages={data?.total_pages} setPage={setPage} />
                   </div>
                 </div>
-              }
+              )}
             </div>
           )}
         </div>
@@ -327,43 +296,41 @@ export default function CampusManagement() {
 
       {/* Confirmation Modal */}
       {showConfirmModal && selectedCampus && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4">
           <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" onClick={cancelStatusChange} />
-          <div className="relative bg-white rounded-2xl shadow-2xl w-full max-w-md max-h-[90vh] overflow-y-auto">
-            <div className={`flex items-center justify-between p-6 ${selectedCampus.is_disabled ? 'bg-green-700' : 'bg-red-700'} border-b border-gray-100`}>
-              <h2 className="text-lg font-semibold text-white">
+          <div className="relative bg-white rounded-2xl shadow-2xl w-full max-w-md max-h-[95vh] sm:max-h-[90vh] overflow-y-auto">
+            <div className={`flex items-center justify-between gap-3 p-4 sm:p-6 ${selectedCampus.is_disabled ? 'bg-green-700' : 'bg-red-700'} border-b border-gray-100`}>
+              <h2 className="text-base sm:text-lg font-semibold text-white truncate">
                 {selectedCampus.is_disabled ? 'Activate Campus' : 'Deactivate Campus'}
               </h2>
               <button
                 onClick={cancelStatusChange}
-                className="w-8 h-8 flex text-white items-center cursor-pointer justify-center rounded-lg text-gray-500 hover:bg-gray-100 hover:text-black  text-xl"
+                className="w-8 h-8 flex text-white items-center cursor-pointer justify-center rounded-lg hover:bg-white/20 text-xl shrink-0"
+                aria-label="Close"
               >
                 ×
               </button>
             </div>
-            <div className="p-6">
+            <div className="p-4 sm:p-6">
               <div className={`p-4 rounded-lg mb-4 ${selectedCampus.is_disabled
                 ? 'bg-green-50 border border-green-200'
                 : 'bg-red-50 border border-red-200'
                 }`}>
                 <div className="flex items-center gap-3">
-                  <div className={`w-10 h-10 rounded-full flex items-center justify-center ${selectedCampus.is_disabled
+                  <div className={`w-10 h-10 shrink-0 rounded-full flex items-center justify-center ${selectedCampus.is_disabled
                     ? 'bg-green-100 text-green-600'
                     : 'bg-red-100 text-red-600'
                     }`}>
                     {selectedCampus.is_disabled ? '✓' : '!'}
                   </div>
-                  <div>
-                    <h3 className={`font-semibold ${selectedCampus.is_disabled ? 'text-green-900' : 'text-red-900'
-                      }`}>
+                  <div className="min-w-0">
+                    <h3 className={`font-semibold truncate ${selectedCampus.is_disabled ? 'text-green-900' : 'text-red-900'}`}>
                       {selectedCampus.name || 'Unknown Campus'}
                     </h3>
-                    <p className={`text-sm ${selectedCampus.is_disabled ? 'text-green-700' : 'text-red-700'
-                      }`}>
+                    <p className={`text-sm ${selectedCampus.is_disabled ? 'text-green-700' : 'text-red-700'}`}>
                       {selectedCampus.is_disabled
                         ? 'This campus will be activated and users will regain access.'
-                        : 'This campus will be deactivated and users will lose access.'
-                      }
+                        : 'This campus will be deactivated and users will lose access.'}
                     </p>
                   </div>
                 </div>
@@ -373,7 +340,7 @@ export default function CampusManagement() {
                 Are you sure you want to {selectedCampus.is_disabled ? 'activate' : 'deactivate'} this campus?
               </div>
 
-              <div className="flex gap-3 justify-end">
+              <div className="flex flex-col-reverse sm:flex-row gap-3 sm:justify-end">
                 <button
                   onClick={cancelStatusChange}
                   className="px-4 py-2.5 text-sm cursor-pointer font-medium text-gray-700 bg-gray-50 hover:bg-gray-100 rounded-lg transition-colors"
@@ -429,40 +396,38 @@ export function CampusDetailPanel({ campus, onClose, onViewStudents }) {
   return (
     <div className="flex flex-col h-full overflow-hidden animate-[slideIn_0.25s_ease]">
       {/* Header */}
-      <div className="px-6 py-4 bg-white border-b border-[rgba(40,186,94,.15)] flex-shrink-0">
-        <div className="flex items-start justify-between mb-3">
-          <div className="flex items-center gap-3">
+      <div className="px-4 sm:px-6 py-4 bg-white border-b border-[rgba(40,186,94,.15)] flex-shrink-0">
+        <div className="flex items-start justify-between gap-3 mb-3">
+          <div className="flex items-center gap-3 min-w-0">
             <Avatar name={campus.name} color={campus.avatarColor} size={48} />
-            <div>
-              <div className="flex items-center gap-2">
-                <h2
-                  className="text-lg font-extrabold text-[#1e293b]"
-                  style={{ fontFamily: "Syne, sans-serif" }}
-                >
+            <div className="min-w-0">
+              <div className="flex items-center gap-2 min-w-0">
+                <h2 className="text-base sm:text-lg font-extrabold text-[#1e293b] truncate" style={{ fontFamily: "Syne, sans-serif" }}>
                   {campus.name}
                 </h2>
                 <StatusTag status={campus.status} />
               </div>
-              <p className="text-xs text-[#64748b] mt-0.5">
+              <p className="text-xs text-[#64748b] mt-0.5 truncate">
                 {campus.university} · {campus.location}
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="px-2.5 py-1.5 rounded-lg text-sm text-[#64748b] border border-[rgba(40,186,94,.15)] hover:bg-[#f8fafb] hover:text-[#1e293b] transition-all"
+            className="px-2.5 py-1.5 rounded-lg text-sm text-[#64748b] border border-[rgba(40,186,94,.15)] hover:bg-[#f8fafb] hover:text-[#1e293b] transition-all shrink-0"
+            aria-label="Close"
           >
             ✕
           </button>
         </div>
 
-        {/* Tabs */}
-        <div className="flex gap-1">
+        {/* Tabs — horizontal scroll on mobile */}
+        <div className="flex gap-1 overflow-x-auto">
           {tabs.map((t) => (
             <button
               key={t.id}
               onClick={() => setTab(t.id)}
-              className={`px-4 py-1.5 rounded-lg text-xs font-semibold border-b-2 transition-all ${tab === t.id
+              className={`px-4 py-1.5 rounded-lg text-xs font-semibold border-b-2 transition-all whitespace-nowrap shrink-0 ${tab === t.id
                 ? "text-[#28ba5e] border-[#28ba5e] bg-[rgba(40,186,94,0.05)]"
                 : "text-[#64748b] border-transparent hover:text-[#1e293b]"
                 }`}
@@ -474,7 +439,7 @@ export function CampusDetailPanel({ campus, onClose, onViewStudents }) {
       </div>
 
       {/* Tab body */}
-      <div className="flex-1 overflow-auto p-5">
+      <div className="flex-1 overflow-auto p-4 sm:p-5">
         {/* ── Overview ── */}
         {tab === "overview" && (
           <div className="grid gap-3">
@@ -491,13 +456,13 @@ export function CampusDetailPanel({ campus, onClose, onViewStudents }) {
             ].map(([k, v, isStatus]) => (
               <div
                 key={k}
-                className="flex justify-between items-center px-4 py-2.5 bg-[#f8fafb] rounded-lg border border-[rgba(40,186,94,.15)]"
+                className="flex justify-between items-center gap-3 px-4 py-2.5 bg-[#f8fafb] rounded-lg border border-[rgba(40,186,94,.15)]"
               >
-                <span className="text-xs text-[#64748b] font-medium">{k}</span>
+                <span className="text-xs text-[#64748b] font-medium shrink-0">{k}</span>
                 {isStatus ? (
                   <StatusTag status={v} />
                 ) : (
-                  <span className="text-sm text-[#1e293b] font-medium">{v}</span>
+                  <span className="text-sm text-[#1e293b] font-medium text-right truncate">{v}</span>
                 )}
               </div>
             ))}
@@ -560,25 +525,25 @@ export function CampusDetailPanel({ campus, onClose, onViewStudents }) {
 
         {/* ── Statistics ── */}
         {tab === "stats" && (
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 xs:grid-cols-2 sm:grid-cols-2 gap-3 sm:gap-4">
             <div className="bg-[#f8fafb] p-4 rounded-lg border border-[rgba(40,186,94,.15)]">
-              <div className="text-2xl font-bold text-[#28ba5e]">{campus.totalStudents}</div>
+              <div className="text-xl sm:text-2xl font-bold text-[#28ba5e]">{campus.totalStudents}</div>
               <div className="text-xs text-[#64748b]">Total Students</div>
             </div>
             <div className="bg-[#f8fafb] p-4 rounded-lg border border-[rgba(40,186,94,.15)]">
-              <div className="text-2xl font-bold text-[#10b981]">
+              <div className="text-xl sm:text-2xl font-bold text-[#10b981]">
                 {allStudents.filter(s => s.status === "placed").length}
               </div>
               <div className="text-xs text-[#64748b]">Placed Students</div>
             </div>
             <div className="bg-[#f8fafb] p-4 rounded-lg border border-[rgba(40,186,94,.15)]">
-              <div className="text-2xl font-bold text-[#f59e0b]">
+              <div className="text-xl sm:text-2xl font-bold text-[#f59e0b]">
                 {allStudents.filter(s => s.testCompleted).length}
               </div>
               <div className="text-xs text-[#64748b]">Tests Completed</div>
             </div>
             <div className="bg-[#f8fafb] p-4 rounded-lg border border-[rgba(40,186,94,.15)]">
-              <div className="text-2xl font-bold text-[#8b5cf6]">
+              <div className="text-xl sm:text-2xl font-bold text-[#8b5cf6]">
                 {allStudents.reduce((acc, s) => acc + (s.testScore || 0), 0) / allStudents.filter(s => s.testCompleted).length || 0}%
               </div>
               <div className="text-xs text-[#64748b]">Average Score</div>
@@ -593,27 +558,24 @@ export function CampusDetailPanel({ campus, onClose, onViewStudents }) {
 // ── Sub-components ────────────────────────────────────────────
 function StudentRow({ student: s }) {
   return (
-    <div className="flex items-center gap-3 px-4 py-3 bg-white border border-[rgba(40,186,94,.15)] rounded-xl">
-      {/* Monogram */}
+    <div className="flex items-center gap-3 px-3 sm:px-4 py-3 bg-white border border-[rgba(40,186,94,.15)] rounded-xl">
       <div className="w-9 h-9 rounded-full bg-[#f8fafb] border border-[rgba(40,186,94,.15)] flex items-center justify-center text-xs font-bold text-[#64748b] flex-shrink-0" style={{ fontFamily: "Syne, sans-serif" }}>
         {getInitials(s.name)}
       </div>
 
-      {/* Info */}
       <div className="flex-1 min-w-0">
-        <div className="flex items-center gap-2 mb-0.5">
-          <span className="font-semibold text-sm text-[#1e293b]">{s.name}</span>
+        <div className="flex items-center gap-2 mb-0.5 min-w-0">
+          <span className="font-semibold text-sm text-[#1e293b] truncate">{s.name}</span>
           <StatusTag status={s.status} />
         </div>
         <div className="text-xs text-[#64748b]">{s.branch} · {s.year}</div>
         <div className="text-[11px] text-[#64748b] mt-1 flex flex-wrap gap-x-2 gap-y-0.5">
-          <span>{s.email}</span>
+          <span className="truncate max-w-full">{s.email}</span>
           <span>·</span>
           <span>{s.phone}</span>
         </div>
       </div>
 
-      {/* Test Score */}
       {s.testCompleted && (
         <span className="text-xs text-[#10b981] font-semibold flex-shrink-0">
           {s.testScore}%
@@ -636,16 +598,13 @@ function CampusCard({ campus, onClick }) {
       <div className="flex gap-3 items-start">
         <Avatar name={campus.name} color={campus.avatarColor} size={40} />
         <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2 mb-0.5">
-            <span
-              className="font-bold text-sm text-[#1e293b] truncate"
-              style={{ fontFamily: "Syne, sans-serif" }}
-            >
+          <div className="flex items-center gap-2 mb-0.5 min-w-0">
+            <span className="font-bold text-sm text-[#1e293b] truncate" style={{ fontFamily: "Syne, sans-serif" }}>
               {campus.name}
             </span>
             <StatusTag status={campus.status} />
           </div>
-          <div className="text-xs text-[#64748b] mb-2">{campus.university}</div>
+          <div className="text-xs text-[#64748b] mb-2 truncate">{campus.university}</div>
           <div className="flex gap-1.5 flex-wrap">
             <Chip color="blue">👥 {students.length} students</Chip>
             <Chip color="green">✓ {placed} placed</Chip>
@@ -667,7 +626,7 @@ function Chip({ children, color }) {
     amber: "bg-[rgba(245,158,11,0.1)] text-[#f59e0b] border-[rgba(245,158,11,0.2)]",
   };
   return (
-    <span className={`text-[11px] px-2 py-0.5 rounded-full border ${map[color]}`}>
+    <span className={`text-[11px] px-2 py-0.5 rounded-full border whitespace-nowrap ${map[color]}`}>
       {children}
     </span>
   );
@@ -675,12 +634,12 @@ function Chip({ children, color }) {
 
 function StatCard({ label, value, accent }) {
   return (
-    <div className="flex-1 min-w-[110px] bg-white border border-[rgba(40,186,94,.15)] rounded-xl px-5 py-4 flex flex-col gap-1.5">
-      <span className="text-[11px] text-[#64748b] uppercase tracking-widest font-semibold">
+    <div className="w-full min-w-0 bg-white border border-[rgba(40,186,94,.15)] rounded-xl px-4 py-3 sm:px-5 sm:py-4 flex flex-col gap-1.5">
+      <span className="text-[10px] sm:text-[11px] text-[#64748b] uppercase tracking-widest font-semibold truncate">
         {label}
       </span>
       <span
-        className="text-[28px] font-extrabold leading-none"
+        className="text-xl sm:text-2xl lg:text-[28px] font-extrabold leading-none truncate"
         style={{ fontFamily: "Syne, sans-serif", color: accent || "#1e293b" }}
       >
         {value}
@@ -698,7 +657,6 @@ const COLOR_MAP = {
   coral: { bg: "rgba(251,113,133,0.1)", text: "#fb7185", border: "rgba(251,113,133,0.2)" },
   teal: { bg: "rgba(20,184,166,0.1)", text: "#14b8a6", border: "rgba(20,184,166,0.2)" },
 };
-
 
 export function Avatar({ name, color = "blue", size = 36 }) {
   const { bg, text, border } = COLOR_MAP[color] || COLOR_MAP.blue;
@@ -732,116 +690,10 @@ const STATUS_STYLES = {
 export function StatusTag({ status }) {
   return (
     <span
-      className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold uppercase tracking-wide border ${STATUS_STYLES[status] || STATUS_STYLES.pending
+      className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold uppercase tracking-wide border whitespace-nowrap shrink-0 ${STATUS_STYLES[status] || STATUS_STYLES.pending
         }`}
     >
       {status}
     </span>
   );
 }
-
-// ── Dummy Data ─────────────────────────────────────────────────
-export const DUMMY_CAMPUSES = [
-  {
-    _id: "ae1bb893-72b6-4647-80a8-5de655c6bd27",
-    name: "Indian Institute of Technology",
-    university: "IIT System",
-    email: "placement@iit.edu",
-    phone: "+91-11-2659-7135",
-    location: "Delhi",
-    established: "1961",
-    totalStudents: 8500,
-    placementHead: "Dr. Rajesh Kumar",
-    status: "active",
-    avatarColor: "blue",
-  },
-  {
-    _id: "c002",
-    name: "National Institute of Technology",
-    university: "NIT System",
-    email: "placement@nit.edu",
-    phone: "+91-80-2360-8201",
-    location: "Bangalore",
-    established: "1960",
-    totalStudents: 6200,
-    placementHead: "Prof. Sunita Rao",
-    status: "active",
-    avatarColor: "green",
-  },
-  {
-    _id: "c003",
-    name: "Birla Institute of Technology",
-    university: "BITS System",
-    email: "placement@bits.edu",
-    phone: "+91-33-2322-0321",
-    location: "Pilani",
-    established: "1964",
-    totalStudents: 4500,
-    placementHead: "Dr. Amit Patel",
-    status: "active",
-    avatarColor: "purple",
-  },
-  {
-    _id: "c004",
-    name: "Delhi University",
-    university: "DU System",
-    email: "placement@du.ac.in",
-    phone: "+91-11-2700-5900",
-    location: "Delhi",
-    established: "1922",
-    totalStudents: 12000,
-    placementHead: "Prof. Meera Singh",
-    status: "inactive",
-    avatarColor: "amber",
-  },
-];
-
-
-
-export const DUMMY_EMPLOYEES = {
-  c001: [
-    { _id: "e001", name: "Dr. Rajesh Kumar", email: "rajesh.k@iit.edu", phone: "+91-9810011001", role: "Placement Head", department: "Training & Placement", status: "active", joinDate: "2020-06-01", campusId: "c001", studentsAdded: 2 },
-    { _id: "e002", name: "Prof. Sunita Rao", email: "sunita.r@iit.edu", phone: "+91-9810022002", role: "Coordinator", department: "Training & Placement", status: "active", joinDate: "2021-03-15", campusId: "c001", studentsAdded: 1 },
-    { _id: "e003", name: "Mr. Anil Desai", email: "anil.d@iit.edu", phone: "+91-9810033003", role: "Admin", department: "Administration", status: "active", joinDate: "2019-08-10", campusId: "c001", studentsAdded: 1 },
-  ],
-  c002: [
-    { _id: "e004", name: "Prof. Meera Singh", email: "meera.s@nit.edu", phone: "+91-9820044004", role: "Placement Head", department: "Training & Placement", status: "active", joinDate: "2020-06-01", campusId: "c002", studentsAdded: 2 },
-    { _id: "e005", name: "Dr. Vikram Joshi", email: "vikram.j@nit.edu", phone: "+91-9820055005", role: "Coordinator", department: "Training & Placement", status: "active", joinDate: "2021-09-20", campusId: "c002", studentsAdded: 1 },
-  ],
-  c003: [
-    { _id: "e006", name: "Dr. Amit Patel", email: "amit.p@bits.edu", phone: "+91-9830066006", role: "Placement Head", department: "Training & Placement", status: "active", joinDate: "2020-01-15", campusId: "c003", studentsAdded: 1 },
-    { _id: "e007", name: "Prof. Priya Nair", email: "priya.n@bits.edu", phone: "+91-9830077007", role: "Coordinator", department: "Training & Placement", status: "inactive", joinDate: "2022-02-10", campusId: "c003", studentsAdded: 0 },
-  ],
-  c004: [
-    { _id: "e008", name: "Prof. Ishaan Roy", email: "ishaan.r@du.ac.in", phone: "+91-9840088008", role: "Placement Head", department: "Training & Placement", status: "active", joinDate: "2019-11-05", campusId: "c004", studentsAdded: 1 },
-  ],
-};
-
-export const DUMMY_STUDENTS = [
-  // c001 - IIT Delhi
-  { _id: "s001", name: "Arjun Sharma", email: "arjun.s@iit.edu", phone: "+91-9876543210", campusId: "c001", campusName: "IIT Delhi", branch: "Computer Science", year: "4th", status: "placed", testCompleted: true, testScore: 92, testDate: "2024-03-10", addedBy: "campus", addedById: null, addedByName: "IIT Delhi" },
-  { _id: "s002", name: "Priya Mehta", email: "priya.m@iit.edu", phone: "+91-9812345678", campusId: "c001", campusName: "IIT Delhi", branch: "Electrical", year: "3rd", status: "active", testCompleted: true, testScore: 88, testDate: "2024-03-11", addedBy: "employee", addedById: "e001", addedByName: "Dr. Rajesh Kumar" },
-  { _id: "s003", name: "Rohit Kumar", email: "rohit.k@iit.edu", phone: "+91-9823456789", campusId: "c001", campusName: "IIT Delhi", branch: "Mechanical", year: "4th", status: "placed", testCompleted: true, testScore: 85, testDate: "2024-03-09", addedBy: "employee", addedById: "e002", addedByName: "Prof. Sunita Rao" },
-  { _id: "s004", name: "Sneha Patel", email: "sneha.p@iit.edu", phone: "+91-9834567890", campusId: "c001", campusName: "IIT Delhi", branch: "Civil", year: "3rd", status: "active", testCompleted: false, testScore: null, testDate: null, addedBy: "employee", addedById: "e003", addedByName: "Mr. Anil Desai" },
-
-  // c002 - NIT Bangalore
-  { _id: "s005", name: "Vikram Singh", email: "vikram.s@nit.edu", phone: "+91-9845678901", campusId: "c002", campusName: "NIT Bangalore", branch: "Information Technology", year: "4th", status: "placed", testCompleted: true, testScore: 90, testDate: "2024-03-08", addedBy: "campus", addedById: null, addedByName: "NIT Bangalore" },
-  { _id: "s006", name: "Anjali Nair", email: "anjali.n@nit.edu", phone: "+91-9856789012", campusId: "c002", campusName: "NIT Bangalore", branch: "Electronics", year: "3rd", status: "active", testCompleted: true, testScore: 87, testDate: "2024-03-12", addedBy: "employee", addedById: "e004", addedByName: "Prof. Meera Singh" },
-  { _id: "s007", name: "Rahul Gupta", email: "rahul.g@nit.edu", phone: "+91-9867890123", campusId: "c002", campusName: "NIT Bangalore", branch: "Chemical", year: "4th", status: "placed", testCompleted: true, testScore: 82, testDate: "2024-03-07", addedBy: "employee", addedById: "e005", addedByName: "Dr. Vikram Joshi" },
-
-  // c003 - BITS Pilani
-  { _id: "s008", name: "Meera Iyer", email: "meera.i@bits.edu", phone: "+91-9878901234", campusId: "c003", campusName: "BITS Pilani", branch: "Computer Science", year: "3rd", status: "active", testCompleted: false, testScore: null, testDate: null, addedBy: "campus", addedById: null, addedByName: "BITS Pilani" },
-  { _id: "s009", name: "Karan Malhotra", email: "karan.m@bits.edu", phone: "+91-9889012345", campusId: "c003", campusName: "BITS Pilani", branch: "Electrical", year: "4th", status: "placed", testCompleted: true, testScore: 94, testDate: "2024-03-06", addedBy: "employee", addedById: "e006", addedByName: "Dr. Amit Patel" },
-
-  // c004 - Delhi University
-  { _id: "s010", name: "Ishaan Roy", email: "ishaan.r@du.ac.in", phone: "+91-9890123456", campusId: "c004", campusName: "Delhi University", branch: "Commerce", year: "3rd", status: "active", testCompleted: true, testScore: 78, testDate: "2024-03-05", addedBy: "employee", addedById: "e008", addedByName: "Prof. Ishaan Roy" },
-];
-
-export const DUMMY_STATS = {
-  totalCampuses: 4,
-  activeCampuses: 3,
-  inactiveCampuses: 1,
-  totalStudents: 10,
-  testsCompleted: 7,
-  averageScore: 86,
-};

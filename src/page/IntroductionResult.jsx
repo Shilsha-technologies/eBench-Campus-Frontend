@@ -68,9 +68,9 @@ const formatDate = (iso) =>
   });
 
 const scoreColor = (pct) => {
-  if (pct >= 70) return { text: "text-emerald-600", ring: "stroke-emerald-500", bg: "bg-emerald-50" };
-  if (pct >= 40) return { text: "text-amber-600", ring: "stroke-amber-500", bg: "bg-amber-50" };
-  return { text: "text-rose-600", ring: "stroke-rose-500", bg: "bg-rose-50" };
+  if (pct >= 70) return { text: "text-emerald-600", ring: "stroke-emerald-500", bg: "bg-emerald-50", dot: "bg-emerald-500" };
+  if (pct >= 40) return { text: "text-amber-600", ring: "stroke-amber-500", bg: "bg-amber-50", dot: "bg-amber-500" };
+  return { text: "text-rose-600", ring: "stroke-rose-500", bg: "bg-rose-50", dot: "bg-rose-500" };
 };
 
 // ---------------- Circular score gauge ----------------
@@ -106,7 +106,6 @@ function ScoreRing({ value, max = 100, size = 84 }) {
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
         <span className={`text-sm font-bold ${c.text}`}>{value}</span>
-        {/* <span className="text-[10px] text-slate-400 font-medium">/{max}</span> */}
       </div>
     </div>
   );
@@ -126,11 +125,6 @@ function ScoreBar({ label, value, max, correct, icon }) {
           <span className="text-sm font-medium text-slate-700">{label}</span>
           <span className={`text-sm font-semibold ${c.text}`}>
             {value}/{max}
-            {/* {correct !== undefined && (
-              <span className="ml-1 text-xs font-normal text-slate-400">
-                ({correct} correct)
-              </span>
-            )} */}
           </span>
         </div>
         <div className="h-1.5 w-full rounded-full bg-slate-100 overflow-hidden">
@@ -146,8 +140,8 @@ function ScoreBar({ label, value, max, correct, icon }) {
 
 function InfoChip({ icon, label, value }) {
   return (
-    <div className="flex items-center gap-2 text-sm text-slate-600">
-      <span className="text-slate-400">{icon}</span>
+    <div className="flex items-center gap-2 text-sm text-slate-600 min-w-0">
+      <span className="text-slate-400 shrink-0">{icon}</span>
       <span className="truncate">{value}</span>
     </div>
   );
@@ -160,9 +154,6 @@ function scoreColor1(score) {
   return { bg: "bg-rose-50", text: "text-rose-600" };
 }
 
-
-
-
 function scoreBand(pct) {
   if (pct >= 70) return { label: "Strong", color: "#1E824C", bg: "#EAF6EE" };
   if (pct >= 40) return { label: "Moderate", color: "#B8860B", bg: "#FBF3E1" };
@@ -173,7 +164,7 @@ export function StatBar({ label, passed, total }) {
   const pct = total > 0 ? Math.round((passed / total) * 100) : 0;
   return (
     <div className="flex items-center gap-3">
-      <span className="w-20 shrink-0 text-[13px] text-[#4B5566]">{label}</span>
+      <span className="w-16 sm:w-20 shrink-0 text-[12px] sm:text-[13px] text-[#4B5566]">{label}</span>
       <div className="h-1.5 flex-1 rounded-full bg-[#EEF0F3]">
         <div
           className="h-1.5 rounded-full bg-[#0E6B64] transition-[width] duration-500"
@@ -181,7 +172,7 @@ export function StatBar({ label, passed, total }) {
         />
       </div>
       <span
-        className="w-12 shrink-0 text-right text-[13px] tabular-nums"
+        className="w-12 shrink-0 text-right text-[12px] sm:text-[13px] tabular-nums"
         style={{ fontFamily: "'IBM Plex Mono', monospace" }}
       >
         {passed}/{total}
@@ -216,12 +207,12 @@ function FeedbackTabs({ feedback }) {
 
   return (
     <div>
-      <div className="flex gap-1 border-b border-[#E2E5EA]">
+      <div className="flex gap-1 border-b border-[#E2E5EA] overflow-x-auto">
         {tabs.map((t) => (
           <button
             key={t.key}
             onClick={() => setActive(t.key)}
-            className={`px-3 py-2 text-[13px] font-medium transition-colors ${
+            className={`whitespace-nowrap px-3 py-2 text-[13px] font-medium transition-colors ${
               active === t.key
                 ? "border-b-2 border-[#0E6B64] text-[#151A24]"
                 : "text-[#8A93A3] hover:text-[#4B5566]"
@@ -284,10 +275,9 @@ function AttemptCard({ test, index, defaultOpen }) {
   const pct = d.overall_score_percentage ?? 0;
   const band = scoreBand(pct);
   const flagged = d?.tab_switch_count > 0 || d.auto_submitted;
-  // debugger;
 
   return (
-    <div className="relative pl-6">
+    <div className="relative pl-4 sm:pl-6">
       {/* rail */}
       <div
         className="absolute left-0 top-2 bottom-2 w-[3px] rounded-full"
@@ -297,16 +287,16 @@ function AttemptCard({ test, index, defaultOpen }) {
       <div className="overflow-hidden rounded-xl border border-[#E2E5EA] bg-white">
         <button
           onClick={() => setOpen(!open)}
-          className="flex w-full items-center gap-4 px-5 py-4 text-left"
+          className="flex w-full flex-col gap-3 px-4 sm:px-5 py-4 text-left sm:flex-row sm:items-center sm:gap-4"
         >
-          <div>
-            <div className="text-[14px] font-medium text-[#151A24]">
+          <div className="min-w-0 flex-1">
+            <div className="text-[13px] sm:text-[14px] font-medium text-[#151A24]">
               {d.role_label || "Technical test"}{" "}
               <span className="font-normal text-[#8A93A3]">
                 · {d.difficulty || "—"}
               </span>
             </div>
-            <div className="mt-0.5 flex items-center gap-1.5 text-[12px] text-[#8A93A3]">
+            <div className="mt-0.5 flex items-center gap-1.5 text-[11px] sm:text-[12px] text-[#8A93A3]">
               <Clock size={12} />
               {test.created_at
                 ? new Date(test.created_at).toLocaleString(undefined, {
@@ -317,48 +307,52 @@ function AttemptCard({ test, index, defaultOpen }) {
             </div>
           </div>
 
-          <div className="ml-auto flex items-center gap-4">
-            {flagged && (
+          <div className="flex items-center justify-between gap-3 sm:ml-auto sm:justify-end sm:gap-4">
+            <div className="flex items-center gap-2 sm:gap-3">
+              {flagged && (
+                <span
+                  title="Possible integrity flag"
+                  className="flex items-center gap-1 rounded-full px-2 py-1 text-[11px] font-medium"
+                  style={{ backgroundColor: "#FBEAE6", color: "#C4432B" }}
+                >
+                  <AlertTriangle size={12} />
+                  Review
+                </span>
+              )}
+
               <span
-                title="Possible integrity flag"
-                className="flex items-center gap-1 rounded-full px-2 py-1 text-[11px] font-medium"
-                style={{ backgroundColor: "#FBEAE6", color: "#C4432B" }}
+                className="rounded-full px-2.5 py-1 text-[11px] font-medium"
+                style={{ backgroundColor: band.bg, color: band.color }}
               >
-                <AlertTriangle size={12} />
-                Review
+                {band.label}
               </span>
-            )}
-
-            <span
-              className="rounded-full px-2.5 py-1 text-[11px] font-medium"
-              style={{ backgroundColor: band.bg, color: band.color }}
-            >
-              {band.label}
-            </span>
-
-            <div className="text-right">
-              <div
-                className="text-[18px] font-semibold leading-none tabular-nums"
-                style={{ fontFamily: "'IBM Plex Mono', monospace", color: band.color }}
-              >
-                {pct}%
-              </div>
-              <div className="mt-1 text-[11px] text-[#8A93A3]">
-                {test.score}/{test.total_score} pts
-              </div>
             </div>
 
-            <ChevronDown
-              size={16}
-              className={`text-[#8A93A3] transition-transform ${
-                open ? "rotate-180" : ""
-              }`}
-            />
+            <div className="flex items-center gap-3 sm:gap-4">
+              <div className="text-right">
+                <div
+                  className="text-[16px] sm:text-[18px] font-semibold leading-none tabular-nums"
+                  style={{ fontFamily: "'IBM Plex Mono', monospace", color: band.color }}
+                >
+                  {pct}%
+                </div>
+                <div className="mt-1 text-[11px] text-[#8A93A3]">
+                  {test.score}/{test.total_score} pts
+                </div>
+              </div>
+
+              <ChevronDown
+                size={16}
+                className={`shrink-0 text-[#8A93A3] transition-transform ${
+                  open ? "rotate-180" : ""
+                }`}
+              />
+            </div>
           </div>
         </button>
 
         {open && (
-          <div className="space-y-5 border-t border-[#E2E5EA] px-5 py-5">
+          <div className="space-y-5 border-t border-[#E2E5EA] px-4 sm:px-5 py-4 sm:py-5">
             <div className="space-y-2.5">
               <StatBar label="MCQ" passed={d.mcq_correct} total={d.total_mcq} />
               <StatBar
@@ -428,9 +422,9 @@ export function Level2TestHistory({ level }) {
   }
 
   return (
-    <div className="mx-auto max-w-2xl bg-[#F5F6F8] p-6">
-      <div className="mb-4 flex items-baseline justify-between">
-        <h2 className="text-[15px] font-semibold text-[#151A24]">
+    <div className="w-full bg-[#F5F6F8] p-3 sm:p-4 md:p-6 rounded-xl">
+      <div className="mb-4 flex flex-wrap items-baseline justify-between gap-1">
+        <h2 className="text-[14px] sm:text-[15px] font-semibold text-[#151A24]">
           Technical test history
         </h2>
         <span className="text-[12px] text-[#8A93A3]">
@@ -459,17 +453,12 @@ function getFeedbackText(test) {
   return fb.message || (fb.issues?.length ? fb.issues.join(", ") : "No feedback available");
 }
 
-// Maps every level the candidate has test history for, instead of
-// hardcoding just LEVEL_001.
 function TestHistoryPanel({ data }) {
-  // debugger;
   if (!data) return null;
-
 
   if (data?.test_count == 0) {
     return <p className="text-xs text-slate-400">No test history found for this candidate.</p>;
   }
-  console.log("dd",data?.tests)
 
   return (
     <div className="space-y-4">
@@ -481,9 +470,7 @@ function TestHistoryPanel({ data }) {
 }
 
 function TestHistoryCard({ level,level_name }) {
-  // debugger;
   const tests = level ;
-  // console.log("ttt",tests);  
   const sortedTests = [tests]
   const latest = sortedTests[0];
   const previous = sortedTests[1];
@@ -493,25 +480,25 @@ function TestHistoryCard({ level,level_name }) {
     latest && previous
       ? Math.round((latest.score ?? 0) - (previous.score ?? 0))
       : null;
- 
+
   const [expandedIds, setExpandedIds] = useState({});
   const toggleExpanded = (id) =>
     setExpandedIds((prev) => ({ ...prev, [id]: !prev[id] }));
 
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+    <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 shadow-sm">
       {/* Header */}
-      <div className="flex items-center justify-between mb-5">
-        <div className="flex items-center gap-2.5">
-          <div>
-            <h3 className="text-sm font-semibold text-slate-800 capitalize">
+      <div className="flex items-center justify-between mb-5 gap-2">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className="min-w-0">
+            <h3 className="text-sm font-semibold text-slate-800 capitalize truncate">
               {level_name}
             </h3>
           </div>
         </div>
 
         {latest && (
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 shrink-0">
             {trend !== null && trend !== 0 && (
               <span
                 className={`flex items-center gap-0.5 text-xs font-medium ${
@@ -543,7 +530,6 @@ function TestHistoryCard({ level,level_name }) {
             const isLast = i === sortedTests.length - 1;
             const rowColor = scoreColor(test?.score ?? 0);
             const hasError = !!test?.ai_feedback?.error;
-            // Not every level type has a transcript (only communication does).
             const hasTranscript = typeof test.transcript === "string" && test.transcript.length > 0;
 
             return (
@@ -601,13 +587,13 @@ function TestHistoryCard({ level,level_name }) {
                   </button>
 
                   {isExpanded && (
-                    <div className="mt-2 rounded-xl border border-slate-100 bg-slate-50/50 px-3 py-3 space-y-3">
+                    <div className="mt-2 rounded-xl border border-slate-100 bg-slate-50/50 px-2.5 sm:px-3 py-3 space-y-3">
                       {hasTranscript && (
                         <div>
                           <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400 mb-1">
                             Transcript
                           </p>
-                          <p className="rounded-lg bg-white border border-slate-200 p-2.5 text-xs leading-relaxed text-slate-600 italic">
+                          <p className="rounded-lg bg-white border border-slate-200 p-2.5 text-xs leading-relaxed text-slate-600 italic break-words">
                             "{test.transcript}"
                           </p>
                         </div>
@@ -620,14 +606,14 @@ function TestHistoryCard({ level,level_name }) {
                           </p>
 
                           {hasError ? (
-                            <div className="bg-red-50 border border-red-200 rounded-lg p-4">
+                            <div className="bg-red-50 border border-red-200 rounded-lg p-3 sm:p-4">
                               <div className="flex items-center gap-2 mb-1">
-                                <AlertTriangle className="h-4 w-4 text-red-600" />
+                                <AlertTriangle className="h-4 w-4 text-red-600 shrink-0" />
                                 <span className="text-sm font-semibold text-red-800">
                                   Evaluation Failed
                                 </span>
                               </div>
-                              <p className="text-sm text-red-700">
+                              <p className="text-sm text-red-700 break-words">
                                 {test?.ai_feedback?.error?.message ||
                                   "Unable to evaluate this attempt."}
                               </p>
@@ -635,7 +621,7 @@ function TestHistoryCard({ level,level_name }) {
                           ) : (
                             <div className="space-y-3">
                               {test?.ai_feedback?.candidate && (
-                                <div className="bg-blue-50 border border-blue-100 rounded-lg p-4">
+                                <div className="bg-blue-50 border border-blue-100 rounded-lg p-3 sm:p-4">
                                   <div className="text-xs font-semibold text-purple-900 uppercase tracking-wide mb-1">
                                     For Student
                                   </div>
@@ -663,12 +649,12 @@ function TestHistoryCard({ level,level_name }) {
                               )}
 
                               {test?.ai_feedback?.vendor && (
-                                <div className="bg-purple-50 border border-purple-100 rounded-lg p-4">
+                                <div className="bg-purple-50 border border-purple-100 rounded-lg p-3 sm:p-4">
                                   <div className="text-xs font-semibold text-purple-900 uppercase tracking-wide mb-1">
                                     For Campus
                                   </div>
                                   {test?.ai_feedback?.vendor?.performance_summary && (
-                                    <p className="text-sm text-purple-800 mt-1">
+                                    <p className="text-sm text-purple-800 mt-1 break-words">
                                       {test?.ai_feedback?.vendor?.performance_summary}
                                     </p>
                                   )}
@@ -697,11 +683,11 @@ function TestHistoryCard({ level,level_name }) {
                                     <div className="mt-3 grid grid-cols-1 sm:grid-cols-3 gap-2">
                                       {Object.entries(test.ai_feedback.vendor.skill_assessment).map(
                                         ([key, value]) => (
-                                          <div key={key} className="bg-white rounded-md p-2 border border-purple-100">
-                                            <div className="text-[10px] font-semibold text-purple-500 uppercase">
+                                          <div key={key} className="bg-white rounded-md p-2 border border-purple-100 min-w-0">
+                                            <div className="text-[10px] font-semibold text-purple-500 uppercase break-words">
                                               {key.replace(/_/g, " ")}
                                             </div>
-                                            <div className="text-xs text-gray-700 mt-0.5">{value}</div>
+                                            <div className="text-xs text-gray-700 mt-0.5 break-words">{value}</div>
                                           </div>
                                         )
                                       )}
@@ -709,9 +695,9 @@ function TestHistoryCard({ level,level_name }) {
                                   )}
 
                                   {test?.ai_feedback?.vendor?.hire_recommendation && (
-                                    <div className="mt-3 pt-3 border-t border-purple-200 flex items-center gap-2">
+                                    <div className="mt-3 pt-3 border-t border-purple-200 flex flex-wrap items-center gap-2">
                                       <span className="text-xs font-semibold text-purple-600">Recommendation:</span>
-                                      <span className="text-sm text-purple-900">
+                                      <span className="text-sm text-purple-900 break-words">
                                         {test?.ai_feedback?.vendor?.hire_recommendation}
                                       </span>
                                     </div>
@@ -720,12 +706,12 @@ function TestHistoryCard({ level,level_name }) {
                               )}
 
                               {test?.ai_feedback?.parent && (
-                                <div className="bg-emerald-50 border border-emerald-100 rounded-lg p-4">
+                                <div className="bg-emerald-50 border border-emerald-100 rounded-lg p-3 sm:p-4">
                                   <div className="text-xs font-semibold text-emerald-900 uppercase tracking-wide mb-1">
                                     For Parents
                                   </div>
                                   {test?.ai_feedback?.parent?.overall_summary && (
-                                    <p className="text-sm text-emerald-800 mt-1">
+                                    <p className="text-sm text-emerald-800 mt-1 break-words">
                                       {test?.ai_feedback?.parent?.overall_summary}
                                     </p>
                                   )}
@@ -760,7 +746,7 @@ function TestHistoryCard({ level,level_name }) {
                                   />
 
                                   {test?.ai_feedback?.parent?.encouragement && (
-                                    <p className="text-xs italic text-emerald-700 mt-3 pt-3 border-t border-emerald-200">
+                                    <p className="text-xs italic text-emerald-700 mt-3 pt-3 border-t border-emerald-200 break-words">
                                       {test?.ai_feedback?.parent?.encouragement}
                                     </p>
                                   )}
@@ -784,31 +770,30 @@ function TestHistoryCard({ level,level_name }) {
 
 // ---------------- Level 2: Technical ----------------
 function TechnicalCard({ level }) {
-  // console.log("level---card", level)
-  // debugger;
   const d = level.details;
-  const c = scoreColor(level.score * 10); // small denom score, scale roughly for badge tone
-  // debugger;
+  const c = scoreColor(level.score * 10);
 
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-      <div className="flex items-center justify-between mb-4">
-        <div className="flex items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
+    <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 shadow-sm">
+      <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
             <Icon.Code className="h-4.5 w-4.5" />
           </div>
-          <div>
-            <h3 className="text-sm font-semibold text-slate-800">Level 2 · Technical</h3>
+          <div className="min-w-0">
+            <h3 className="text-sm font-semibold text-slate-800 truncate">Level 2 · Technical</h3>
             <p className="text-xs text-slate-400">{formatDate(level.created_at)}</p>
           </div>
         </div>
-        <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-600">
+        <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-600 max-w-full truncate">
           {d?.role_label}
         </span>
       </div>
 
-      <div className="flex items-center gap-5 mb-5">
-        <ScoreRing value={d?.overall_score_percentage} size={72} />
+      <div className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-5 mb-5">
+        <div className="flex justify-center sm:justify-start">
+          <ScoreRing value={d?.overall_score_percentage} size={72} />
+        </div>
         <div className="flex-1 grid grid-cols-2 gap-2 text-xs">
           <div>
             <p className="text-slate-400">Test type</p>
@@ -865,16 +850,17 @@ function CandidateHeader({ data }) {
     .toUpperCase();
 
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm mb-5">
-      <div className="flex flex-wrap items-center gap-4">
-        <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-slate-800 text-lg font-semibold text-white">
-          {initials}
+    <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 shadow-sm mb-5">
+      <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-4">
+        <div className="flex items-center gap-4 min-w-0">
+          <div className="flex h-12 w-12 sm:h-14 sm:w-14 shrink-0 items-center justify-center rounded-full bg-slate-800 text-base sm:text-lg font-semibold text-white">
+            {initials}
+          </div>
+          <div className="flex-1 min-w-0">
+            <h2 className="text-base sm:text-lg font-bold text-slate-800 break-words">{fullName}</h2>
+          </div>
         </div>
-        <div className="flex-1 min-w-[200px]">
-          <h2 className="text-lg font-bold text-slate-800">{fullName}</h2>
-          {/* <p className="text-xs text-slate-400 font-mono">{data.candidate_id}</p> */}
-        </div>
-        <div className="flex flex-wrap gap-x-5 gap-y-1.5">
+        <div className="flex flex-col xs:flex-row xs:flex-wrap gap-x-5 gap-y-1.5 min-w-0 sm:ml-auto">
           <InfoChip icon={<Icon.Mail className="h-4 w-4" />} value={data.email} />
           <InfoChip icon={<Icon.Phone className="h-4 w-4" />} value={`${data.mobile}`} />
           <InfoChip icon={<Icon.Globe className="h-4 w-4" />} value={data.country_of_residence} />
@@ -893,8 +879,6 @@ export default function CandidateResultDisplay() {
   const role = localStorage.getItem('role')
   const { data, isLoading, isError,error } = role === "sub_vendor" ? useViewResultByUserIdBySubVendorQuery({ candidateId }) : useViewResultByUserIdQuery({ candidateId })
 
-  console.log("fff", data)
-
   if (isLoading) {
     return <Loader />
   }
@@ -905,12 +889,12 @@ export default function CandidateResultDisplay() {
         <div className="text-center">
           <div className="mb-4 text-6xl">⚠️</div>
 
-          <h1 className="mb-2 text-3xl font-bold text-red-900">
+          <h1 className="mb-2 text-2xl sm:text-3xl font-bold text-red-900 break-words">
             {error?.data?.detail??"Somthing went wrong"}
           </h1>
 
           <p className="mb-6 text-gray-600">
-            We couldn’t load this page. Please try again.
+            We couldn't load this page. Please try again.
           </p>
 
           <button
@@ -924,25 +908,21 @@ export default function CandidateResultDisplay() {
     )
   }
 
-
   return (
-    <div className="min-h-screen bg-slate-50 px-4 py-8">
-
-      <div className="mx-auto w-11/12">
+    <div className="min-h-screen bg-slate-50 px-3 sm:px-4 py-6 sm:py-8">
+      <div className="mx-auto w-full max-w-7xl">
         <button
           onClick={() => navigate(-1)}
           className="mb-4 flex items-center gap-2 text-sm font-medium text-slate-600 transition hover:text-slate-900"
         >
-          <ArrowLeft className="text-sm  cursor-pointer " />
+          <ArrowLeft className="text-sm cursor-pointer" />
           <span>Back</span>
         </button>
         <CandidateHeader data={data} />
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
           {data?.LEVEL_001 && <TestHistoryPanel data={data?.LEVEL_001} />}
-          {/* {data?.LEVEL_002 && <TechnicalCard level={data?.LEVEL_002} />} */}
           {data?.LEVEL_002 && <Level2TestHistory level={data?.LEVEL_002} />}
-
         </div>
       </div>
     </div>

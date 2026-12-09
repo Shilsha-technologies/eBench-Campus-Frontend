@@ -60,15 +60,15 @@ const superAdminNavItems = [
     icon: Server,
     description: "manage assessment test"
   },
-  // { 
-  //   id: "database", 
-  //   label: "Database", 
+  // {
+  //   id: "database",
+  //   label: "Database",
   //   icon: Database,
   //   description: "Database management"
   // },
-  // { 
-  //   id: "logs", 
-  //   label: "System Logs", 
+  // {
+  //   id: "logs",
+  //   label: "System Logs",
   //   icon: Activity,
   //   description: "Activity logs"
   // },
@@ -133,7 +133,7 @@ const AnimatedBg = () => (
 /* ════════════════════════════════════════════
    SIDEBAR COMPONENT
 ════════════════════════════════════════════ */
-const SuperAdminSidebar = ({ active, onNav, collapsed, onToggle }) => (
+const SuperAdminSidebar = ({ active, onNav, collapsed, onToggle, isMobile }) => (
   <div style={{
     display: "flex",
     flexDirection: "column",
@@ -141,12 +141,12 @@ const SuperAdminSidebar = ({ active, onNav, collapsed, onToggle }) => (
     background: "#ffffff",
     borderRight: `1px solid ${T.border}`,
     boxShadow: "0 4px 12px rgba(0,0,0,.08)",
-    width: collapsed ? 64 : 268,
+    width: isMobile ? "100%" : (collapsed ? 64 : 268),
     transition: "width .3s",
     flexShrink: 0,
     position: "relative",
     zIndex: 10
-  }}>
+  }} className="sidebar-container">
     {/* Logo */}
     <div className=" border-b-[1px] border-gray-300" style={{
       height: 60,
@@ -154,7 +154,6 @@ const SuperAdminSidebar = ({ active, onNav, collapsed, onToggle }) => (
       alignItems: "center",
       justifyContent: collapsed ? "center" : "flex-start",
       padding: collapsed ? "0" : "0 16px",
-      // borderBottom: `5px solid rgba(255,255,255,.06)` 
     }}>
       {!collapsed ? (
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
@@ -203,7 +202,6 @@ const SuperAdminSidebar = ({ active, onNav, collapsed, onToggle }) => (
           alignItems: "center",
           justifyContent: "center",
           boxShadow: "0 0 18px rgba(34,197,94,.35)",
-          borderBottom: "5px solid rgba(255,255,255)"
         }}>
           <Crown size={16} color="#fff" />
         </div>
@@ -217,7 +215,8 @@ const SuperAdminSidebar = ({ active, onNav, collapsed, onToggle }) => (
       display: "flex",
       flexDirection: "column",
       gap: 2,
-      overflowY: "auto"
+      overflowY: "auto",
+      overscrollBehavior: "contain"
     }}>
       {superAdminNavItems.map(item => {
         const isActive = active === item.id;
@@ -323,7 +322,8 @@ const SuperAdminSidebar = ({ active, onNav, collapsed, onToggle }) => (
             justifyContent: "center",
             fontSize: 11,
             fontWeight: 800,
-            color: "#fff"
+            color: "#fff",
+            flexShrink: 0
           }}>
             SA
           </div>
@@ -350,35 +350,39 @@ const SuperAdminSidebar = ({ active, onNav, collapsed, onToggle }) => (
           </div>
         </div>
       )}
-      <button
-        onClick={onToggle}
-        style={{
-          display: "flex",
-          alignItems: "center",
-          gap: 8,
-          padding: "8px 11px",
-          borderRadius: 12,
-          background: "transparent",
-          border: "none",
-          color: "#94a3b8",
-          cursor: "pointer",
-          width: "100%",
-          fontSize: 12,
-          fontFamily: "'DM Sans',sans-serif",
-          justifyContent: collapsed ? "center" : "flex-start",
-          transition: "all .15s"
-        }}
-        onMouseEnter={e => {
-          e.currentTarget.style.background = "rgba(34,197,94,.06)";
-          e.currentTarget.style.color = "#6b7280";
-        }}
-        onMouseLeave={e => {
-          e.currentTarget.style.background = "transparent";
-          e.currentTarget.style.color = "#94a3b8";
-        }}
-      >
-        {collapsed ? <ChevronRight size={14} /> : <><ChevronLeft size={14} /><span>Collapse</span></>}
-      </button>
+
+      {/* Collapse button — desktop only */}
+      {!isMobile && (
+        <button
+          onClick={onToggle}
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: 8,
+            padding: "8px 11px",
+            borderRadius: 12,
+            background: "transparent",
+            border: "none",
+            color: "#94a3b8",
+            cursor: "pointer",
+            width: "100%",
+            fontSize: 12,
+            fontFamily: "'DM Sans',sans-serif",
+            justifyContent: collapsed ? "center" : "flex-start",
+            transition: "all .15s"
+          }}
+          onMouseEnter={e => {
+            e.currentTarget.style.background = "rgba(34,197,94,.06)";
+            e.currentTarget.style.color = "#6b7280";
+          }}
+          onMouseLeave={e => {
+            e.currentTarget.style.background = "transparent";
+            e.currentTarget.style.color = "#94a3b8";
+          }}
+        >
+          {collapsed ? <ChevronRight size={14} /> : <><ChevronLeft size={14} /><span className="collapse-text">Collapse</span></>}
+        </button>
+      )}
     </div>
   </div>
 );
@@ -386,7 +390,7 @@ const SuperAdminSidebar = ({ active, onNav, collapsed, onToggle }) => (
 /* ════════════════════════════════════════════
    TOP NAVIGATION
 ════════════════════════════════════════════ */
-const SuperAdminTopNav = ({ active, onMobileMenu, onLogout }) => {
+const SuperAdminTopNav = ({ active, onMobileMenu, onLogout, isMobile }) => {
   const title = superAdminNavItems.find(n => n.id === active)?.label || "System Overview";
 
   return (
@@ -397,103 +401,137 @@ const SuperAdminTopNav = ({ active, onMobileMenu, onLogout }) => {
       display: "flex",
       alignItems: "center",
       justifyContent: "space-between",
-      padding: "0 20px",
+      padding: isMobile ? "0 12px" : "0 20px",
       flexShrink: 0,
       boxShadow: "0 2px 8px rgba(0,0,0,.06)",
       position: "relative",
       zIndex: 5
-    }}>
-      <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-        <button
-          onClick={onMobileMenu}
-          style={{
-            display: "none",
-            padding: 6,
-            borderRadius: 9,
-            background: "none",
-            border: "none",
-            color: "#6b7280",
-            cursor: "pointer"
-          }}
-          className="mobile-menu-btn"
-        >
-          <Menu size={18} />
-        </button>
-        <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 13 }}>
-          <Crown size={14} style={{ color: "#34c759" }} />
-          <span style={{ color: "#94a3b8" }}>Super Admin</span>
-          <ChevronRight size={13} style={{ color: "#94a3b8" }} />
-          <span style={{ color: "#1e293b", fontWeight: 600 }}>{title}</span>
-        </div>
+    }} className="top-nav">
+      <div style={{ display: "flex", alignItems: "center", gap: 8, minWidth: 0 }}>
+        {/* Hamburger — phone only */}
+        {isMobile && (
+          <button
+            onClick={onMobileMenu}
+            aria-label="Open menu"
+            style={{
+              padding: 8,
+              borderRadius: 9,
+              background: "rgba(34,197,94,.08)",
+              border: "1px solid rgba(34,197,94,.2)",
+              color: "#16a34a",
+              cursor: "pointer",
+              display: "flex",
+              flexShrink: 0
+            }}
+          >
+            <Menu size={18} />
+          </button>
+        )}
+
+        {/* Breadcrumb — desktop full, phone title only */}
+        {!isMobile ? (
+          <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 13 }}>
+            <Crown size={14} style={{ color: "#34c759" }} />
+            <span style={{ color: "#94a3b8" }}>Super Admin</span>
+            <ChevronRight size={13} style={{ color: "#94a3b8" }} />
+            <span style={{ color: "#1e293b", fontWeight: 600 }}>{title}</span>
+          </div>
+        ) : (
+          <div style={{
+            display: "flex",
+            alignItems: "center",
+            gap: 6,
+            fontSize: 13,
+            minWidth: 0,
+            overflow: "hidden"
+          }}>
+            <Crown size={14} style={{ color: "#34c759", flexShrink: 0 }} />
+            <span style={{
+              color: "#1e293b",
+              fontWeight: 600,
+              overflow: "hidden",
+              textOverflow: "ellipsis",
+              whiteSpace: "nowrap"
+            }}>
+              {title}
+            </span>
+          </div>
+        )}
       </div>
 
-      <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-        <div style={{ position: "relative" }}>
-          <Search size={13} style={{
-            position: "absolute",
-            left: 11,
-            top: "50%",
-            transform: "translateY(-50%)",
-            color: "rgba(100,116,139,.35)",
-            pointerEvents: "none"
-          }} />
-          <input
-            placeholder="Search system..."
-            style={{
-              background: "rgba(34,197,94,.04)",
-              border: `1px solid rgba(34,197,94,.1)`,
-              borderRadius: 11,
-              padding: "8px 12px 8px 36px",
-              paddingRight: 12,
-              width: 200,
-              fontSize: 13,
-              color: "#1e293b",
-              outline: "none",
-              transition: "all .2s"
-            }}
-            onFocus={e => {
-              e.target.style.border = "1px solid rgba(34,197,94,.3)";
-              e.target.style.background = "rgba(34,197,94,.08)";
-              e.target.style.width = "240px";
-            }}
-            onBlur={e => {
-              e.target.style.border = "1px solid rgba(34,197,94,.1)";
-              e.target.style.background = "rgba(34,197,94,.04)";
-              e.target.style.width = "200px";
-            }}
-          />
-        </div>
+      <div style={{ display: "flex", alignItems: "center", gap: 8, flexShrink: 0 }}>
+        {/* Search — desktop only */}
+        {!isMobile && (
+          <div style={{ position: "relative" }}>
+            <Search size={13} style={{
+              position: "absolute",
+              left: 11,
+              top: "50%",
+              transform: "translateY(-50%)",
+              color: "rgba(100,116,139,.35)",
+              pointerEvents: "none"
+            }} />
+            <input
+              placeholder="Search system..."
+              style={{
+                background: "rgba(34,197,94,.04)",
+                border: `1px solid rgba(34,197,94,.1)`,
+                borderRadius: 11,
+                padding: "8px 12px 8px 36px",
+                width: 200,
+                fontSize: 13,
+                color: "#1e293b",
+                outline: "none",
+                transition: "all .2s"
+              }}
+              onFocus={e => {
+                e.target.style.border = "1px solid rgba(34,197,94,.3)";
+                e.target.style.background = "rgba(34,197,94,.08)";
+                e.target.style.width = "240px";
+              }}
+              onBlur={e => {
+                e.target.style.border = "1px solid rgba(34,197,94,.1)";
+                e.target.style.background = "rgba(34,197,94,.04)";
+                e.target.style.width = "200px";
+              }}
+            />
+          </div>
+        )}
 
-        <button style={{
-          position: "relative",
-          padding: 8,
-          borderRadius: 10,
-          background: "rgba(34,197,94,.08)",
-          border: `1px solid rgba(34,197,94,.15)`,
-          color: "#6b7280",
-          cursor: "pointer",
-          display: "flex"
-        }}>
-          <Bell size={16} />
-          <span style={{
-            position: "absolute",
-            top: 5,
-            right: 5,
-            width: 7,
-            height: 7,
-            borderRadius: "50%",
-            background: "#ef4444",
-            boxShadow: "0 0 8px rgba(239,68,68,.6)"
-          }} />
-        </button>
+        {/* Notification bell — desktop only */}
+        {!isMobile && (
+          <button style={{
+            position: "relative",
+            padding: 8,
+            borderRadius: 10,
+            background: "rgba(34,197,94,.08)",
+            border: `1px solid rgba(34,197,94,.15)`,
+            color: "#6b7280",
+            cursor: "pointer",
+            display: "flex"
+          }}>
+            <Bell size={16} />
+            <span style={{
+              position: "absolute",
+              top: 5,
+              right: 5,
+              width: 7,
+              height: 7,
+              borderRadius: "50%",
+              background: "#ef4444",
+              boxShadow: "0 0 8px rgba(239,68,68,.6)"
+            }} />
+          </button>
+        )}
 
+        {/* Logout — icon on phone, icon+text on desktop */}
         <button
           onClick={onLogout}
           style={{
             display: "flex",
             alignItems: "center",
             gap: 6,
-            padding: "6px 12px",
+            padding: isMobile ? "8px" : "6px 12px",
             borderRadius: 10,
             background: "rgba(34,197,94,.1)",
             border: `1px solid rgba(34,197,94,.3)`,
@@ -513,7 +551,7 @@ const SuperAdminTopNav = ({ active, onMobileMenu, onLogout }) => {
           }}
         >
           <LogOut size={14} />
-          Logout
+          {!isMobile && <span>Logout</span>}
         </button>
       </div>
     </div>
@@ -527,12 +565,34 @@ export default function SuperAdminLayout() {
   const [active, setActive] = useState("dashboard");
   const [collapsed, setCollapsed] = useState(false);
   const [mobileSidebar, setMobileSidebar] = useState(false);
+  const [isMobile, setIsMobile] = useState(
+    typeof window !== "undefined" ? window.innerWidth <= 768 : false
+  );
   const navigate = useNavigate();
   const location = useLocation();
 
-  // Update active state based on current path
+  // Track viewport — drives render logic (not just CSS)
   useEffect(() => {
-    const path = location.pathname.split('/').pop();
+    const onResize = () => setIsMobile(window.innerWidth <= 768);
+    window.addEventListener("resize", onResize);
+    onResize();
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
+
+  // Auto-close mobile sidebar on route change
+  useEffect(() => {
+    setMobileSidebar(false);
+  }, [location.pathname]);
+
+  // Lock body scroll while mobile sidebar is open
+  useEffect(() => {
+    document.body.style.overflow = mobileSidebar ? "hidden" : "";
+    return () => { document.body.style.overflow = ""; };
+  }, [mobileSidebar]);
+
+  // Sync active state from URL
+  useEffect(() => {
+    const path = location.pathname.split("/").pop();
     if (path && superAdminNavItems.find(item => item.id === path)) {
       setActive(path);
     }
@@ -545,84 +605,87 @@ export default function SuperAdminLayout() {
   };
 
   const handleLogout = () => {
-    // Handle logout logic here
-    localStorage.clear()
-    navigate('/admin-login');
+    localStorage.clear();
+    navigate("/admin-login");
   };
 
   return (
     <>
-      {/* <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700;9..40,800&display=swap');
-        *{box-sizing:border-box;margin:0;padding:0}
-        body{margin:0;background:#f8fafb}
-        @keyframes blobA{0%,100%{transform:translate(0,0)scale(1)}33%{transform:translate(28px,-18px)scale(1.04)}66%{transform:translate(-18px,14px)scale(.97)}
-        @keyframes blobB{0%,100%{transform:translate(0,0)scale(1)}40%{transform:translate(-22px,26px)scale(1.03)}70%{transform:translate(18px,-8px)scale(.98)}
-        @keyframes blobC{0%,100%{transform:translate(0,0)scale(1)}50%{transform:translate(14px,22px)scale(1.05)}
-        ::-webkit-scrollbar{width:4px;height:4px}
-        ::-webkit-scrollbar-track{background:transparent}
-        ::-webkit-scrollbar-thumb{background:rgba(34,197,94,.25);border-radius:99px}
-        ::-webkit-scrollbar-thumb:hover{background:rgba(34,197,94,.45)}
-        select option{background:#ffffff;color:#1e293b}
-        @media(max-width:768px){
-          .sidebar-desktop{display:none!important}
-          .mobile-menu-btn{display:flex!important}
-          .topnav-search{display:none!important}
-        }
-      `}</style> */}
-
-      {/* Fixed animated background */}
+      <style>{`
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700;9..40,800&display=swap');
+  body{background:#f8fafb;overscroll-behavior-y:none}
+  @keyframes blobA{...}
+  @keyframes blobB{...}
+  @keyframes blobC{...}
+  ::-webkit-scrollbar{...}
+  ...
+  .sidebar-container nav{overscroll-behavior:contain}
+  .app-shell{height:100vh;height:100dvh}
+`}</style>
       <AnimatedBg />
 
-      <div style={{
-        display: "flex",
-        height: "100vh",
-        overflow: "hidden",
-        fontFamily: "'DM Sans', sans-serif",
-        position: "relative",
-        zIndex: 1
-      }}>
+      <div
+        className="app-shell"
+        style={{
+          display: "flex",
+          overflow: "hidden",
+          fontFamily: "'DM Sans', sans-serif",
+          position: "relative",
+          zIndex: 1
+        }}
+      >
+        {/* ================= PHONE: overlay + slide-in sidebar ================= */}
+        {isMobile && (
+          <>
+            {mobileSidebar && (
+              <div
+                onClick={() => setMobileSidebar(false)}
+                style={{
+                  position: "fixed",
+                  inset: 0,
+                  background: "rgba(0,0,0,.7)",
+                  zIndex: 40,
+                  backdropFilter: "blur(4px)"
+                }}
+              />
+            )}
 
-        {/* Mobile sidebar overlay */}
-        {mobileSidebar && (
-          <div style={{
-            position: "fixed",
-            inset: 0,
-            background: "rgba(0,0,0,.7)",
-            zIndex: 40,
-            backdropFilter: "blur(4px)"
-          }} onClick={() => setMobileSidebar(false)} />
+            <div style={{
+              position: "fixed",
+              top: 0,
+              left: 0,
+              bottom: 0,
+              zIndex: 41,
+              width: "85%",
+              maxWidth: 300,
+              transform: mobileSidebar ? "translateX(0)" : "translateX(-100%)",
+              transition: "transform .3s"
+            }}>
+              <SuperAdminSidebar
+                active={active}
+                onNav={handleNav}
+                collapsed={false}
+                isMobile={true}
+                onToggle={() => setMobileSidebar(false)}
+              />
+            </div>
+          </>
         )}
 
-        {/* Mobile sidebar */}
-        <div style={{
-          position: "fixed",
-          top: 0,
-          left: 0,
-          bottom: 0,
-          zIndex: 41,
-          transform: mobileSidebar ? "translateX(0)" : "translateX(-100%)",
-          transition: "transform .3s"
-        }}>
-          <SuperAdminSidebar
-            active={active}
-            onNav={handleNav}
-            collapsed={false}
-            onToggle={() => setMobileSidebar(false)}
-          />
-        </div>
+        {/* ================= DESKTOP: static sidebar ================= */}
+        {!isMobile && (
+          <div style={{ flexShrink: 0, position: "relative", zIndex: 10, display: "flex" }}>
+            <SuperAdminSidebar
+              active={active}
+              onNav={handleNav}
+              collapsed={collapsed}
+              onToggle={() => setCollapsed(c => !c)}
+              isMobile={false}
+            />
+          </div>
+        )}
 
-        {/* Desktop sidebar */}
-        <div className="sidebar-desktop" style={{ flexShrink: 0, position: "relative", zIndex: 10 }}>
-          <SuperAdminSidebar
-            active={active}
-            onNav={handleNav}
-            collapsed={collapsed}
-            onToggle={() => setCollapsed(c => !c)}
-          />
-        </div>
-
-        {/* Main content */}
+        {/* ================= MAIN CONTENT ================= */}
         <div style={{
           flex: 1,
           display: "flex",
@@ -632,14 +695,11 @@ export default function SuperAdminLayout() {
         }}>
           <SuperAdminTopNav
             active={active}
+            isMobile={isMobile}
             onMobileMenu={() => setMobileSidebar(true)}
             onLogout={handleLogout}
           />
-          <main style={{
-            flex: 1,
-            overflowY: "auto",
-            // padding: 20 
-          }}>
+          <main style={{ flex: 1, overflowY: "auto" }}>
             <Outlet />
           </main>
         </div>

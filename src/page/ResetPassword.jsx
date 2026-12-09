@@ -115,11 +115,26 @@ const ResetPassword = () => {
       {/* <Header /> */}
 
       {/* Centered card */}
-      <div style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", padding: "40px 20px" }}>
+      <div className="rp-page" style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", padding: "24px 14px" }}>
+
+        <style>{`
+          @media (min-width: 640px) {
+            .rp-page { padding: 40px 20px !important; }
+          }
+          @media (max-width: 479px) {
+            .rp-card { padding: 24px 18px !important; }
+            .rp-icon-circle { width: 48px !important; height: 48px !important; }
+            .rp-title { font-size: 20px !important; }
+            .rp-req-row { gap: 6px !important; flex-wrap: wrap !important; }
+            .rp-req-row > div { margin-left: 0 !important; width: 100% !important; justify-content: flex-start !important; }
+          }
+        `}</style>
+
         <motion.div
           initial={{ opacity: 0, y: 28 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, ease: "easeOut" }}
+          className="rp-card"
           style={{
             maxWidth: 460,
             width: "100%",
@@ -128,17 +143,22 @@ const ResetPassword = () => {
             padding: "40px 36px",
             boxShadow: "0 24px 80px rgba(43,127,255,0.13), 0 4px 16px rgba(0,0,0,0.05)",
             border: "1px solid #E2EDF8",
+            boxSizing: "border-box",
           }}
         >
-         
+
           {/* Icon */}
           <div style={{ display: "flex", justifyContent: "center", marginBottom: 18 }}>
-            <div style={{
-              width: 56, height: 56, borderRadius: "50%",
-              background: "linear-gradient(135deg, #EAF3FF, #F0FAFF)",
-              border: "1px solid #C3DCFF",
-              display: "flex", alignItems: "center", justifyContent: "center",
-            }}>
+            <div
+              className="rp-icon-circle"
+              style={{
+                width: 56, height: 56, borderRadius: "50%",
+                background: "linear-gradient(135deg, #EAF3FF, #F0FAFF)",
+                border: "1px solid #C3DCFF",
+                display: "flex", alignItems: "center", justifyContent: "center",
+                flexShrink: 0,
+              }}
+            >
               <svg width="26" height="26" fill="none" viewBox="0 0 24 24">
                 <path
                   d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0 3 3L22 7l-3-3m-3.5 3.5L19 4"
@@ -148,7 +168,10 @@ const ResetPassword = () => {
             </div>
           </div>
 
-          <h2 style={{ fontSize: 22, fontWeight: 800, color: "#0F2744", textAlign: "center", marginBottom: 8, letterSpacing: "-0.4px" }}>
+          <h2
+            className="rp-title"
+            style={{ fontSize: 22, fontWeight: 800, color: "#0F2744", textAlign: "center", marginBottom: 8, letterSpacing: "-0.4px", lineHeight: 1.3 }}
+          >
             Set New Password
           </h2>
           <p style={{ fontSize: 14, color: "#6B84A0", textAlign: "center", marginBottom: 28, lineHeight: 1.65 }}>
@@ -194,7 +217,7 @@ const ResetPassword = () => {
                 <button
                   type="button"
                   onClick={() => setShowNew(p => !p)}
-                  style={{ position: "absolute", right: 13, top: "50%", transform: "translateY(-50%)", background: "none", border: "none", cursor: "pointer", color: "#6B84A0", display: "flex", alignItems: "center" }}
+                  style={{ position: "absolute", right: 13, top: "50%", transform: "translateY(-50%)", background: "none", border: "none", cursor: "pointer", color: "#6B84A0", display: "flex", alignItems: "center", padding: 4 }}
                 >
                   {showNew
                     ? <svg width="17" height="17" fill="none" viewBox="0 0 24 24"><path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19m-6.72-1.07a3 3 0 11-4.24-4.24M1 1l22 22" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
@@ -215,18 +238,18 @@ const ResetPassword = () => {
                       }} />
                     ))}
                   </div>
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                  <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                     {strength.label && (
                       <span style={{ fontSize: 12, fontWeight: 600, color: strength.color }}>{strength.label}</span>
                     )}
-                    <div style={{ display: "flex", gap: 10, marginLeft: "auto" }}>
+                    <div className="rp-req-row" style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
                       {[
                         { ok: newPassword.length >= 6,           label: "6+ chars" },
                         { ok: /[A-Z]/.test(newPassword),         label: "Uppercase" },
                         { ok: /[0-9]/.test(newPassword),         label: "Number" },
                         { ok: /[^A-Za-z0-9]/.test(newPassword),  label: "Symbol" },
                       ].map(({ ok, label }) => (
-                        <span key={label} style={{ fontSize: 11, display: "flex", alignItems: "center", gap: 3, color: ok ? "#16A34A" : "#94B8D8" }}>
+                        <span key={label} style={{ fontSize: 11, display: "flex", alignItems: "center", gap: 3, color: ok ? "#16A34A" : "#94B8D8", whiteSpace: "nowrap" }}>
                           <span style={{ fontWeight: 700 }}>{ok ? "✓" : "·"}</span> {label}
                         </span>
                       ))}
@@ -236,8 +259,8 @@ const ResetPassword = () => {
               )}
 
               {errors.newPassword && (
-                <p style={{ fontSize: 12, color: "#EF4444", marginTop: 6, display: "flex", alignItems: "center", gap: 5 }}>
-                  <svg width="12" height="12" fill="none" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" stroke="#EF4444" strokeWidth="2" /><path d="M12 8v4m0 4h.01" stroke="#EF4444" strokeWidth="2" strokeLinecap="round" /></svg>
+                <p style={{ fontSize: 12, color: "#EF4444", marginTop: 6, display: "flex", alignItems: "center", gap: 5, flexWrap: "wrap" }}>
+                  <svg width="12" height="12" fill="none" viewBox="0 0 24 24" style={{ flexShrink: 0 }}><circle cx="12" cy="12" r="10" stroke="#EF4444" strokeWidth="2" /><path d="M12 8v4m0 4h.01" stroke="#EF4444" strokeWidth="2" strokeLinecap="round" /></svg>
                   {errors.newPassword.message}
                 </p>
               )}
@@ -273,7 +296,7 @@ const ResetPassword = () => {
                 <button
                   type="button"
                   onClick={() => setShowConfirm(p => !p)}
-                  style={{ position: "absolute", right: 13, top: "50%", transform: "translateY(-50%)", background: "none", border: "none", cursor: "pointer", color: "#6B84A0", display: "flex", alignItems: "center" }}
+                  style={{ position: "absolute", right: 13, top: "50%", transform: "translateY(-50%)", background: "none", border: "none", cursor: "pointer", color: "#6B84A0", display: "flex", alignItems: "center", padding: 4 }}
                 >
                   {showConfirm
                     ? <svg width="17" height="17" fill="none" viewBox="0 0 24 24"><path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19m-6.72-1.07a3 3 0 11-4.24-4.24M1 1l22 22" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
@@ -284,14 +307,14 @@ const ResetPassword = () => {
 
               {/* Match feedback */}
               {confirmVal && !errors.confirmPassword && (
-                <p style={{ fontSize: 12, color: "#16A34A", marginTop: 6, display: "flex", alignItems: "center", gap: 5 }}>
-                  <svg width="12" height="12" fill="none" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7" stroke="#16A34A" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                <p style={{ fontSize: 12, color: "#16A34A", marginTop: 6, display: "flex", alignItems: "center", gap: 5, flexWrap: "wrap" }}>
+                  <svg width="12" height="12" fill="none" viewBox="0 0 24 24" style={{ flexShrink: 0 }}><path d="M5 13l4 4L19 7" stroke="#16A34A" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
                   Passwords match
                 </p>
               )}
               {errors.confirmPassword && (
-                <p style={{ fontSize: 12, color: "#EF4444", marginTop: 6, display: "flex", alignItems: "center", gap: 5 }}>
-                  <svg width="12" height="12" fill="none" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" stroke="#EF4444" strokeWidth="2" /><path d="M12 8v4m0 4h.01" stroke="#EF4444" strokeWidth="2" strokeLinecap="round" /></svg>
+                <p style={{ fontSize: 12, color: "#EF4444", marginTop: 6, display: "flex", alignItems: "center", gap: 5, flexWrap: "wrap" }}>
+                  <svg width="12" height="12" fill="none" viewBox="0 0 24 24" style={{ flexShrink: 0 }}><circle cx="12" cy="12" r="10" stroke="#EF4444" strokeWidth="2" /><path d="M12 8v4m0 4h.01" stroke="#EF4444" strokeWidth="2" strokeLinecap="round" /></svg>
                   {errors.confirmPassword.message}
                 </p>
               )}
@@ -313,6 +336,7 @@ const ResetPassword = () => {
                 transition: "all 0.2s",
                 display: "flex", alignItems: "center", justifyContent: "center", gap: 8,
                 fontFamily: "inherit",
+                boxSizing: "border-box",
               }}
               onMouseEnter={e => {
                 if (isValid && !isBusy) {
@@ -351,7 +375,7 @@ const ResetPassword = () => {
             </div>
 
             {/* Back to login */}
-            <p style={{ textAlign: "center", fontSize: 14, color: "#6B84A0", margin: 0 }}>
+            <p style={{ textAlign: "center", fontSize: 14, color: "#6B84A0", margin: 0, overflowWrap: "anywhere" }}>
               Remembered your password?{" "}
               <span
                 onClick={() => navigate("/")}
@@ -365,8 +389,8 @@ const ResetPassword = () => {
           </form>
 
           {/* Trust badge */}
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 6, marginTop: 24 }}>
-            <svg width="13" height="13" fill="none" viewBox="0 0 24 24">
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 6, marginTop: 24, flexWrap: "wrap", textAlign: "center" }}>
+            <svg width="13" height="13" fill="none" viewBox="0 0 24 24" style={{ flexShrink: 0 }}>
               <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" stroke="#6B84A0" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
             <span style={{ fontSize: 12, color: "#6B84A0" }}>256-bit encrypted · Your data is safe with us</span>
