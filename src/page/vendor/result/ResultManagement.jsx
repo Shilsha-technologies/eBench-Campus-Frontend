@@ -163,7 +163,7 @@ export default function ResultsPage() {
 
   return (
     <div className="p-2 sm:p-4 space-y-4 sm:space-y-6">
-      {total === 0 ? (
+      {data?.no_candidates ? (
         <div className="flex flex-col items-center justify-center min-h-[60vh] space-y-6 px-4">
           <div className="w-24 h-24 sm:w-32 sm:h-32 rounded-full bg-indigo-50 flex items-center justify-center">
             <span className="text-5xl sm:text-6xl">📋</span>

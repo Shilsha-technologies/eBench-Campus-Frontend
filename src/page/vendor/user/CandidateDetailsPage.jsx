@@ -671,6 +671,22 @@ export default function CandidateDetailsPage() {
             </div>
 
             <div className="bg-gray-50 rounded-lg p-4 hover:bg-gray-100 transition-colors">
+              <label className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Test Link Sent</label>
+              <p className="text-sm font-medium text-gray-900 mt-3">
+                {candidate.last_test_link_sent_at ?
+                  new Date(candidate.last_test_link_sent_at).toLocaleString('en-IN', {
+                    day: 'numeric',
+                    month: 'short',
+                    year: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                  }) :
+                  'N/A'
+                }
+              </p>
+            </div>
+
+            <div className="bg-gray-50 rounded-lg p-4 hover:bg-gray-100 transition-colors">
               <label className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Member Since</label>
               <p className="text-sm font-medium text-gray-900 mt-3">
                 {candidate.created_at ?

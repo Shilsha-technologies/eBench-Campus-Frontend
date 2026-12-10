@@ -92,14 +92,21 @@ export default function CampusManagement() {
       )
     },
     {
-      key: "status",
-      label: "Status",
-      render: (_, row) => (
-        <Badge variant={row.is_disabled ? "red" : "green"}>
-          {row.is_disabled ? "Inactive" : "Active"}
-        </Badge>
-      )
-    },
+  key: "status",
+  label: "Status",
+  render: (_, row) => {
+    const status = (row?.status || "").toLowerCase();
+    const variant =
+      status === "active"   ? "green" :
+      status === "inactive" ? "red"   :
+      status === "pending"  ? "amber" : // yellow
+                              "gray";
+    const label =
+      status ? status.charAt(0).toUpperCase() + status.slice(1) : "—";
+
+    return <Badge variant={variant}>{label}</Badge>;
+  }
+},
     {
       key: "subscription",
       label: "Subscription",
@@ -230,7 +237,7 @@ export default function CampusManagement() {
             onChange={(e) => setSearch(e.target.value)}
           />
           <div className="flex gap-2 flex-wrap">
-            {["all", "active", "inactive"].map((s) => (
+            {["all", "active", "inactive", "pending"].map((s) => (
               <button
                 key={s}
                 onClick={() => setStatusFilter(s)}

@@ -1085,7 +1085,7 @@ function Modal({ children, onClose }) {
             onClick={handleClose}
         >
             <div
-                className="w-[calc(100vw-24px)] max-w-[600px] max-h-[90vh] overflow-y-auto box-border"
+                className=" max-w-[600px] max-h-[90vh] overflow-y-auto box-border"
                 style={{
                     background: T.surface,
                     borderRadius: 18,
