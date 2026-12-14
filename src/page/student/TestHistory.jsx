@@ -124,7 +124,7 @@ export default function TestHistoryPage() {
                       <td className="px-5 py-3.5">
                         {t.status === "Completed" && (
                           <button 
-                            onClick={() => window.location.href = '/student/results'} 
+                            onClick={() => window.location.href = `${import.meta.env.BASE_URL}student/results`}
                             className="text-xs text-violet-600 dark:text-violet-400 font-semibold hover:underline"
                           >
                             View Result

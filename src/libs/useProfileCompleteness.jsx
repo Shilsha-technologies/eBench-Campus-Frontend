@@ -1,6 +1,7 @@
 import { useCallback, useEffect } from 'react';
 import { useAuth } from './AuthProvider';
 import toast from 'react-hot-toast';
+import { appPath } from './appPath';
 
 // Custom hook for profile completeness management
 export const useProfileCompleteness = () => {
@@ -33,7 +34,7 @@ export const useProfileCompleteness = () => {
         });
       }
       
-      window.location.href = redirectPath;
+      window.location.href = appPath(redirectPath);
       return false;
     }
     

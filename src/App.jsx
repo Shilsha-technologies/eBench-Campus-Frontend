@@ -187,7 +187,7 @@ function App() {
 
   return (
     <Provider store={store}>
-      <BrowserRouter>
+      <BrowserRouter basename={import.meta.env.BASE_URL.replace(/\/$/, "")}>
         <Routes>
 
           {/* ===== Public Routes (Outside AuthProvider) ===== */}

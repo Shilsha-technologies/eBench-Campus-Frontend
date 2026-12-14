@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { useSelector } from 'react-redux';
+import { appPath } from './appPath';
 
 // Create the Auth Context
 const AuthContext = createContext();
@@ -119,7 +120,7 @@ export const AuthProvider = ({ children }) => {
   // Redirect to profile if profile is incomplete and trying to access management
   const redirectToProfileIfIncomplete = (fallbackPath = '/vendor/profile') => {
     if (!canAccessManagement() && isLoggedIn) {
-      window.location.href = fallbackPath;
+      window.location.href = appPath(fallbackPath);
       return true;
     }
     return false;

@@ -45,8 +45,8 @@ const THEMES = {
     headline: ["Build Your Career,", "Smarter."],
     sub: "Discover your strengths, improve your skills, and land your dream job - all with AI-powered guidance and assessments.",
     ctas: [
-      { label: "Get Started", style: "primary", to: "http://184.198.148.228/campus/login", external: true },
-      { label: "Login", style: "outline", to: "http://184.198.148.228/campus/login", external: true },
+      { label: "Get Started", style: "primary", to: "/login", external: false },
+      { label: "Login", style: "outline", to: "/login", external: false },
     ],
     stats: [
       { icon: "📈", val: "10K+", label: "Students Empowered" },
