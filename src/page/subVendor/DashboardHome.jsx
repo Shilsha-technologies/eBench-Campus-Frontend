@@ -158,41 +158,42 @@ export default function EmployeeDashboard() {
       <div className="max-w-7xl mx-auto  sm:px-8 lg:px-2  space-y-8">
 
         {/* ── HEADER ──────────────────────────────────────────── */}
-        <div className="anim bg-white rounded-3xl shadow-lg border border-[#B5D4F4] overflow-hidden">
-          <div className="bg-linear-to-r from-[#042C53] to-[#185FA5] px-8 py-6">
-            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div className="anim bg-white rounded-2xl sm:rounded-3xl shadow-lg border border-[#B5D4F4] overflow-hidden">
+          <div className="bg-linear-to-r from-[#042C53] to-[#185FA5] px-4 sm:px-6 lg:px-8 py-5 sm:py-6">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 sm:gap-5">
               {/* Left: Greeting + Employee Info */}
-              <div className="flex items-center gap-4">
+              <div className="flex items-start sm:items-center gap-3 sm:gap-4 min-w-0 w-full sm:w-auto">
                 <Avatar initials={employee.avatar || "N/A"} size="lg" />
-                <div>
-                  <p className="text-blue-200 text-xs font-medium mb-0.5">
+                <div className="min-w-0 flex-1">
+                  <p className="text-blue-200 text-[11px] sm:text-xs font-medium mb-0.5">
                     {greeting(dt.getHours())} 👋
                   </p>
-                  <h1 className="text-white text-xl font-bold text-wrap leading-tight">{employee.name || "N/A"}</h1>
-                  <div className="flex flex-wrap gap-x-4 gap-y-1 mt-1.5">
-                    <span className="text-blue-100 text-xs">🪪 {employee.id || "N/A"}</span>
-                    <span className="text-blue-100 text-xs">💼 {employee.designation || "N/A"}</span>
-                    {/* <span className="text-blue-100 text-xs">🏢 {employee.department || "N/A"}</span> */}
+                  <h1 className="text-white text-base sm:text-lg lg:text-xl font-bold leading-tight break-words">
+                    {employee.name || "N/A"}
+                  </h1>
+                  <div className="flex flex-wrap gap-x-3 sm:gap-x-4 gap-y-1 mt-1.5">
+                    <span className="text-blue-100 text-[11px] sm:text-xs break-all">🪪 {employee.id || "N/A"}</span>
+                    <span className="text-blue-100 text-[11px] sm:text-xs break-words">💼 {employee.designation || "N/A"}</span>
                   </div>
                 </div>
               </div>
 
               {/* Right: Company + Time */}
-              <div className="flex flex-col items-start sm:items-end gap-2">
-                <div className="flex items-center gap-2.5 bg-white/10 backdrop-blur rounded-xl px-4 py-2">
+              <div className="flex flex-col items-start sm:items-end gap-2 w-full sm:w-auto">
+                <div className="flex items-center gap-2.5 bg-white/10 backdrop-blur rounded-xl px-3 sm:px-4 py-2 w-full sm:w-auto min-w-0">
                   <div className="w-8 h-8 bg-white rounded-lg flex items-center justify-center text-blue-600 font-bold text-sm shrink-0">
                     {employee.company ? employee.company.charAt(0) : "N"}
                   </div>
-                  <div>
-                    <p className="text-white font-semibold text-sm">{employee.company || "N/A"}</p>
-                    <p className="text-blue-200 text-xs">📍 {employee.branch || "N/A"}</p>
+                  <div className="min-w-0">
+                    <p className="text-white font-semibold text-xs sm:text-sm truncate">{employee.company || "N/A"}</p>
+                    <p className="text-blue-200 text-[11px] sm:text-xs truncate">📍 {employee.branch || "N/A"}</p>
                   </div>
                 </div>
-                <div className="text-right">
-                  <p className="text-white font-bold text-lg tabular-nums">
+                <div className="text-left sm:text-right w-full sm:w-auto">
+                  <p className="text-white font-bold text-base sm:text-lg tabular-nums">
                     {dt.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}
                   </p>
-                  <p className="text-blue-200 text-xs">
+                  <p className="text-blue-200 text-[11px] sm:text-xs">
                     {dt.toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}
                   </p>
                 </div>
@@ -201,13 +202,19 @@ export default function EmployeeDashboard() {
           </div>
 
           {/* Quick Actions */}
-          <div className="px-8 py-6 bg-[#F4F9FF]/80">
-            <p className="text-sm font-semibold text-[#042C53] uppercase tracking-wider mb-4">Quick Actions</p>
-            <div className="flex flex-wrap gap-3">
+          <div className="px-4 sm:px-6 lg:px-8 py-4 sm:py-6 bg-[#F4F9FF]/80">
+            <p className="text-xs sm:text-sm font-semibold text-[#042C53] uppercase tracking-wider mb-3 sm:mb-4">
+              Quick Actions
+            </p>
+            <div className="grid grid-cols-1 xs:grid-cols-2 sm:flex sm:flex-wrap gap-2.5 sm:gap-3">
               {quickActions.map((a, i) => (
-                <button key={i} onClick={() => navigate(a.to)}
-                  className={`${a.color} cursor-pointer ${a.textColor} px-5 py-3 rounded-xl text-sm font-semibold flex items-center gap-2 transition-all duration-150 hover:scale-105 active:scale-95 shadow-md`}>
-                  <span>{a.icon}</span>{a.label}
+                <button
+                  key={i}
+                  onClick={() => navigate(a.to)}
+                  className={`${a.color} cursor-pointer ${a.textColor} px-4 sm:px-5 py-2.5 sm:py-3 rounded-xl text-xs sm:text-sm font-semibold flex items-center justify-center sm:justify-start gap-2 transition-all duration-150 hover:scale-105 active:scale-95 shadow-md w-full sm:w-auto min-w-0`}
+                >
+                  <span className="shrink-0">{a.icon}</span>
+                  <span className="truncate">{a.label}</span>
                 </button>
               ))}
             </div>
@@ -215,20 +222,23 @@ export default function EmployeeDashboard() {
         </div>
 
         {/* ── STATS CARDS ─────────────────────────────────────── */}
-        <div className="anim anim-1 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-6">
+        <div className="anim anim-1 grid grid-cols-1 xs:grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-6">
           {stats.length > 0 ? stats.map((s, i) => (
-            <div key={i} className="bg-white rounded-2xl p-5 shadow-lg border border-[#B5D4F4] hover:shadow-xl transition-shadow duration-300 flex items-center gap-6">
-              <div className={`w-12 h-12 rounded-xl ${s.light} flex items-center justify-center text-xl shrink-0`}>
+            <div
+              key={i}
+              className="bg-white rounded-2xl p-4 sm:p-5 shadow-lg border border-[#B5D4F4] hover:shadow-xl transition-shadow duration-300 flex items-center gap-3 sm:gap-4 lg:gap-6 min-w-0"
+            >
+              <div className={`w-10 h-10 sm:w-12 sm:h-12 rounded-xl ${s.light} flex items-center justify-center text-lg sm:text-xl shrink-0`}>
                 {s.icon}
               </div>
-              <div>
-                <p className="text-xl font-bold text-[#042C53]">{s.value}</p>
-                <p className="text-xs text-[#378ADD] mt-1">{s.label}</p>
+              <div className="min-w-0">
+                <p className="text-lg sm:text-xl font-bold text-[#042C53] truncate">{s.value}</p>
+                <p className="text-[10px] sm:text-xs text-[#378ADD] mt-1 leading-tight break-words">{s.label}</p>
               </div>
             </div>
           )) : (
-            <div className="col-span-full bg-white rounded-2xl p-8 shadow-lg border border-[#B5D4F4] text-center">
-              <p className="text-[#378ADD] text-sm">No statistics data available</p>
+            <div className="col-span-full bg-white rounded-2xl p-6 sm:p-8 shadow-lg border border-[#B5D4F4] text-center">
+              <p className="text-[#378ADD] text-xs sm:text-sm">No statistics data available</p>
             </div>
           )}
         </div>
@@ -354,22 +364,32 @@ export default function EmployeeDashboard() {
             <div className="mb-8">
               <div className="space-y-3">
                 {assignedSubscription.length > 0 ? assignedSubscription.map((subscription, i) => (
-                  <div key={i} className="flex items-center justify-between p-4 bg-[#F4F9FF] rounded-2xl border border-[#B5D4F4]">
-                    <div className="flex items-center gap-4">
-                      <div className="w-10 h-10 bg-[#185FA5] text-white rounded-full flex items-center justify-center font-bold">
+                  <div
+                    key={i}
+                    className="flex flex-col gap-3 p-3 sm:p-4 bg-[#F4F9FF] rounded-2xl border border-[#B5D4F4] sm:flex-row sm:items-center sm:justify-between sm:gap-4"
+                  >
+                    <div className="flex items-center gap-3 sm:gap-4 min-w-0">
+                      <div className="w-9 h-9 sm:w-10 sm:h-10 shrink-0 bg-[#185FA5] text-white rounded-full flex items-center justify-center font-bold text-sm sm:text-base">
                         {subscription.country ? subscription.country.charAt(0) : "N"}
                       </div>
-                      <div>
-                        <p className="font-semibold text-[#042C53]">{subscription.country || "N/A"}</p>
-                        <p className="text-sm text-[#378ADD]">{subscription.plan || "N/A"}</p>
+                      <div className="min-w-0">
+                        <p className="font-semibold text-[#042C53] text-sm sm:text-base break-words">
+                          {subscription.country || "N/A"}
+                        </p>
+                        <p className="text-xs sm:text-sm text-[#378ADD] break-words">
+                          {subscription.plan || "N/A"}
+                        </p>
                       </div>
                     </div>
-                    <div className="text-right">
-                      <p className="text-sm font-medium text-[#042C53]">{subscription.credits || "N/A"} credits</p>
-                      <p className="text-xs text-[#378ADD]">
+
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 pl-12 sm:pl-0 sm:flex-col sm:items-end sm:gap-1 text-left sm:text-right shrink-0">
+                      <p className="text-xs sm:text-sm font-medium text-[#042C53] whitespace-nowrap">
+                        {subscription.credits || "N/A"} credits
+                      </p>
+                      <p className="text-[11px] sm:text-xs text-[#378ADD] whitespace-nowrap">
                         Valid till {subscription.validTill ? new Date(subscription.validTill).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : "N/A"}
                       </p>
-                      <span className={`inline-block mt-1 px-2 py-1 text-xs rounded-full ${subscription.status === "Active"
+                      <span className={`inline-block px-2 py-1 text-[10px] sm:text-xs rounded-full whitespace-nowrap ${subscription.status === "Active"
                         ? "bg-emerald-100 text-emerald-700"
                         : "bg-amber-100 text-amber-700"
                         }`}>
@@ -378,8 +398,8 @@ export default function EmployeeDashboard() {
                     </div>
                   </div>
                 )) : (
-                  <div className="text-center py-8">
-                    <p className="text-[#378ADD] text-sm">No assigned subscriptions</p>
+                  <div className="text-center py-8 px-4">
+                    <p className="text-[#378ADD] text-xs sm:text-sm">No assigned subscriptions</p>
                   </div>
                 )}
               </div>

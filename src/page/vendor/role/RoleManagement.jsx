@@ -398,6 +398,15 @@ const RoleManagement = () => {
     };
   }, []);
 
+  // Close the fixed-position dropdown when the page scrolls so it doesn't
+  // detach from its row.
+  useEffect(() => {
+    if (openId == null) return;
+    const close = () => setOpenId(null);
+    window.addEventListener("scroll", close, true);
+    return () => window.removeEventListener("scroll", close, true);
+  }, [openId]);
+
 
   const [confirmStatusModal, setConfirmStatusModal] = useState(false);
   const [selectedUser, setSelectedUser] = useState(null);
@@ -483,22 +492,22 @@ const RoleManagement = () => {
   const selectedCountryIso = watch("country");
 
   return (
-    <div className="p-6 pt-3 bg-gray-50 min-h-screen">
+    <div className="p-3 sm:p-6 pt-3 bg-gray-50 min-h-screen">
       <div className="max-w-7xl mx-auto">
 
         {/* Header */}
 
-        <div className="flex items-center justify-between">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h2 className="text-xl font-bold text-gray-900">Sub Admin (Employee)</h2>
-            <p className="text-sm text-gray-500 mt-0.5">
+            <h2 className="text-lg sm:text-xl font-bold text-gray-900">Sub Admin (Employee)</h2>
+            <p className="text-xs sm:text-sm text-gray-500 mt-0.5">
               {total ?? 0} total sub admin added
             </p>
           </div>
           <div className="flex gap-2">
             <button
               onClick={() => setEditing(true)}
-              className="bg-indigo-600 cursor-pointer hover:bg-indigo-700 text-white px-4 py-2 rounded-xl text-sm font-semibold"
+              className="bg-indigo-600 cursor-pointer hover:bg-indigo-700 text-white px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap"
             >
               + Add Sub Admin
             </button>
@@ -507,9 +516,9 @@ const RoleManagement = () => {
         </div>
 
 
-        <div className="bg-white my-5 rounded-2xl border border-gray-100 shadow-sm p-4 flex flex-wrap gap-3">
+        <div className="bg-white my-4 sm:my-5 rounded-2xl border border-gray-100 shadow-sm p-3 sm:p-4 flex flex-wrap gap-2.5 sm:gap-3">
           {/* Search */}
-          <div className="flex-1 min-w-48">
+          <div className="flex-1 min-w-full sm:min-w-48">
             <input placeholder="&#x1f50d; Search by name or email..." value={query.search}
               onChange={(e) => setQuery({ ...query, search: e.target.value })}
               className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-50" />
@@ -525,25 +534,25 @@ const RoleManagement = () => {
               <thead className="bg-gray-100">
                 <tr>
 
-                  <th className="px-6 py-3 text-left text-sm font-medium text-gray-500">
+                  <th className="px-3 sm:px-6 py-3 text-left text-xs sm:text-sm font-medium text-gray-500 whitespace-nowrap">
                     Name
                   </th>
-                  <th className="px-6 py-3 text-left text-sm font-medium text-gray-500">
+                  <th className="px-3 sm:px-6 py-3 text-left text-xs sm:text-sm font-medium text-gray-500 whitespace-nowrap">
                     Email
                   </th>
-                  <th className="px-6 py-3 text-left text-sm font-medium text-gray-500">
+                  <th className="px-3 sm:px-6 py-3 text-left text-xs sm:text-sm font-medium text-gray-500 whitespace-nowrap">
                     Country
                   </th>
-                  <th className="px-6 py-3 text-left text-sm font-medium text-gray-500">
+                  <th className="px-3 sm:px-6 py-3 text-left text-xs sm:text-sm font-medium text-gray-500 whitespace-nowrap">
                     Status
                   </th>
-                  <th className="px-6 py-3 text-left text-sm font-medium text-gray-500">
+                  <th className="px-3 sm:px-6 py-3 text-left text-xs sm:text-sm font-medium text-gray-500 whitespace-nowrap">
                     Phone Number
                   </th>
-                  <th className="px-6 py-3 text-left text-sm font-medium text-gray-500">
+                  <th className="px-3 sm:px-6 py-3 text-left text-xs sm:text-sm font-medium text-gray-500 whitespace-nowrap">
                     Address
                   </th>
-                  <th className="px-6 py-3 text-right text-sm font-medium text-gray-500">
+                  <th className="px-3 sm:px-6 py-3 text-right text-xs sm:text-sm font-medium text-gray-500 whitespace-nowrap">
                     Actions
                   </th>
                 </tr>
@@ -552,13 +561,13 @@ const RoleManagement = () => {
               <tbody className="bg-white divide-y divide-gray-300">
                 {isLoading ? (
                   <tr>
-                    <td colSpan={6} className="px-6 py-8 text-center">
+                    <td colSpan={7} className="px-6 py-8 text-center">
                       <Loader />
                     </td>
                   </tr>
                 ) : users?.sub_vendors?.length == 0 ? (
                   <tr>
-                    <td colSpan={6} className="px-6 py-8 text-center text-gray-500">
+                    <td colSpan={7} className="px-6 py-8 text-center text-gray-500">
                       No employees found
                     </td>
                   </tr>
@@ -566,9 +575,9 @@ const RoleManagement = () => {
                   users?.sub_vendors?.map((u, index) => (
                     <tr
                       key={u.id}
-                      className={`text-sm text-gray-600 ${index % 2 === 0 ? 'bg-gray-50' : ''}`}
+                      className={`text-xs sm:text-sm text-gray-600 ${index % 2 === 0 ? 'bg-gray-50' : ''}`}
                     >
-                      <td className="px-6 py-4" title={u?.name?.length > 20 ? u.name : undefined}>
+                      <td className="px-3 sm:px-6 py-4" title={u?.name?.length > 20 ? u.name : undefined}>
                         {u?.name
                           ? u.name.length > 20
                             ? `${u.name.slice(0, 20)}...`
@@ -576,7 +585,7 @@ const RoleManagement = () => {
                           : "-"}
                       </td>
 
-                      <td className="px-6 py-2" title={u?.email?.length > 20 ? u.email : undefined}>
+                      <td className="px-3 sm:px-6 py-2" title={u?.email?.length > 20 ? u.email : undefined}>
                         {u?.email
                           ? u.email.length > 20
                             ? `${u.email.slice(0, 20)}...`
@@ -584,8 +593,8 @@ const RoleManagement = () => {
                           : "-"}
                       </td>
 
-                      <td className="px-6 py-4">{u.country}</td>
-                      <td className="px-6 py-4">
+                      <td className="px-3 sm:px-6 py-4">{u.country}</td>
+                      <td className="px-3 sm:px-6 py-4">
                         <span
                           className={`inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold
       ${u.active
@@ -600,27 +609,39 @@ const RoleManagement = () => {
                           {u.active ? 'Active' : 'Inactive'}
                         </span>
                       </td>
-                      <td className="px-6 py-4">
+                      <td className="px-3 sm:px-6 py-4">
                         {u?.phone??"-"}
                       </td>
 
-                      <td className="px-6 py-4">
+                      <td className="px-3 sm:px-6 py-4">
                         {u?.sub_vendor_address??"-"}
                       </td>
 
-                      <td className="px-8 py-4  relative text-right">
+                      <td className="px-3 sm:px-6 py-4 relative text-right">
                         {/* Three Dots Button */}
                         <button
                           onClick={(e) => {
                             e.stopPropagation();
 
                             const rect = e.currentTarget.getBoundingClientRect();
+                            const dropdownHeight = 132; // approx height of the 3-item dropdown
+                            const dropdownWidth = 192;
+                            const gap = 8;
 
-                            setDropdownPos({
-                              top: rect.bottom + window.scrollY,
-                              left: rect.right - 192 // width of dropdown
-                            });
+                            // position: fixed => use viewport coords (do NOT add window.scrollY)
+                            const spaceBelow = window.innerHeight - rect.bottom;
+                            const openUpward = spaceBelow < dropdownHeight + gap;
 
+                            const top = openUpward
+                              ? rect.top - dropdownHeight - gap   // flip above the button
+                              : rect.bottom + gap;                 // open below the button
+
+                            const left = Math.max(
+                              gap,
+                              Math.min(rect.right - dropdownWidth, window.innerWidth - dropdownWidth - gap)
+                            );
+
+                            setDropdownPos({ top, left });
                             setOpenId(openId === u.id ? null : u.id);
                           }}
                           className="p-2 rounded-full cursor-pointer hover:bg-gray-100 transition duration-200"
@@ -636,10 +657,10 @@ const RoleManagement = () => {
                               ref={dropdownRef}
                               style={{
                                 position: "fixed",
-                                top: dropdownPos.top,
+                                top: Math.max(8, Math.min(dropdownPos.top, window.innerHeight - 140)),
                                 left: dropdownPos.left,
                               }}
-                              className="w-48 bg-white rounded-xl shadow-2xl border border-gray-200 z-9999
+                              className="w-48 bg-white rounded-xl shadow-2xl border border-gray-200 z-[9999]
                transform transition-all duration-200 ease-out
                animate-in fade-in zoom-in-95"
                             >
@@ -708,19 +729,19 @@ const RoleManagement = () => {
 
           {/* Pagination */}
           {users?.sub_vendors?.length > 0 && (
-            <div className="p-4  flex items-center justify-between">
-              <div className="text-sm text-[#286a94]">
+            <div className="p-3 sm:p-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="text-xs sm:text-sm text-[#286a94]">
                 Showing {Math.min((page - 1) * pageSize + 1, total)}-
                 {Math.min(page * pageSize, total)} of {total} employees
               </div>
 
-              <div className="flex items-center gap-4">
+              <div className="flex flex-wrap items-center justify-between gap-3 sm:gap-4">
                 <div className="flex items-center gap-2">
-                  <span className="text-sm text-[#286a94]">Rows</span>
+                  <span className="text-xs sm:text-sm text-[#286a94]">Rows</span>
                   <select
                     value={pageSize}
                     onChange={(e) => setPageSize(Number(e.target.value))}
-                    className="px-2 py-1 rounded-md border border-[#286a94] text-[#286a94] bg-white"
+                    className="px-2 py-1 rounded-md border border-[#286a94] text-[#286a94] bg-white text-xs sm:text-sm"
                   >
                     {[10, 20, 50].map((s) => (
                       <option key={s} value={s}>
@@ -743,7 +764,7 @@ const RoleManagement = () => {
 
       {
         editing && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4">
             {/* Overlay */}
             <div
               className="absolute inset-0 bg-black opacity-50"
@@ -751,11 +772,11 @@ const RoleManagement = () => {
             ></div>
 
             {/* Modal Content */}
-            <div className="relative w-full max-w-xl overflow-y-auto max-h-80 md:max-h-full p-6 bg-white rounded-lg shadow-lg">
-              <h2 className="mb-2 text-lg font-semibold">Add Employee</h2>
+            <div className="relative w-full max-w-xl overflow-y-auto max-h-[80vh] md:max-h-[90vh] p-4 sm:p-6 bg-white rounded-lg shadow-lg">
+              <h2 className="mb-2 text-base sm:text-lg font-semibold">Add Employee</h2>
               <hr className=" text-gray-300 mb-4" />
               <form className="space-y-4" onSubmit={handleSubmit(save)}>
-                <div className="grid md:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
 
                   <div className="flex flex-col">
                     <label className="text-sm text-gray-600 font-semibold mb-1" htmlFor="country">
@@ -984,7 +1005,7 @@ const RoleManagement = () => {
                     )}
                   </div>
 
-                  <div>
+                  <div className="flex flex-col min-w-0">
                     <label className="text-sm text-gray-600 font-semibold mb-1">
                       POC Phone
                     </label>
@@ -1008,25 +1029,28 @@ const RoleManagement = () => {
                       }}
 
                       render={({ field }) => (
-                        <PhoneInput
-                          country={userCountry.toLowerCase()}
-                          value={
-                            field.value
-                              ? `${(watch("pocCountryCode") || "+91").replace("+", "")}${field.value}`
-                              : ""
-                          }
-                          inputStyle={{ width: "100%" }}
-                          onChange={(val, countryData) => {
-                            // Split the dial code from the local number so
-                            // `pocMobile` and `pocCountryCode` stay separate.
-                            const localNumber = val.startsWith(countryData.dialCode)
-                              ? val.substring(countryData.dialCode.length)
-                              : val;
-                            field.onChange(localNumber);
-                            setValue("pocCountryCode", `+${countryData.dialCode}`);
-                          }}
+                        <div className="w-full min-w-0">
+                          <PhoneInput
+                            country={userCountry.toLowerCase()}
+                            value={
+                              field.value
+                                ? `${(watch("pocCountryCode") || "+91").replace("+", "")}${field.value}`
+                                : ""
+                            }
+                            containerStyle={{ width: "100%" }}
+                            inputStyle={{ width: "100%" }}
+                            onChange={(val, countryData) => {
+                              // Split the dial code from the local number so
+                              // `pocMobile` and `pocCountryCode` stay separate.
+                              const localNumber = val.startsWith(countryData.dialCode)
+                                ? val.substring(countryData.dialCode.length)
+                                : val;
+                              field.onChange(localNumber);
+                              setValue("pocCountryCode", `+${countryData.dialCode}`);
+                            }}
 
-                        />
+                          />
+                        </div>
                       )}
                     />
                     {errors.pocMobile && (
@@ -1038,21 +1062,20 @@ const RoleManagement = () => {
 
                 </div>
 
-                <div className="flex flex-row gap-3">
-                  <button
-                    type="submit"
-                    disabled={subVendorLoading}
-                    className="px-4 cursor-pointer py-1.5 rounded-md bg-[#1b68c0]  text-white hover:bg-blue-500 transition"
-                  >
-                    {subVendorLoading ? 'Saving...' : 'Save'}
-                  </button>
-
+                <div className="flex flex-col-reverse sm:flex-row gap-2 sm:gap-3 pt-2">
                   <button
                     type="button"
                     onClick={() => { handleClose(); setEditing(false) }}
-                    className="px-4 cursor-pointer py-1.5 rounded-md bg-red-500 text-white hover:bg-red-700 transition"
+                    className="w-full sm:w-auto px-4 cursor-pointer py-2 rounded-md bg-red-500 text-white hover:bg-red-700 transition"
                   >
                     Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={subVendorLoading}
+                    className="w-full sm:w-auto px-4 cursor-pointer py-2 rounded-md bg-[#1b68c0] text-white hover:bg-blue-500 transition disabled:opacity-60"
+                  >
+                    {subVendorLoading ? 'Saving...' : 'Save'}
                   </button>
                 </div>
               </form>
@@ -1065,7 +1088,7 @@ const RoleManagement = () => {
 
       {
         assignPermission && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4">
             {/* overlay */}
             <div
               className="absolute inset-0 bg-black/40 backdrop-blur-sm"
@@ -1073,14 +1096,14 @@ const RoleManagement = () => {
             />
 
             {/* modal */}
-            <div className="relative w-full max-h-10/12 max-w-2xl bg-white rounded-xl shadow-2xl overflow-y-auto animate-fadeIn">
+            <div className="relative w-full max-h-[90vh] max-w-2xl bg-white rounded-xl shadow-2xl overflow-y-auto animate-fadeIn">
 
               {/* HEADER */}
-              <div className="px-6 py-4 border-b border-gray-200">
-                <h2 className="text-xl font-semibold text-gray-800">
+              <div className="px-4 sm:px-6 py-4 border-b border-gray-200">
+                <h2 className="text-lg sm:text-xl font-semibold text-gray-800">
                   Assign Subsciption Permission
                 </h2>
-                <p className="text-sm text-gray-500">
+                <p className="text-xs sm:text-sm text-gray-500">
                   provide sub-vendor with subscription access
                 </p>
               </div>
@@ -1088,7 +1111,7 @@ const RoleManagement = () => {
               {/* FORM */}
               <form
                 onSubmit={subscriptionHandleSubmit(subscriptionSave)}
-                className="p-6 space-y-6"
+                className="p-4 sm:p-6 space-y-5 sm:space-y-6"
               >
 
                 {/* ================= SUBSCRIPTION TYPE ================= */}
@@ -1097,7 +1120,7 @@ const RoleManagement = () => {
                     Choose Subscription Type <span className="text-red-500">*</span>
                   </label>
 
-                  <div className="grid grid-cols-2 gap-4 mt-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 mt-3">
 
                     {/* GLOBAL */}
                     <label
@@ -1115,7 +1138,7 @@ const RoleManagement = () => {
                         })}
                         className="hidden"
                       />
-                      <div className="text-lg font-semibold">🌍 Global</div>
+                      <div className="text-base sm:text-lg font-semibold">🌍 Global</div>
                     </label>
 
                     {/* COUNTRY */}
@@ -1135,7 +1158,7 @@ const RoleManagement = () => {
                         })}
                         className="hidden"
                       />
-                      <div className="text-lg font-semibold">🏳️ Country Specific</div>
+                      <div className="text-base sm:text-lg font-semibold">🏳️ Country Specific</div>
                     </label>
                   </div>
 
@@ -1218,7 +1241,7 @@ const RoleManagement = () => {
                 )}
                 <button
                   type="submit"
-                  className="px-6 py-2 rounded-lg cursor-pointer bg-blue-600 text-white"
+                  className="w-full sm:w-auto px-6 py-2 rounded-lg cursor-pointer bg-blue-600 text-white disabled:opacity-60"
                 >
                   {assignisLoading ? 'Loading' : 'Assign Permission'}
                 </button>
@@ -1231,14 +1254,14 @@ const RoleManagement = () => {
       {
         confirmStatusModal && (
           <PortalModal>
-            <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
-              <div className="bg-white rounded-xl p-6 w-[380px] shadow-lg">
+            <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-3 sm:p-4">
+              <div className="bg-white rounded-xl p-4 sm:p-6 w-full max-w-[380px] shadow-lg">
 
-                <h3 className="text-lg font-semibold mb-2">
+                <h3 className="text-base sm:text-lg font-semibold mb-2">
                   {selectedUser?.active ? "Deactivate Employee" : "Activate Employee"}
                 </h3>
 
-                <p className="text-gray-600 mb-5">
+                <p className="text-sm sm:text-base text-gray-600 mb-5">
                   Are you sure you want to{" "}
                   <span className="font-semibold">
                     {selectedUser?.active ? "deactivate" : "activate"}
@@ -1246,17 +1269,17 @@ const RoleManagement = () => {
                   this employee?
                 </p>
 
-                <div className="flex justify-end gap-3">
+                <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 sm:gap-3">
                   <button
                     onClick={() => setConfirmStatusModal(false)}
-                    className="px-4 py-2 border rounded-lg hover:bg-gray-50"
+                    className="w-full sm:w-auto px-4 py-2 border rounded-lg hover:bg-gray-50"
                   >
                     Cancel
                   </button>
 
                   <button
                     onClick={handleActiveInactive}
-                    className={`px-4 py-2 text-white rounded-lg ${selectedUser?.active ? "bg-red-600" : "bg-green-600"
+                    className={`w-full sm:w-auto px-4 py-2 text-white rounded-lg ${selectedUser?.active ? "bg-red-600" : "bg-green-600"
                       }`}
                   >
                     {aciveLoading ? 'Loading' : 'Confirm'}

@@ -1,5 +1,5 @@
 import { getToken } from "firebase/messaging";
-import { messaging } from "../../Firebase/Firebase";
+import { initializeMessaging } from "../../Firebase/Firebase";
 import { base } from "./api";
 
 const VITE_KEY_PAIR = import.meta.env.VITE_KEY_PAIR
@@ -9,9 +9,12 @@ export const requestPermission = async () => {
         const permission = await Notification.requestPermission();
 
         if (permission === "granted") {
-            const serviceWorkerRegistration = await navigator.serviceWorker.register(
-                `${import.meta.env.BASE_URL}firebase-messaging-sw.js`
-            );
+            const messaging = await initializeMessaging();
+            if (!messaging) {
+                console.error("Messaging not supported or failed to initialize");
+                return;
+            }
+
             const token = await getToken(messaging, {
                 vapidKey: VITE_KEY_PAIR,
                 serviceWorkerRegistration

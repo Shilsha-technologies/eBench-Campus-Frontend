@@ -42,12 +42,12 @@ const Steps = ({ current }) => {
     { id: 3, label: "New Password" },
   ];
   return (
-    <div style={{ display:"flex", alignItems:"center", justifyContent:"center", marginBottom:28 }}>
+    <div style={{ display:"flex", alignItems:"center", justifyContent:"center", marginBottom:24, gap:0 }}>
       {steps.map((s, i) => (
         <div key={s.id} style={{ display:"flex", alignItems:"center" }}>
           <div style={{ display:"flex", flexDirection:"column", alignItems:"center", gap:5 }}>
             <div style={{
-              width:32, height:32, borderRadius:"50%",
+              width:30, height:30, borderRadius:"50%",
               background: current > s.id
                 ? "#6366f1"
                 : current === s.id
@@ -57,21 +57,23 @@ const Steps = ({ current }) => {
               display:"flex", alignItems:"center", justifyContent:"center",
               boxShadow: current === s.id ? "0 0 0 4px rgba(99,102,241,.15)" : "none",
               transition:"all .35s",
+              flexShrink: 0,
             }}>
               {current > s.id
-                ? <CheckCircle2 size={14} color="#fff" />
+                ? <CheckCircle2 size={13} color="#fff" />
                 : <span style={{ fontSize:12, fontWeight:700, color: current === s.id ? "#fff" : "#94a3b8" }}>{s.id}</span>
               }
             </div>
-            <span style={{ fontSize:11, fontWeight:600, color: current >= s.id ? "#6366f1" : "#94a3b8", letterSpacing:"0.03em" }}>
+            <span style={{ fontSize:10.5, fontWeight:600, color: current >= s.id ? "#6366f1" : "#94a3b8", letterSpacing:"0.02em", whiteSpace:"nowrap" }}>
               {s.label}
             </span>
           </div>
           {i < steps.length - 1 && (
-            <div style={{
-              width:52, height:2, marginBottom:18,
+            <div className="step-connector" style={{
+              width: 32, height:2, marginBottom:18,
               background: current > s.id ? "linear-gradient(90deg,#6366f1,#818cf8)" : "#e2e8f0",
               transition:"background .35s",
+              flexShrink: 0,
             }} />
           )}
         </div>
@@ -119,7 +121,7 @@ const OtpInput = ({ value, onChange, disabled }) => {
   };
 
   return (
-    <div style={{ display:"flex", gap:10, justifyContent:"center", margin:"6px 0" }}>
+    <div style={{ display:"flex", gap:6, justifyContent:"center", margin:"6px 0" }}>
       {digits.map((d, i) => (
         <input
           key={i} ref={inputRefs[i]}
@@ -129,13 +131,15 @@ const OtpInput = ({ value, onChange, disabled }) => {
           onKeyDown={e => handleKeyDown(i, e)}
           onPaste={handlePaste}
           style={{
-            width:46, height:52, borderRadius:12, textAlign:"center",
-            fontSize:22, fontWeight:700, color:"#1e293b",
+            width:"100%", maxWidth:46, minWidth:0, aspectRatio:"46/52",
+            borderRadius:12, textAlign:"center",
+            fontSize:20, fontWeight:700, color:"#1e293b",
             background: d ? "#f0f4ff" : "#f8fafc",
             border:`2px solid ${d ? "#6366f1" : "#e2e8f0"}`,
             outline:"none", transition:"all .2s", fontFamily:"'DM Sans',sans-serif",
             boxShadow: d ? "0 0 0 3px rgba(99,102,241,.1)" : "none",
             caretColor:"#6366f1",
+            boxSizing: "border-box",
           }}
         />
       ))}
@@ -217,8 +221,6 @@ export default function AdminForgotPassword() {
 
   /* ─────────────────────────────────────────────
      STEP 1 — Send OTP to email
-     Hook  : adminRequestOTP
-     Payload: { email }
   ───────────────────────────────────────────── */
   const handleSendOtp = async (e) => {
     e.preventDefault();
@@ -236,8 +238,6 @@ export default function AdminForgotPassword() {
 
   /* ─────────────────────────────────────────────
      STEP 2 — Verify OTP
-     Hook  : useAdminResetAccessCodeMutation
-     Payload: { email, otp }
   ───────────────────────────────────────────── */
   const handleVerifyOtp = async (e) => {
     e.preventDefault();
@@ -253,8 +253,6 @@ export default function AdminForgotPassword() {
 
   /* ─────────────────────────────────────────────
      STEP 2 — Resend OTP
-     Hook  : adminRequestOTP
-     Payload: { email }
   ───────────────────────────────────────────── */
   const handleResend = async () => {
     if (countdown > 0 || sendingOtp) return;
@@ -270,8 +268,6 @@ export default function AdminForgotPassword() {
 
   /* ─────────────────────────────────────────────
      STEP 3 — Reset password
-     Hook  : useAdminResetPasswordMutation
-     Payload: { email, otp, password, confirm_password }
   ───────────────────────────────────────────── */
   const handleResetPassword = async (e) => {
     e.preventDefault();
@@ -300,6 +296,7 @@ export default function AdminForgotPassword() {
     borderRadius:11, padding:"11px 14px", color:"#1e293b", fontSize:14,
     outline:"none", transition:"all .2s", fontFamily:"'DM Sans',sans-serif",
     boxShadow: focus===field ? "0 0 0 3px rgba(99,102,241,.1)" : "none",
+    boxSizing: "border-box",
   });
 
   /* ── CTA button style ── */
@@ -311,6 +308,7 @@ export default function AdminForgotPassword() {
     cursor: isDisabled ? "not-allowed" : "pointer",
     transition:"all .25s", fontFamily:"'DM Sans',sans-serif",
     boxShadow: isDisabled ? "none" : "0 8px 28px rgba(99,102,241,.38)",
+    boxSizing: "border-box",
   });
 
   /* ── Step metadata ── */
@@ -345,9 +343,20 @@ export default function AdminForgotPassword() {
         ::placeholder{color:#94a3b8}
         .back-btn:hover{color:#6366f1!important;background:#f0f4ff!important}
         .resend-btn:hover{opacity:.75}
+
+        /* ── Responsive ── */
+        .fp-card-padding { padding: 30px 30px 28px; }
+        @media (max-width: 480px) {
+          .fp-card-padding { padding: 20px 18px 22px !important; }
+          .fp-step-connector { width: 20px !important; }
+          .fp-hide-mobile { display: none !important; }
+          .fp-title { font-size: 18px !important; }
+          .fp-logo-text { font-size: 18px !important; }
+          .fp-header-icon { width: 36px !important; height: 36px !important; border-radius: 10px !important; }
+        }
       `}</style>
 
-      <div style={{ minHeight:"100vh", width:"100%", display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", background:"#090a13", fontFamily:"'DM Sans',sans-serif", overflow:"hidden", position:"relative", padding:"24px 16px" }}>
+      <div style={{ minHeight:"100vh", width:"100%", display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", background:"#090a13", fontFamily:"'DM Sans',sans-serif", overflow:"hidden", position:"relative", padding:"20px 14px" }}>
 
         {/* ── Animated background ── */}
         <div style={{ position: "absolute", inset: 0, overflow: "hidden", pointerEvents: "none" }}>
@@ -360,23 +369,23 @@ export default function AdminForgotPassword() {
             <div style={{ position: "absolute", top: "50%", left: "50%", width: 1020, height: 1020, borderRadius: "50%", border: "1px solid rgba(99,102,241,.05)", transform: "translate(-50%,-50%)", animation: "ringL 100s linear infinite" }} />
         </div>
 
-        {/* ── Floating metric pills ── */}
-        {mounted && <>
+        {/* ── Floating metric pills — hidden on mobile ── */}
+        {mounted && <div className="fp-hide-mobile" style={{ position:"absolute", inset:0, pointerEvents:"none" }}>
             <Pill icon={Users} val="100+" label="employees management" style={{ top: "17%", left: "7%", animation: "blobA 14s ease-in-out 2s infinite" }} />
             <Pill icon={TrendingUp} val="100%" label="subscription management" style={{ top: "26%", right: "6%", animation: "blobB 17s ease-in-out 0s infinite" }} />
             <Pill icon={Zap} val="340+" label="campus management" style={{ bottom: "20%", left: "6%", animation: "blobC 19s ease-in-out 1s infinite" }} />
             <Pill icon={Shield} val="99.9%" label="real time system feedback" style={{ bottom: "27%", right: "5%", animation: "blobA 21s ease-in-out 3s infinite" }} />
-        </>}
+        </div>}
 
         {/* ── Logo ── */}
-        <div className={mounted?"u0":""} style={{ display:"flex", alignItems:"center", gap:10, marginBottom:22, opacity:mounted?undefined:0 }}>
-          <div style={{ width:38, height:38, borderRadius:11, background:"linear-gradient(135deg,#6366f1,#3b82f6)", display:"flex", alignItems:"center", justifyContent:"center", boxShadow:"0 0 22px rgba(99,102,241,.5)" }}>
-            <Briefcase size={18} color="#fff" />
+        <div className={mounted?"u0":""} style={{ display:"flex", alignItems:"center", gap:10, marginBottom:20, opacity:mounted?undefined:0, flexWrap: "wrap", justifyContent: "center", textAlign: "center" }}>
+          <div style={{ width:36, height:36, borderRadius:11, background:"linear-gradient(135deg,#6366f1,#3b82f6)", display:"flex", alignItems:"center", justifyContent:"center", boxShadow:"0 0 22px rgba(99,102,241,.5)", flexShrink: 0 }}>
+            <Briefcase size={17} color="#fff" />
           </div>
-          <span style={{ color:"#f1f5f9", fontWeight:700, fontSize:21, letterSpacing:"-0.5px" }}>
+          <span className="fp-logo-text" style={{ color:"#f1f5f9", fontWeight:700, fontSize:20, letterSpacing:"-0.5px" }}>
             eBench<span style={{ color:"#818cf8" }}>Campu.ai</span>
           </span>
-          <span style={{ color:"rgba(148,163,184,.3)", fontSize:11.5, marginLeft:4, letterSpacing:"0.1em", textTransform:"uppercase", fontWeight:500, alignSelf:"flex-end", marginBottom:2 }}>Admin</span>
+          <span style={{ color:"rgba(148,163,184,.3)", fontSize:11, letterSpacing:"0.1em", textTransform:"uppercase", fontWeight:500, alignSelf:"flex-end", marginBottom:2 }}>Admin</span>
         </div>
 
         {/* ── Card shell ── */}
@@ -389,13 +398,13 @@ export default function AdminForgotPassword() {
             {/* Accent stripe */}
             <div style={{ height:4, background:"linear-gradient(90deg,#6366f1,#3b82f6,#8b5cf6)", width:"100%" }} />
 
-            <div style={{ padding:"30px 30px 28px" }}>
+            <div className="fp-card-padding">
 
               {/* Back button */}
               <button
                 className="back-btn"
                 onClick={() => step === 1 ? navigate("/admin-login") : setStep(s => { clearErrors(); return s - 1; })}
-                style={{ display:"flex", alignItems:"center", gap:6, background:"transparent", border:"none", color:"#94a3b8", fontSize:13, fontWeight:500, cursor:"pointer", padding:"4px 8px", borderRadius:8, marginBottom:20, transition:"all .2s", fontFamily:"'DM Sans',sans-serif" }}
+                style={{ display:"flex", alignItems:"center", gap:6, background:"transparent", border:"none", color:"#94a3b8", fontSize:13, fontWeight:500, cursor:"pointer", padding:"4px 8px", borderRadius:8, marginBottom:18, transition:"all .2s", fontFamily:"'DM Sans',sans-serif", marginLeft: -4 }}
               >
                 <ArrowLeft size={14} />
                 {step === 1 ? "Back to Login" : "Back"}
@@ -408,19 +417,19 @@ export default function AdminForgotPassword() {
               <div key={step} className="step-in">
 
                 {/* Step header */}
-                <div style={{ display:"flex", alignItems:"flex-start", gap:12, marginBottom:22 }}>
-                  <div style={{ width:42, height:42, borderRadius:12, background:"#eef2ff", display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0 }}>
+                <div style={{ display:"flex", alignItems:"flex-start", gap:11, marginBottom:20 }}>
+                  <div className="fp-header-icon" style={{ width:42, height:42, borderRadius:12, background:"#eef2ff", display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0 }}>
                     <meta.icon size={20} color="#6366f1" />
                   </div>
-                  <div>
-                    <h1 style={{ color:"#0f172a", fontWeight:700, fontSize:20, marginBottom:4, letterSpacing:"-0.3px" }}>{meta.title}</h1>
-                    <p style={{ color:"#64748b", fontSize:13, lineHeight:1.6 }}>{meta.sub}</p>
+                  <div style={{ minWidth: 0 }}>
+                    <h1 className="fp-title" style={{ color:"#0f172a", fontWeight:700, fontSize:19, marginBottom:4, letterSpacing:"-0.3px", lineHeight: 1.3 }}>{meta.title}</h1>
+                    <p style={{ color:"#64748b", fontSize:12.5, lineHeight:1.55, overflowWrap: "anywhere" }}>{meta.sub}</p>
                   </div>
                 </div>
 
                 {/* Error banner */}
                 {displayError && !success && (
-                  <div style={{ display:"flex", alignItems:"flex-start", gap:9, background:"#fef2f2", border:"1px solid #fecaca", borderRadius:11, padding:"10px 13px", marginBottom:16, color:"#dc2626", fontSize:13 }}>
+                  <div style={{ display:"flex", alignItems:"flex-start", gap:9, background:"#fef2f2", border:"1px solid #fecaca", borderRadius:11, padding:"10px 13px", marginBottom:16, color:"#dc2626", fontSize:12.5, overflowWrap: "anywhere" }}>
                     <AlertCircle size={14} style={{ flexShrink:0, marginTop:1 }} />
                     {displayError}
                   </div>
@@ -428,7 +437,7 @@ export default function AdminForgotPassword() {
 
                 {/* Success banner */}
                 {success && (
-                  <div style={{ display:"flex", alignItems:"flex-start", gap:9, background:"#f0fdf4", border:"1px solid #bbf7d0", borderRadius:11, padding:"10px 13px", marginBottom:16, color:"#16a34a", fontSize:13 }}>
+                  <div style={{ display:"flex", alignItems:"flex-start", gap:9, background:"#f0fdf4", border:"1px solid #bbf7d0", borderRadius:11, padding:"10px 13px", marginBottom:16, color:"#16a34a", fontSize:12.5 }}>
                     <CheckCircle2 size={14} style={{ flexShrink:0, marginTop:1 }} />
                     Password reset successful! Redirecting to login…
                   </div>
@@ -436,8 +445,6 @@ export default function AdminForgotPassword() {
 
                 {/* ══════════════════════════════
                     STEP 1 — Enter email
-                    Hook: adminRequestOTP
-                    Payload: { email }
                 ══════════════════════════════ */}
                 {step === 1 && (
                   <form onSubmit={handleSendOtp} noValidate>
@@ -465,8 +472,6 @@ export default function AdminForgotPassword() {
 
                 {/* ══════════════════════════════
                     STEP 2 — Verify OTP
-                    Hook: useAdminResetAccessCodeMutation
-                    Payload: { email, otp }
                 ══════════════════════════════ */}
                 {step === 2 && (
                   <form onSubmit={handleVerifyOtp} noValidate>
@@ -480,7 +485,7 @@ export default function AdminForgotPassword() {
                     {/* Resend row */}
                     <div style={{ textAlign:"center", margin:"14px 0 20px" }}>
                       {countdown > 0 ? (
-                        <span style={{ color:"#94a3b8", fontSize:13 }}>
+                        <span style={{ color:"#94a3b8", fontSize:12.5 }}>
                           Resend OTP in{" "}
                           <span style={{ color:"#6366f1", fontWeight:700, fontVariantNumeric:"tabular-nums" }}>{countdown}s</span>
                         </span>
@@ -501,11 +506,11 @@ export default function AdminForgotPassword() {
                     </button>
 
                     {/* Email hint */}
-                    <p style={{ textAlign:"center", color:"#94a3b8", fontSize:12, marginTop:14 }}>
+                    <p style={{ textAlign:"center", color:"#94a3b8", fontSize:12, marginTop:14, overflowWrap: "anywhere" }}>
                       Sent to <span style={{ color:"#475569", fontWeight:600 }}>{email}</span>
                       {" · "}
                       <button type="button" onClick={() => { setStep(1); clearErrors(); setOtp(""); }}
-                        style={{ background:"none", border:"none", color:"#6366f1", fontSize:12, fontWeight:500, cursor:"pointer", fontFamily:"'DM Sans',sans-serif" }}>
+                        style={{ background:"none", border:"none", color:"#6366f1", fontSize:12, fontWeight:500, cursor:"pointer", fontFamily:"'DM Sans',sans-serif", padding: 0 }}>
                         Change email
                       </button>
                     </p>
@@ -514,8 +519,6 @@ export default function AdminForgotPassword() {
 
                 {/* ══════════════════════════════
                     STEP 3 — Set new password
-                    Hook: useAdminResetPasswordMutation
-                    Payload: { email, otp, password, confirm_password }
                 ══════════════════════════════ */}
                 {step === 3 && (
                   <form onSubmit={handleResetPassword} noValidate>
@@ -590,9 +593,9 @@ export default function AdminForgotPassword() {
               </div>{/* end step-in */}
 
               {/* Card footer */}
-              <div style={{ display:"flex", alignItems:"center", justifyContent:"center", gap:6, marginTop:20 }}>
-                <Shield size={12} color="#94a3b8" />
-                <p style={{ color:"#94a3b8", fontSize:12 }}>
+              <div style={{ display:"flex", alignItems:"center", justifyContent:"center", gap:6, marginTop:20, flexWrap:"wrap", textAlign:"center" }}>
+                <Shield size={12} color="#94a3b8" style={{ flexShrink: 0 }} />
+                <p style={{ color:"#94a3b8", fontSize:11.5 }}>
                   Secured by eBench.ai ·{" "}
                   <a href="#" onClick={e => e.preventDefault()} style={{ color:"#6366f1", textDecoration:"none", fontWeight:500 }}>Privacy Policy</a>
                 </p>
@@ -603,12 +606,12 @@ export default function AdminForgotPassword() {
         </div>
 
         {/* Brand footer */}
-        <div className={mounted?"u5":""} style={{ display:"flex", alignItems:"center", gap:8, marginTop:20, opacity:mounted?undefined:0 }}>
-          <div style={{ width:4, height:4, borderRadius:"50%", background:"rgba(99,102,241,.5)" }} />
-          <span style={{ color:"rgba(148,163,184,.2)", fontSize:11, letterSpacing:"0.1em", textTransform:"uppercase" }}>
+        <div className={mounted?"u5":""} style={{ display:"flex", alignItems:"center", gap:8, marginTop:18, opacity:mounted?undefined:0, flexWrap: "wrap", justifyContent: "center", textAlign: "center", padding: "0 8px" }}>
+          <div style={{ width:4, height:4, borderRadius:"50%", background:"rgba(99,102,241,.5)", flexShrink: 0 }} />
+          <span style={{ color:"rgba(148,163,184,.2)", fontSize:10.5, letterSpacing:"0.08em", textTransform:"uppercase" }}>
             eBench.ai — Enterprise HRMS &amp; ATS
           </span>
-          <div style={{ width:4, height:4, borderRadius:"50%", background:"rgba(99,102,241,.5)" }} />
+          <div style={{ width:4, height:4, borderRadius:"50%", background:"rgba(99,102,241,.5)", flexShrink: 0 }} />
         </div>
 
       </div>

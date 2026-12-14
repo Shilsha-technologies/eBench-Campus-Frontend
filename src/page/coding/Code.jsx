@@ -276,7 +276,7 @@ export default function LevelDifficultyPopup({ isOpen, onClose, onConfirm, isLoa
           ) : levelsError ? (
             <p className="text-xs text-red-500 pb-3">Failed to load levels</p>
           ) : (
-            <div className="flex gap-2 overflow-x-auto pb-3 scrollbar-thin">
+            <div className="flex gap-2 flex-wrap pb-3 scrollbar-thin">
               {levels.map((lvl) => (
                 <button
                   key={lvl._id}

@@ -11,29 +11,28 @@ const CustomModal = ({
 }) => {
   if (!isOpen) return null;
 
-
-
   return (
-    <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
-      <div className={`bg-white p-6 rounded-lg shadow-lg ${width}`}>
-
+    <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-3 sm:p-4">
+      <div
+        className={`bg-white p-4 sm:p-6 rounded-xl sm:rounded-lg shadow-lg ${width} max-w-[calc(100vw-1.5rem)] max-h-[90vh] overflow-y-auto`}
+      >
         {/* TITLE */}
         {title && (
-          <h2 className="text-lg font-semibold text-[#286a94] border-b border-gray-200 pb-2 mb-5">
+          <h2 className="text-base sm:text-lg font-semibold text-[#286a94] border-b border-gray-200 pb-2 mb-4 sm:mb-5 break-words">
             {title}
           </h2>
         )}
 
         {/* BODY */}
-        <div className="text-gray-600 mb-5">
+        <div className="text-sm sm:text-base text-gray-600 mb-4 sm:mb-5">
           {children}
         </div>
 
         {/* ACTIONS */}
-        <div className="flex justify-end gap-3">
+        <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 sm:gap-3">
           <button
             onClick={onClose}
-            className="px-4 py-2 cursor-pointer rounded bg-gray-200 text-gray-600"
+            className="w-full sm:w-auto px-4 py-2 cursor-pointer rounded bg-gray-200 text-gray-600 hover:bg-gray-300 transition-colors"
           >
             {cancelText}
           </button>
@@ -41,7 +40,8 @@ const CustomModal = ({
           {onConfirm && (
             <button
               onClick={onConfirm}
-              className="px-4 py-2 cursor-pointer rounded bg-[#286a94] text-white"
+              disabled={loading}
+              className="w-full sm:w-auto px-4 py-2 cursor-pointer rounded bg-[#286a94] text-white hover:bg-[#1f5278] transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
             >
               {loading ? "Processing..." : confirmText}
             </button>

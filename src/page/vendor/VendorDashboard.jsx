@@ -59,24 +59,37 @@ export default function DashboardPage() {
   return (
     <div className="p-4 lg:p-3 space-y-6">
       {/* Campus Profile Header */}
-      <div className="bg-linear-to-r from-indigo-500 to-blue-600 rounded-2xl p-6  text-white shadow-sm">
-        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-          <div>
-            <h1 className="text-2xl font-bold">{`Welcome back, ${vendor?.name} 👋`}</h1>
-            <p className="text-sm text-indigo-100 mt-1">Manage placements, candidates, and hiring activities easily</p>
-            <div className="flex flex-wrap gap-4 mt-4 text-sm text-indigo-100">
-              <span>🏫 {`${vendor?.name}`}</span>
-              <span>📍 {`${address?.address}`}</span>
-              <span>📧 {`${vendor?.email}`}</span>
-            </div>
-          </div>
-          <div className="flex gap-6">
-            <div className="text-center"><p className="text-xl font-bold">{candidates_summary?.total_candidates ?? 0}</p><p className="text-xs text-indigo-100">Candidates</p></div>
-            <div className="text-center"><p className="text-xl font-bold">{dashboard_stats?.tests_completed ?? 0}</p><p className="text-xs text-indigo-100">Completed</p></div>
-            <div className="text-center"><p className="text-xl font-bold">{data?.credits ?? 0}</p><p className="text-xs text-indigo-100">Credits</p></div>
-          </div>
-        </div>
+      <div className="bg-linear-to-r from-indigo-500 to-blue-600 rounded-2xl p-4 sm:p-6 text-white shadow-sm">
+  <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 sm:gap-5">
+    <div className="min-w-0">
+      <h1 className="text-lg sm:text-xl lg:text-2xl font-bold break-words">
+        {`Welcome back, ${vendor?.name} 👋`}
+      </h1>
+      <p className="text-xs sm:text-sm text-indigo-100 mt-1">
+        Manage placements, candidates, and hiring activities easily
+      </p>
+      <div className="flex flex-wrap gap-x-4 gap-y-1.5 mt-3 sm:mt-4 text-xs sm:text-sm text-indigo-100">
+        <span className="break-words min-w-0">🏫 {`${vendor?.name}`}</span>
+        <span className="break-words min-w-0">📍 {`${address?.address}`}</span>
+        <span className="break-all min-w-0">📧 {`${vendor?.email}`}</span>
       </div>
+    </div>
+    <div className="grid grid-cols-3 gap-2 sm:gap-6 w-full lg:w-auto shrink-0">
+      <div className="text-center">
+        <p className="text-lg sm:text-xl font-bold">{candidates_summary?.total_candidates ?? 0}</p>
+        <p className="text-[10px] sm:text-xs text-indigo-100">Candidates</p>
+      </div>
+      <div className="text-center">
+        <p className="text-lg sm:text-xl font-bold">{dashboard_stats?.tests_completed ?? 0}</p>
+        <p className="text-[10px] sm:text-xs text-indigo-100">Completed</p>
+      </div>
+      <div className="text-center">
+        <p className="text-lg sm:text-xl font-bold">{data?.credits ?? 0}</p>
+        <p className="text-[10px] sm:text-xs text-indigo-100">Credits</p>
+      </div>
+    </div>
+  </div>
+</div>
 
       <div>
         <h2 className="text-xl font-bold text-gray-900">Dashboard</h2>
@@ -152,16 +165,29 @@ export default function DashboardPage() {
 
         {/* Quick actions + completion */}
         <div className="space-y-4">
-          <div className="bg-linear-to-br from-indigo-500 to-purple-600 rounded-2xl p-6 text-white">
-            <div className="text-3xl mb-2">🎯</div>
-            <h3 className="font-bold text-lg">Quick Actions</h3>
-            <p className="text-indigo-100 text-sm mt-1 mb-4">Manage candidates and tests efficiently</p>
-            <div className="grid grid-cols-2 gap-3">
-              <button onClick={() => navigate("/vendor/candidates")} className="bg-white/20 hover:bg-white/30 rounded-xl py-2.5 text-sm font-medium transition-colors cursor-pointer">+ Add Candidate</button>
-              <button onClick={() => navigate("/vendor/results")} className="bg-white/20 hover:bg-white/30 rounded-xl py-2.5 text-sm font-medium transition-colors cursor-pointer">View Results</button>
+          {totalCandidates > 0 &&
+            <div className="bg-linear-to-br from-indigo-500 to-purple-600 rounded-2xl p-4 sm:p-6 text-white">
+              <div className="text-2xl sm:text-3xl mb-1.5 sm:mb-2">🎯</div>
+              <h3 className="font-bold text-base sm:text-lg">Quick Actions</h3>
+              <p className="text-indigo-100 text-xs sm:text-sm mt-1 mb-3 sm:mb-4">
+                Manage candidates and tests efficiently
+              </p>
+              <div className="grid grid-cols-1 xs:grid-cols-2 gap-2.5 sm:gap-3">
+                <button
+                  onClick={() => navigate("/vendor/candidates")}
+                  className="bg-white/20 hover:bg-white/30 rounded-xl py-2.5 px-3 text-xs sm:text-sm font-medium transition-colors cursor-pointer text-center"
+                >
+                  Manage Candidate
+                </button>
+                <button
+                  onClick={() => navigate("/vendor/results")}
+                  className="bg-white/20 hover:bg-white/30 rounded-xl py-2.5 px-3 text-xs sm:text-sm font-medium transition-colors cursor-pointer text-center"
+                >
+                  View Results
+                </button>
+              </div>
             </div>
-          </div>
-
+          }
           <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5">
             <h3 className="font-semibold text-gray-900 mb-3">Test Completion Rate</h3>
             <div className="space-y-3">

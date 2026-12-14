@@ -5,7 +5,7 @@ import ProtectedRoute from "./libs/ProtectedRoute";
 import SubVendorLogin from "./page/subVendor/Login";
 import DashboardHome from "./page/subVendor/DashboardHome";
 import { onMessage } from "firebase/messaging";
-import { messaging } from "./Firebase/Firebase";
+import { initializeMessaging } from "./Firebase/Firebase";
 import toast from "react-hot-toast";
 import AdminForgetPassword from "./components/admin/AdminForgetPassword";
 import { AuthProvider } from "./libs/AuthProvider";
@@ -14,6 +14,7 @@ import { store } from "./redux/store";
 import { StudentProvider } from "./context/StudentContext";
 import AssessmentManagement from "./page/admin/Assessment";
 import CodingTest from "./page/coding/CodingTest";
+import ComingSoon from "./libs/ComingSoon";
 
 /* =========================
   Lazy Loaded Layout
@@ -133,34 +134,56 @@ const StudentProfile = lazy(() => import('./page/student/Profile'));
 ========================= */ //110011
 function App() {
 
-  // const isAuthenticated = !!localStorage.getItem('token');
+
+
+
+
   useEffect(() => {
-    const unsubscribe = onMessage(messaging, (payload) => {
-      toast.custom(
-        (t) => (
-          <div
-            className={`bg-[#6090e2] text-white shadow-xl rounded-lg p-4 w-[260px]
-          transform transition-all duration-500
-          ${t.visible ? "translate-x-0 opacity-100" : "translate-x-full opacity-0"}`}
-          >
-            <p className="font-semibold text-sm">
-              {payload?.notification?.title}
-            </p>
-            <p className="text-xs mt-1 opacity-90">
-              {payload?.notification?.body}
-            </p>
-          </div>
-        ),
-        {
-          position: "bottom-right",
-          // duration: 4000,
-        }
-      );
-    });
+  let unsubscribe;
+  let isMounted = true;
 
-    return () => unsubscribe();
-  }, []);
+  const setupNotifications = async () => {
+    try {
+      const messaging = await initializeMessaging();
 
+      if (!messaging || !isMounted) return;
+
+      unsubscribe = onMessage(messaging, (payload) => {
+        toast.custom(
+          (t) => (
+            <div
+              className={`bg-[#6090e2] text-white shadow-xl rounded-lg p-4 w-[260px]
+              transform transition-all duration-500
+              ${
+                t.visible
+                  ? "translate-x-0 opacity-100"
+                  : "translate-x-full opacity-0"
+              }`}
+            >
+              <p className="font-semibold text-sm">
+                {payload?.notification?.title}
+              </p>
+
+              <p className="text-xs mt-1 opacity-90">
+                {payload?.notification?.body}
+              </p>
+            </div>
+          ),
+          { position: "bottom-right" }
+        );
+      });
+    } catch (error) {
+      console.error("Notification setup failed:", error);
+    }
+  };
+
+  setupNotifications();
+
+  return () => {
+    isMounted = false;
+    unsubscribe?.();
+  };
+}, []);
 
   return (
     <Provider store={store}>
@@ -240,8 +263,8 @@ function App() {
                       </ProtectedRoute>
                     }
                   >
-                    <Route path="dashboard" element={<SuperAdminDashboard />} />
-                    <Route path="users" element={<StudentManagement />} />
+                    <Route path="dashboard" element={<ComingSoon feature="SuperAdmin Dashboard" />} />
+                    <Route path="users" element={<ComingSoon feature="Student Management" />} />
                     <Route path="campuses" element={<CampusManagement />} />
                     <Route path="campuses/:campusId" element={<CampusDetail />} />
                     <Route path="subscription" element={<SubscriptionList />} />

@@ -148,13 +148,13 @@ export default function ProfilePage() {
     // 🔐 OTP SCREEN FIRST
     if (!cookieData?.verified && isOtpOpen) {
         return (
-            <div className="min-h-screen flex items-center justify-center bg-gray-100">
+            <div className="min-h-screen flex items-center justify-center bg-gray-100 px-4 py-6">
                 <motion.div
                     initial={{ scale: 0.8, opacity: 0 }}
                     animate={{ scale: 1, opacity: 1 }}
-                    className="bg-white rounded-2xl shadow-xl w-full max-w-sm p-6"
+                    className="bg-white rounded-2xl shadow-xl w-full max-w-sm p-5 sm:p-6"
                 >
-                    <h2 className="text-xl font-semibold text-[#286a94] text-center mb-4">
+                    <h2 className="text-lg sm:text-xl font-semibold text-[#286a94] text-center mb-4">
                         🔐 Verify OTP
                     </h2>
 
@@ -170,15 +170,15 @@ export default function ProfilePage() {
                         value={otp}
                         onChange={handleOtpChange}
                         placeholder="Enter 6 digit OTP"
-                        className="w-full border px-4 py-2 rounded-lg text-center text-lg tracking-widest"
+                        className="w-full border px-3 sm:px-4 py-2 rounded-lg text-center text-base sm:text-lg tracking-[0.3em] sm:tracking-widest focus:outline-none focus:ring-2 focus:ring-[#286a94]/50"
                     />
 
                     <button
                         disabled={verifyLoading}
                         onClick={handleVerify}
-                        className={`w-full mt-4 bg-[#286a94] text-white font-semibold py-2 rounded-lg flex items-center justify-center gap-2 transition-all ${verifyLoading
-                                ? "cursor-not-allowed opacity-70"
-                                : "cursor-pointer hover:bg-[#3b7aa7]"
+                        className={`w-full mt-4 bg-[#286a94] text-white font-semibold py-2 rounded-lg flex items-center justify-center gap-2 transition-all text-sm sm:text-base ${verifyLoading
+                            ? "cursor-not-allowed opacity-70"
+                            : "cursor-pointer hover:bg-[#3b7aa7] active:scale-[0.98]"
                             }`}
                     >
                         {verifyLoading ? (

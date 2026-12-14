@@ -26,7 +26,6 @@ export default function VendorForgotPassword() {
       toast.error(err?.data?.detail || "Unable to send reset link");
     }
   };
-
   const fadeUp = {
     hidden: { opacity: 0, y: 24 },
     visible: (i = 0) => ({

@@ -11,6 +11,7 @@ module.exports = {
       animation: {
         "trail": "trail var(--duration) linear infinite",
       },
+      screens: { xs: "480px" }
     }
   }
 };
