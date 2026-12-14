@@ -1,5 +1,5 @@
 import { initializeApp } from "firebase/app";
-import { getMessaging } from "firebase/messaging";
+import { getMessaging, isSupported } from "firebase/messaging";
 
 export const API_KEY = import.meta.env.VITE_API_KEY
 export const AUTH_DOMAIN=import.meta.env.VITE_AUTH_DOMAIN
@@ -22,4 +22,10 @@ const firebaseConfig = {
 
 const app = initializeApp(firebaseConfig);
 
-export const messaging = getMessaging(app);
+export const getFirebaseMessaging = async () => {
+    if (!(await isSupported())) {
+        return null;
+    }
+
+    return getMessaging(app);
+};

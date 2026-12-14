@@ -1,11 +1,20 @@
 import { getToken } from "firebase/messaging";
-import { messaging } from "../../Firebase/Firebase";
+import { getFirebaseMessaging } from "../../Firebase/Firebase";
 import { base } from "./api";
 
 const VITE_KEY_PAIR = import.meta.env.VITE_KEY_PAIR
 
 export const requestPermission = async () => {
     try {
+        if (typeof Notification === "undefined" || !("serviceWorker" in navigator)) {
+            return;
+        }
+
+        const messaging = await getFirebaseMessaging();
+        if (!messaging) {
+            return;
+        }
+
         const permission = await Notification.requestPermission();
 
         if (permission === "granted") {

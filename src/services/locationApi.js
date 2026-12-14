@@ -9,7 +9,7 @@ import { API_CONFIG, API_ENDPOINTS } from '../config/api';
 export const getStatesByCountry = async (countryCode = 'IN') => {
   try {
     const response = await fetch(API_ENDPOINTS.STATES(countryCode), {
-      headers: { 'X-CSCAPI-KEY': API_CONFIG.CSC_API_KEY }
+      headers: { 'X-CSCAPI-KEY': API_CONFIG.CSC_API_KEY||"b5f97a6650ced0f938b74056ea4105a9deeffceec55335ee9882d785e01c38a0" }
     });
 
     if (response.ok) {
@@ -41,7 +41,7 @@ export const getCitiesByState = async (countryCode = 'IN', stateCode) => {
     const response = await fetch(
       API_ENDPOINTS.CITIES(countryCode, stateCode), 
       {
-        headers: { 'X-CSCAPI-KEY': API_CONFIG.CSC_API_KEY }
+        headers: { 'X-CSCAPI-KEY': API_CONFIG.CSC_API_KEY||"b5f97a6650ced0f938b74056ea4105a9deeffceec55335ee9882d785e01c38a0" }
       }
     );
 

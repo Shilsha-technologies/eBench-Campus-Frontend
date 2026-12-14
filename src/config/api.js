@@ -2,7 +2,7 @@
 
 export const API_CONFIG = {
   // Country State City API
-  CSC_API_KEY: import.meta.env.VITE_CSC_API_KEY || 'NHhvQycrYDZ3YTdCZ3VxOGk1N0oyb0R6WW1mSTVjN2p5UHJleEVpdDZ3MD0',
+  CSC_API_KEY: import.meta.env.VITE_CSC_API_KEY||"b5f97a6650ced0f938b74056ea4105a9deeffceec55335ee9882d785e01c38a0",
   CSC_BASE_URL: 'https://api.countrystatecity.in/v1',
   
   // Default country code
