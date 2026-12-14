@@ -90,6 +90,7 @@ function SignupPage({ nav }) {
         searchLabel: c.name,
 
         label: (
+
             <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
                 <img
 
@@ -158,21 +159,21 @@ function SignupPage({ nav }) {
     };
 
     return (
-        <div className="min-h-screen bg-linear-to-br from-[#F0F7FF] to-[#EBF4FD] flex items-center justify-center p-8">
-            <div className="flex max-w-5xl w-full rounded-3xl overflow-hidden shadow-[0_32px_80px_rgba(43,127,255,0.15)]">
+        <div className="min-h-screen bg-linear-to-br from-[#F0F7FF] to-[#EBF4FD] flex items-center justify-center p-3 sm:p-6 lg:p-8">
+            <div className="flex flex-col lg:flex-row max-w-5xl w-full rounded-2xl lg:rounded-3xl overflow-hidden shadow-[0_32px_80px_rgba(43,127,255,0.15)]">
 
                 {/* ── Left Panel ── */}
-                <div className="flex-1 min-w-[320px] bg-linear-to-b from-[#0F2744] to-[#1A3F6E] p-12 flex flex-col">
+                <div className="flex-1 min-w-0 lg:min-w-[320px] bg-linear-to-b from-[#0F2744] to-[#1A3F6E] p-6 sm:p-8 lg:p-12 flex flex-col">
                     <Logo nav={nav} />
-                    <div className="h-8" />
+                    <div className="h-4 lg:h-8" />
 
-                    <div className="bg-blue-500/18 border border-blue-500/30 rounded-2xl p-5 mb-7">
+                    <div className="bg-blue-500/18 border border-blue-500/30 rounded-2xl p-4 lg:p-5 mb-5 lg:mb-7">
                         <div className="text-[10px] font-bold text-blue-400 mb-2 uppercase tracking-wider">
 
                             🎉 Free Trial Included
                         </div>
-                        <div className="text-2xl font-extrabold text-white mb-1">1 Month Free</div>
-                        <div className="text-sm text-[#94B8D8]">No credit card required · Cancel anytime</div>
+                        <div className="text-xl lg:text-2xl font-extrabold text-white mb-1">1 Month Free</div>
+                        <div className="text-xs sm:text-sm text-[#94B8D8]">No credit card required · Cancel anytime</div>
                         <div className="flex flex-wrap gap-2 mt-3">
 
                             {["500 Free Given Credits"].map((c) => (
@@ -186,7 +187,7 @@ function SignupPage({ nav }) {
                     </div>
 
 
-                    <p className="text-sm text-[#94B8D8] leading-relaxed mb-6">
+                    <p className="text-xs sm:text-sm text-[#94B8D8] leading-relaxed mb-4 lg:mb-6">
 
                         Join eBench and expand your opportunities by connecting with global clients,
 
@@ -206,18 +207,18 @@ function SignupPage({ nav }) {
                         "Exclusively designed for vendor success and workflow efficiency.",
 
                     ].map((b) => (
-                        <div key={b} className="flex gap-2.5 items-center mb-3">
+                        <div key={b} className="flex gap-2.5 items-center mb-2.5 lg:mb-3">
                             <div className="w-5 h-5 rounded-full bg-blue-500/25 flex items-center justify-center shrink-0 text-xs text-blue-400">
 
                                 ✓
                             </div>
-                            <span className="text-sm text-[#94B8D8]">{b}</span>
+                            <span className="text-xs sm:text-sm text-[#94B8D8]">{b}</span>
                         </div>
 
                     ))}
 
-                    <div className="mt-auto pt-8">
-                        <p className="text-sm text-[#94B8D8] opacity-80">
+                    <div className="mt-auto pt-6 lg:pt-8">
+                        <p className="text-xs sm:text-sm text-[#94B8D8] opacity-80">
                             Already registered?{" "}
                             <Link
                                 to="/login"
@@ -230,11 +231,12 @@ function SignupPage({ nav }) {
                 </div>
 
                 {/* ── Right Panel ── */}
-                <div className="flex-1 min-w-[340px] bg-white p-10 overflow-y-auto">
-                    <h1 className="text-2xl font-extrabold text-[#0F2744] mb-1.5">Create Your Account</h1>
-                    <p className="text-sm text-[#6B84A0] mb-6">
+                <div className="flex-1 min-w-0 lg:min-w-[340px] bg-white p-5 sm:p-7 lg:p-10 overflow-y-auto">
+                    <h1 className="text-xl sm:text-2xl font-extrabold text-[#0F2744] mb-1.5">Create Your Account</h1>
+                    <p className="text-xs sm:text-sm text-[#6B84A0] mb-5 lg:mb-6">
 
                         Already have an account?{" "}
+
                         <span
 
                             onClick={() => navigate("/login")}
@@ -246,18 +248,18 @@ function SignupPage({ nav }) {
                         </span>
                     </p>
 
-                    <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
+                    <form onSubmit={handleSubmit(onSubmit)} className="space-y-3 lg:space-y-4" noValidate>
 
                         {/* Registered As */}
                         <FormField label="Registered As">
-                            <div className="grid grid-cols-2 gap-3">
+                            <div className="grid grid-cols-2 gap-2 sm:gap-3">
 
                                 {["student", "campus"].map((mod) => (
                                     <label
 
                                         key={mod}
 
-                                        className={`flex items-center justify-between px-4 py-3 border rounded-xl cursor-pointer transition
+                                        className={`flex items-center justify-between px-3 sm:px-4 py-2.5 sm:py-3 border rounded-xl cursor-pointer transition
 
                       ${watchedModule === mod
 
@@ -267,7 +269,7 @@ function SignupPage({ nav }) {
 
                                             }`}
                                     >
-                                        <div className="flex items-center gap-3">
+                                        <div className="flex items-center gap-2 sm:gap-3">
                                             <input
 
                                                 type="radio"
@@ -279,11 +281,11 @@ function SignupPage({ nav }) {
                                                 className="accent-[#286a94]"
 
                                             />
-                                            <span className="font-medium text-gray-700 capitalize">{mod}</span>
+                                            <span className="font-medium text-gray-700 capitalize text-sm sm:text-base">{mod}</span>
                                         </div>
 
                                         {watchedModule === mod && (
-                                            <span className="text-xs text-[#286a94] font-semibold">Selected</span>
+                                            <span className="hidden sm:inline text-xs text-[#286a94] font-semibold">Selected</span>
 
                                         )}
                                     </label>
@@ -315,6 +317,8 @@ function SignupPage({ nav }) {
 
                                         isSearchable
 
+                                        menuPlacement="auto"
+
                                         styles={{
 
                                             control: (base, state) => ({
@@ -339,6 +343,8 @@ function SignupPage({ nav }) {
 
                                                 "&:hover": { borderColor: "#93c5fd" },
 
+                                                minHeight: "2.5rem",
+
                                             }),
 
                                         }}
@@ -348,7 +354,6 @@ function SignupPage({ nav }) {
                                 )}
 
                             />
-
                             {errors.country && (
                                 <p className="text-red-500 text-xs mt-1">{errors.country.message}</p>
 
@@ -549,7 +554,7 @@ function SignupPage({ nav }) {
                         {/* Trial Perks Banner */}
 
                         {watchedModule && trialPerks[watchedModule] && (
-                            <div className="p-4 bg-[#F0F7FF] rounded-xl border border-blue-200">
+                            <div className="p-3 sm:p-4 bg-[#F0F7FF] rounded-xl border border-blue-200">
                                 <div className="text-xs font-bold text-blue-500 mb-1">✓ Your Free Trial Includes:</div>
                                 <div className="text-xs text-[#3A5068]">{trialPerks[watchedModule]}</div>
                             </div>
@@ -563,7 +568,7 @@ function SignupPage({ nav }) {
 
                             disabled={isLoading}
 
-                            className="w-full py-4 text-base font-bold text-white rounded-xl bg-linear-to-r from-blue-500 to-sky-400 shadow-[0_6px_24px_rgba(43,127,255,0.4)] hover:shadow-[0_10px_32px_rgba(43,127,255,0.5)] hover:-translate-y-0.5 transition-all disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:translate-y-0"
+                            className="w-full py-3 sm:py-4 text-sm sm:text-base font-bold text-white rounded-xl bg-linear-to-r from-blue-500 to-sky-400 shadow-[0_6px_24px_rgba(43,127,255,0.4)] hover:shadow-[0_10px_32px_rgba(43,127,255,0.5)] hover:-translate-y-0.5 transition-all disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:translate-y-0"
                         >
 
                             {isLoading ? "Creating Account..." : "Create Account — Start Free Trial →"}

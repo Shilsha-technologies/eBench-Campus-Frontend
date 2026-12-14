@@ -1,4 +1,17 @@
-import { CreditCard, ShoppingCart } from "lucide-react";
+import { CreditCard, ShoppingCart, ArrowLeft, TrendingUp, CalendarDays, Zap, CreditCard as CreditCardIcon, RefreshCw, ChevronRight } from "lucide-react";
+import { useState, useEffect } from "react";
+
+// Helper function to format dates in the desired format (e.g., "7 august 2026 5:30")
+const formatDate = (dateString) => {
+  if (!dateString) return 'N/A';
+  const date = new Date(dateString);
+  const day = date.getDate();
+  const month = date.toLocaleString('en-US', { month: 'long' });
+  const year = date.getFullYear();
+  const hours = date.getHours();
+  const minutes = date.getMinutes().toString().padStart(2, '0');
+  return `${day} ${month} ${year} ${hours}:${minutes}`;
+};
 
 const tabs = [
   { id: "subscriptions", label: "My Subscriptions", icon: CreditCard },
@@ -7,90 +20,87 @@ const tabs = [
 
 const Index = () => {
   const [activeTab, setActiveTab] = useState("subscriptions");
+  const [selectedPlan, setSelectedPlan] = useState(null);
 
-  
+  const handlePlanClick = (plan) => {
+    setSelectedPlan(plan);
+  };
+
+  const handleBack = () => {
+    setSelectedPlan(null);
+  };
+
+  const handleUpgrade = () => {
+    setSelectedPlan(null);
+    setActiveTab("purchase");
+  };
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="mx-auto max-w-5xl px-4 py-5 sm:px-6 lg:px-8">
-        {/* Tabs */}
-        <div className="mx-auto mb-8 max-w-md">
-          <div className="grid grid-cols-2 gap-1 rounded-lg bg-gray-200 p-1">
-            {tabs.map((tab) => (
-              <button
-                key={tab.id}
-                onClick={() => setActiveTab(tab.id)}
-                className={`flex items-center cursor-pointer justify-center gap-2 rounded-md px-4 py-2.5 text-sm font-medium transition-all ${activeTab === tab.id
+   <div className="min-h-screen bg-gray-50">
+  <div className="mx-auto max-w-5xl px-3 py-4 sm:px-6 sm:py-5 lg:px-8">
+    {/* Tabs */}
+    {!selectedPlan && (
+      <div className="mx-auto mb-6 w-full max-w-md sm:mb-8">
+        <div className="grid grid-cols-2 gap-1 rounded-lg bg-gray-200 p-1">
+          {tabs.map((tab) => (
+            <button
+              key={tab.id}
+              onClick={() => setActiveTab(tab.id)}
+              className={`flex items-center cursor-pointer justify-center gap-1.5 sm:gap-2 rounded-md px-2 sm:px-4 py-2 sm:py-2.5 text-xs sm:text-sm font-medium transition-all ${
+                activeTab === tab.id
                   ? "bg-white text-foreground shadow-sm"
                   : "text-muted-foreground hover:text-foreground"
-                  }`}
-              >
-                <tab.icon className="h-4 w-4" />
-                {tab.label}
-              </button>
-            ))}
-          </div>
+              }`}
+            >
+              <tab.icon className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" />
+              <span className="truncate">{tab.label}</span>
+            </button>
+          ))}
         </div>
-
-        {/* Content details fo */}
-        {activeTab === "subscriptions" && <MySubscriptions />}
-        {activeTab === "purchase" && <VendorSubscriptionPage />}
       </div>
-    </div>
+    )}
+
+    {/* Back button when viewing plan details */}
+    {selectedPlan && (
+      <div className="mb-6">
+        <button
+          onClick={handleBack}
+          className="flex items-center gap-2 text-sm text-gray-600 hover:text-gray-900 transition-colors"
+        >
+          <ArrowLeft className="h-4 w-4" />
+          Back to Subscriptions
+        </button>
+      </div>
+    )}
+
+    {/* Content */}
+    {activeTab === "subscriptions" && !selectedPlan && <MySubscriptions onPlanClick={handlePlanClick} />}
+    {activeTab === "subscriptions" && selectedPlan && <PlanDetailView plan={selectedPlan} onUpgrade={handleUpgrade} />}
+    {activeTab === "purchase" && <VendorSubscriptionPage />}
+  </div>
+</div>
   );
 };
 
 export default Index;
 
 
-import { CalendarDays, RefreshCw, Zap } from "lucide-react";
-
-const statusStyles = {
-  active: "bg-green-400 text-white border-gray-300",
-  upgraded: "bg-yellow-500 text-white border-gray-100",
-};
-
-// constants/theme.js
-const theme = {
-  cardBg: "#ffffff",
-  cardBorder: "#f3f4f6",       // gray-100
-  cardShadow: "0 1px 2px 0 rgb(0 0 0 / 0.05)",
-
-  titleColor: "#1f2937",       // gray-800
-  mutedColor: "#6b7280",       // gray-500
-  foreground: "#0f172a",
-
-  divider: "#e5e7eb",          // gray-200
-
-  // Status badge colors — change here anytime
-  statusActive: {
-    bg: "#f0fdf4",
-    border: "#bbf7d0",
-    text: "#16a34a",
-  },
-  statusUpgraded: {
-    bg: "#eff6ff",
-    border: "#bfdbfe",
-    text: "#2563eb",
-  },
-}
-
-export const MySubscriptions = () => {
+export const MySubscriptions = ({ onPlanClick }) => {
   const { data, isLoading } = useViewSubscriptionListQuery();
   // console.log("Dd", data)
-  
+
   // Update localStorage with credits from subscription data
   useEffect(() => {
     if (data?.data?.credits) {
       const userData = JSON.parse(localStorage.getItem('user') || '{}');
       userData.remaining_credits = data?.data?.credits;
       localStorage.setItem('user', JSON.stringify(userData));
-      
+
       // Dispatch custom event to notify AuthProvider of localStorage change
       window.dispatchEvent(new CustomEvent('localStorageUserUpdate'));
     }
   }, [data]);
-  
+
   if (isLoading) {
     return <Loader />
   }
@@ -107,15 +117,17 @@ export const MySubscriptions = () => {
     interval: sub.price.billing_cycle,
     usage: sub.usage.percentage,
     usageLabel: `Credits used (${sub?.usage?.used}/${sub?.usage?.total} ${sub?.usage?.unit})`,
-    startDate: new Date(sub.timeline.started_at).toLocaleDateString(),
-    nextBilling: new Date(sub.timeline.next_billing_date).toLocaleDateString(),
+    startDate: formatDate(sub.timeline.started_at),
+    nextBilling: formatDate(sub.timeline.next_billing_date),
+    lastUpdated: formatDate(sub.last_updated),
+    raw: sub,
   }))
 
 
   const headerDetail = [
     { icon: Zap, label: "Active Plans", value: data?.data?.summary?.active_plans ?? 0, color: "green" },
     { icon: CreditCard, label: "Monthly Spend", value: `${data?.data?.summary?.monthly_spend ?? 0} ${data?.data?.summary?.currency}`, color: "red" },
-    { icon: RefreshCw, label: "Next Renewal", value: new Date(data?.data?.summary?.next_renewal).toLocaleDateString('en-GB').replace(/\//g, '-'), color: "blue" },
+    { icon: RefreshCw, label: "Next Renewal", value: formatDate(data?.data?.summary?.next_renewal), color: "blue" },
   ]
 
   return (
@@ -124,121 +136,163 @@ export const MySubscriptions = () => {
       <p className="text-sm  text-blue-900">{`Sending a test link costs ${data?.data?.credits_per_test_link??0} credit. Your available credits will be reduced accordingly.`}</p>
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         {headerDetail?.map((stat) => (
-          <div key={stat.label} className="rounded-lg border border-gray-100 bg-white p-5 shadow-sm">
-            <div className="flex items-center gap-4">
-              <div className={`flex h-10 w-10 items-center justify-center rounded-lg bg-${stat.color}-600`}>
-                <stat.icon className={`h-5 w-5 text-white`} />
+          <div
+            key={stat.label}
+            onClick={stat.label === "Active Plans" && subscriptions?.length > 0 ? () => onPlanClick(subscriptions[0]) : undefined}
+            className={`rounded-lg border border-gray-100 bg-white p-5 shadow-sm ${stat.label === "Active Plans" && subscriptions?.length > 0 ? 'cursor-pointer hover:shadow-md hover:border-green-300 transition-all duration-200' : ''}`}
+          >
+            <div className="flex items-center justify-between gap-4">
+              <div className="flex items-center gap-4">
+                <div className={`flex h-10 w-10 items-center justify-center rounded-lg bg-${stat.color}-600`}>
+                  <stat.icon className={`h-5 w-5 text-white`} />
+                </div>
+                <div>
+                  <p className="text-sm text-gray-600">{stat.label}</p>
+                  <p className="text-xl font-bold text-gray-500">{stat.value}</p>
+                </div>
               </div>
-              <div>
-                <p className="text-sm text-gray-600">{stat.label}</p>
-                <p className="text-xl font-bold text-gray-500">{stat.value}</p>
-              </div>
+              {stat.label === "Active Plans" && subscriptions?.length > 0 && (
+                <ChevronRight className="h-5 w-5 text-gray-400" />
+              )}
             </div>
           </div>
         ))}
       </div>
+    </div>
+  );
+};
 
-      {/* Subscription List */}
-      <div className="space-y-4">
-        {subscriptions?.length > 0 && subscriptions.map((sub) => {
+// Plan Detail View Component
+export const PlanDetailView = ({ plan, onUpgrade }) => {
+  const usagePercentage = plan.raw?.usage?.percentage || 0;
+  const usedCredits = plan.raw?.usage?.used || 0;
+  const totalCredits = plan.raw?.usage?.total || 0;
+  const unit = plan.raw?.usage?.unit || 'credits';
 
-          const statusStyle = sub.status === "active" ? theme.statusActive : theme.statusUpgraded
-
-          return (
-            <div
-              key={sub.id}
-              style={{
-                backgroundColor: theme.cardBg,
-                borderColor: theme.cardBorder,
-                boxShadow: theme.cardShadow,
-              }}
-              className="rounded-lg border overflow-hidden"
-            >
-              {/* Header */}
-              <div className="p-6 pb-0">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <div className="flex items-center gap-3">
-                    <h3
-                      style={{ color: theme.titleColor }}
-                      className="text-lg font-semibold"
-                    >
-                      {sub.name}
-                    </h3>
-                    <span
-                      style={{
-                        backgroundColor: statusStyle.bg,
-                        borderColor: statusStyle.border,
-                        color: statusStyle.text,
-                      }}
-                      className="inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold"
-                    >
-                      {sub.status === "active" ? "Active" : "Upgraded"}
-                    </span>
-                    <span
-                      style={{
-                        // backgroundColor: 'green',
-                        borderColor: statusStyle.border,
-                        color: 'green',
-                      }}
-                      className="inline-flex items-center  rounded-full border px-4 py-1 text-xs "
-                    >
-                      {sub.country}
-                    </span>
-
-                  </div>
-                  <div className="flex items-baseline gap-1">
-                    <span
-                      // style={{ color: theme.foreground }}
-                      className="text-xl text-gray-700 font-bold"
-                    >
-                    {sub?.currency}  {sub.price}
-                    </span>
-                    <span
-                      style={{ color: theme.mutedColor }}
-                      className="text-sm"
-                    >
-                      /{sub.interval}
-                    </span>
-                  </div>
-                </div>
+  return (
+    <div className="space-y-6">
+      {/* Plan Header Card */}
+      <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+        <div className="bg-linear-to-r from-green-50 to-emerald-50 p-6 sm:p-8 border-b border-green-100">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div>
+              <div className="flex items-center gap-3 mb-2">
+                <h2 className="text-2xl sm:text-3xl font-bold text-gray-900">{plan.name}</h2>
+                <span className="inline-flex items-center rounded-full bg-green-100 border border-green-200 px-3 py-1 text-xs font-semibold text-green-700">
+                  Active
+                </span>
               </div>
-
-              {/* Content */}
-              <div className="p-6 pt-4 space-y-4">
-                {sub.status && (
-                  <div className="space-y-2">
-                    <div className="flex justify-between text-sm">
-                      <span style={{ color: theme.mutedColor }}>{sub.usageLabel}</span>
-                      <span style={{ color: theme.foreground }} className="font-medium">{sub.usage}%</span>
-                    </div>
-                  </div>
-                )}
-
-                <hr style={{ borderColor: theme.divider }} />
-
-                <div className="flex flex-col sm:flex-row justify-between gap-4">
-                  <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
-                    <span style={{ color: theme.mutedColor }} className="flex items-center gap-1.5">
-                      <CalendarDays className="h-3.5 w-3.5" />
-                      Started: {sub.startDate}
-                    </span>
-                    <span style={{ color: theme.mutedColor }} className="flex items-center gap-1.5">
-                      <RefreshCw className="h-3.5 w-3.5" />
-                      Next billing: {sub.nextBilling}
-                    </span>
-                  </div>
-                </div>
+              <p className="text-sm text-gray-600">
+                {plan.country === 'global' ? 'Global Plan' : `${plan.country} Plan`}
+              </p>
+            </div>
+            <div className="text-right">
+              <div className="flex items-baseline justify-end gap-1">
+                <span className="text-3xl sm:text-4xl font-bold text-gray-900">
+                  {plan.currency} {plan.price}
+                </span>
+                <span className="text-sm text-gray-600">/{plan.interval}</span>
               </div>
             </div>
-          )
-        })}
+          </div>
+        </div>
+
+        {/* Plan Details */}
+        <div className="p-6 sm:p-8 space-y-6">
+          {/* Usage Progress */}
+          <div className="bg-gray-50 rounded-lg p-5">
+            <div className="flex items-center justify-between mb-3">
+              <div className="flex items-center gap-2">
+                <Zap className="h-5 w-5 text-yellow-500" />
+                <span className="text-sm font-semibold text-gray-700">Credit Usage</span>
+              </div>
+              <span className="text-sm font-medium text-gray-900">{usagePercentage}%</span>
+            </div>
+            <div className="w-full bg-gray-200 rounded-full h-2.5 mb-2">
+              <div
+                className="bg-linear-to-r from-green-500 to-emerald-500 h-2.5 rounded-full transition-all duration-300"
+                style={{ width: `${usagePercentage}%` }}
+              ></div>
+            </div>
+            <p className="text-xs text-gray-500">
+              {usedCredits} of {totalCredits} {unit} used
+            </p>
+          </div>
+
+          {/* Timeline Info */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div className="flex items-start gap-3 p-4 bg-gray-50 rounded-lg">
+              <div className="p-2 bg-blue-100 rounded-lg">
+                <CalendarDays className="h-5 w-5 text-blue-600" />
+              </div>
+              <div>
+                <p className="text-xs text-gray-500 uppercase tracking-wide">Started On</p>
+                <p className="text-sm font-semibold text-gray-900 mt-1">{plan.startDate}</p>
+              </div>
+            </div>
+            <div className="flex items-start gap-3 p-4 bg-gray-50 rounded-lg">
+              <div className="p-2 bg-purple-100 rounded-lg">
+                <TrendingUp className="h-5 w-5 text-purple-600" />
+              </div>
+              <div>
+                <p className="text-xs text-gray-500 uppercase tracking-wide">Next Billing</p>
+                <p className="text-sm font-semibold text-gray-900 mt-1">{plan.nextBilling}</p>
+              </div>
+            </div>
+            <div className="flex items-start gap-3 p-4 bg-gray-50 rounded-lg">
+              <div className="p-2 bg-orange-100 rounded-lg">
+                <RefreshCw className="h-5 w-5 text-orange-600" />
+              </div>
+              <div>
+                <p className="text-xs text-gray-500 uppercase tracking-wide">Last Updated</p>
+                <p className="text-sm font-semibold text-gray-900 mt-1">{plan.lastUpdated}</p>
+              </div>
+            </div>
+          </div>
+
+          {/* Upgrade Button */}
+          <div className="pt-4 border-t border-gray-200">
+            <button
+              onClick={onUpgrade}
+              className="w-full sm:w-auto flex items-center justify-center gap-2 bg-linear-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white font-semibold px-6 py-3 rounded-lg transition-all duration-200 shadow-md hover:shadow-lg"
+            >
+              <CreditCardIcon className="h-5 w-5" />
+              Upgrade Plan
+            </button>
+            <p className="text-xs text-gray-500 mt-2 text-center sm:text-left">
+              Upgrade to get more credits and features
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {/* Additional Info Card */}
+      <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-6">
+        <h3 className="text-lg font-semibold text-gray-900 mb-4">Plan Details</h3>
+        <div className="space-y-3">
+          <div className="flex justify-between items-center py-2 border-b border-gray-100">
+            <span className="text-sm text-gray-600">Plan ID</span>
+            <span className="text-sm font-medium text-gray-900 font-mono">{plan.id}</span>
+          </div>
+          <div className="flex justify-between items-center py-2 border-b border-gray-100">
+            <span className="text-sm text-gray-600">Billing Cycle</span>
+            <span className="text-sm font-medium text-gray-900 capitalize">{plan.interval}</span>
+          </div>
+          <div className="flex justify-between items-center py-2 border-b border-gray-100">
+            <span className="text-sm text-gray-600">Currency</span>
+            <span className="text-sm font-medium text-gray-900">{plan.currency}</span>
+          </div>
+          <div className="flex justify-between items-center py-2">
+            <span className="text-sm text-gray-600">Status</span>
+            <span className="text-sm font-medium text-green-600 capitalize">{plan.status}</span>
+          </div>
+        </div>
       </div>
     </div>
   );
 };
 
 
-import { useState, useEffect } from "react";
 // import SubscriptionCard from "./SubscriptionCard";
 
 const plans = [

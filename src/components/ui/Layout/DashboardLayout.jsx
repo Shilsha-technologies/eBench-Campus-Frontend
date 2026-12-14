@@ -95,7 +95,7 @@ export function Sidebar({ isOpen, onClose }) {
                 eBench Campus
               </div>
               <div className="text-xs text-gray-400">
-                Placement Portal
+                Campus Portal
               </div>
             </div>
           </div>

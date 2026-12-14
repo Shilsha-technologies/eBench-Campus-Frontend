@@ -43,19 +43,19 @@ const EmployeeView = () => {
                 </button>
 
                 {/* Header / Identity Block */}
-                <div className="bg-white border border-gray-100 rounded-xl p-6 shadow-sm flex items-center justify-between">
-                    <div className="flex items-center gap-5">
-                        <div className="w-14 h-14 rounded-lg bg-gray-900 text-white flex items-center justify-center text-lg font-semibold">
+                <div className="bg-white border border-gray-100 rounded-xl p-4 sm:p-6 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                    <div className="flex items-start sm:items-center gap-3 sm:gap-5 min-w-0">
+                        <div className="w-12 h-12 sm:w-14 sm:h-14 shrink-0 rounded-lg bg-gray-900 text-white flex items-center justify-center text-base sm:text-lg font-semibold">
                             {emp?.name?.charAt(0).toUpperCase()}
                         </div>
 
-                        <div>
-                            <h1 className="text-xl font-semibold text-gray-900 capitalize">
+                        <div className="min-w-0 flex-1">
+                            <h1 className="text-lg sm:text-xl font-semibold text-gray-900 capitalize truncate">
                                 {emp.name}
                             </h1>
-                            <p className="text-sm text-gray-500">{emp.email}</p>
+                            <p className="text-xs sm:text-sm text-gray-500 break-all">{emp.email}</p>
 
-                            <div className="flex gap-3 mt-2">
+                            <div className="flex flex-wrap gap-2 sm:gap-3 mt-2">
                                 <StatusBadge active={emp.active} />
                                 <MetaBadge text={emp.gender} />
                                 <MetaBadge text={emp.country} />
@@ -64,71 +64,65 @@ const EmployeeView = () => {
                     </div>
 
                     {/* Actions */}
-                    {/* <div className="flex gap-3">
-            <button className="px-4 py-2 text-sm border rounded-lg hover:bg-gray-50">
-              Edit
-            </button>
-            <button className="px-4 py-2 text-sm border rounded-lg hover:bg-gray-50">
-              Suspend
-            </button>
-            <button className="px-4 py-2 text-sm bg-red-600 text-white rounded-lg hover:bg-red-700">
-              Delete
-            </button>
-          </div> */}
+                    {/* <div className="flex gap-3 shrink-0">
+        <button className="px-4 py-2 text-sm border rounded-lg hover:bg-gray-50">Edit</button>
+        <button className="px-4 py-2 text-sm border rounded-lg hover:bg-gray-50">Suspend</button>
+        <button className="px-4 py-2 text-sm bg-red-600 text-white rounded-lg hover:bg-red-700">Delete</button>
+    </div> */}
                 </div>
                 {/* Recent Candidates Section */}
                 <div className="mt-4">
                     <Card title="Recent Candidates">
                         {recentCandidates.length > 0 ? (
                             <div className="space-y-4">
-                                <div className="flex justify-between items-center mb-4">
-                                    <p className="text-sm text-gray-600">
+                                <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between mb-2 sm:mb-4">
+                                    <p className="text-xs sm:text-sm text-gray-600">
                                         Showing {recentCandidates.length} recent candidates
                                     </p>
                                     <button
                                         onClick={handleViewAllCandidates}
-                                        className="text-sm cursor-pointer text-blue-600 hover:text-blue-800 font-medium transition-colors"
+                                        className="text-xs sm:text-sm cursor-pointer text-blue-600 hover:text-blue-800 font-medium transition-colors self-start sm:self-auto whitespace-nowrap"
                                     >
                                         View All Candidates →
                                     </button>
                                 </div>
 
-                                <div className="overflow-auto border border-gray-200 rounded-lg">
-                                    <table className="w-full text-sm">
+                                <div className="overflow-x-auto border border-gray-200 rounded-lg">
+                                    <table className="w-full min-w-[720px] text-xs sm:text-sm">
                                         <thead className="bg-gray-50 text-gray-600">
                                             <tr>
-                                                <th className="text-left px-4 py-3 font-medium">Name</th>
-                                                <th className="text-left px-4 py-3 font-medium">Email</th>
-                                                <th className="text-left px-4 py-3 font-medium">Mobile</th>
-                                                <th className="text-left px-4 py-3 font-medium">Degree</th>
-                                                <th className="text-left px-4 py-3 font-medium">Test</th>
-                                                <th className="text-left px-4 py-3 font-medium">Actions</th>
+                                                <th className="text-left px-3 sm:px-4 py-2.5 sm:py-3 font-medium whitespace-nowrap">Name</th>
+                                                <th className="text-left px-3 sm:px-4 py-2.5 sm:py-3 font-medium whitespace-nowrap">Email</th>
+                                                <th className="text-left px-3 sm:px-4 py-2.5 sm:py-3 font-medium whitespace-nowrap">Mobile</th>
+                                                <th className="text-left px-3 sm:px-4 py-2.5 sm:py-3 font-medium whitespace-nowrap">Degree</th>
+                                                <th className="text-left px-3 sm:px-4 py-2.5 sm:py-3 font-medium whitespace-nowrap">Test</th>
+                                                <th className="text-left px-3 sm:px-4 py-2.5 sm:py-3 font-medium whitespace-nowrap">Actions</th>
                                             </tr>
                                         </thead>
                                         <tbody className="divide-y divide-gray-100">
                                             {recentCandidates.map((candidate) => (
                                                 <tr key={candidate.id} className="hover:bg-gray-50">
-                                                    <td className="px-4 py-3">
-                                                        <div className="font-medium text-gray-900">
+                                                    <td className="px-3 sm:px-4 py-2.5 sm:py-3">
+                                                        <div className="font-medium text-gray-900 whitespace-nowrap">
                                                             {candidate.first_name} {candidate.last_name}
                                                         </div>
-                                                        <div className="text-xs text-gray-500">
+                                                        <div className="text-[10px] sm:text-xs text-gray-500 whitespace-nowrap">
                                                             {new Date(candidate.created_at).toLocaleDateString()}
                                                         </div>
                                                     </td>
-                                                    <td className="px-4 py-3 text-gray-600">
-                                                        {candidate.email}
+                                                    <td className="px-3 sm:px-4 py-2.5 sm:py-3 text-gray-600">
+                                                        <span className="break-all">{candidate.email}</span>
                                                     </td>
-                                                    <td className="px-4 py-3 text-gray-600">
+                                                    <td className="px-3 sm:px-4 py-2.5 sm:py-3 text-gray-600 whitespace-nowrap">
                                                         {candidate.mobile}
                                                     </td>
-                                                    <td className="px-4 py-3">
-                                                        <span className="px-2 py-1 text-xs rounded-full bg-blue-100 text-blue-700 font-medium">
+                                                    <td className="px-3 sm:px-4 py-2.5 sm:py-3">
+                                                        <span className="inline-block px-2 py-1 text-[10px] sm:text-xs rounded-full bg-blue-100 text-blue-700 font-medium whitespace-nowrap">
                                                             {candidate.degree}
                                                         </span>
                                                     </td>
-                                                    <td className="px-4 py-3">
-                                                        <span className={`px-2 py-1 text-xs rounded-full font-medium ${candidate.test_status === 'completed'
+                                                    <td className="px-3 sm:px-4 py-2.5 sm:py-3">
+                                                        <span className={`inline-block px-2 py-1 text-[10px] sm:text-xs rounded-full font-medium capitalize whitespace-nowrap ${candidate.test_status === 'completed'
                                                             ? 'bg-green-100 text-green-700'
                                                             : candidate.test_status === 'pending'
                                                                 ? 'bg-yellow-100 text-yellow-700'
@@ -137,11 +131,12 @@ const EmployeeView = () => {
                                                             {candidate.test_status}
                                                         </span>
                                                     </td>
-                                                    <td className="px-4 py-3">
+                                                    <td className="px-3 sm:px-4 py-2.5 sm:py-3">
                                                         <div className="flex gap-2">
                                                             <button
                                                                 onClick={() => navigate(`/vendor/candidates/${candidate.id}`)}
-                                                                className="text-blue-600 text-center cursor-pointer hover:text-blue-800 text-sm font-medium"
+                                                                className="text-blue-600 text-center cursor-pointer hover:text-blue-800 text-sm font-medium p-1 rounded hover:bg-blue-50"
+                                                                aria-label="View candidate"
                                                             >
                                                                 <Eye size={16} />
                                                             </button>
@@ -154,8 +149,8 @@ const EmployeeView = () => {
                                 </div>
                             </div>
                         ) : (
-                            <div className="text-center py-10">
-                                <p className="text-sm text-gray-500">
+                            <div className="text-center py-10 px-4">
+                                <p className="text-xs sm:text-sm text-gray-500">
                                     No recent candidates found
                                 </p>
                             </div>
@@ -214,49 +209,49 @@ const EmployeeView = () => {
                         </Card>
 
 
-                        <Card title="Assigned Subscriptions">
-                            {emp?.assigned_subscriptions?.length ? (
-                                <div className="overflow-hidden border border-gray-200 rounded-lg">
-                                    <table className="w-full text-sm">
-                                        <thead className="bg-gray-50 text-gray-600">
-                                            <tr>
-                                                <th className="text-left px-4 py-3 font-medium">Country</th>
-                                                <th className="text-left px-4 w-32 py-3 font-medium">Plan</th>
-                                                <th className="text-left px-4 py-3 font-medium">
-                                                    Subscription ID
-                                                </th>
-                                            </tr>
-                                        </thead>
+                       <Card title="Assigned Subscriptions">
+    {emp?.assigned_subscriptions?.length ? (
+        <div className="overflow-x-auto border border-gray-200 rounded-lg">
+            <table className="w-full min-w-[520px] text-xs sm:text-sm">
+                <thead className="bg-gray-50 text-gray-600">
+                    <tr>
+                        <th className="text-left px-3 sm:px-4 py-2.5 sm:py-3 font-medium whitespace-nowrap">Country</th>
+                        <th className="text-left px-3 sm:px-4 w-28 sm:w-32 py-2.5 sm:py-3 font-medium whitespace-nowrap">Plan</th>
+                        <th className="text-left px-3 sm:px-4 py-2.5 sm:py-3 font-medium whitespace-nowrap">
+                            Subscription ID
+                        </th>
+                    </tr>
+                </thead>
 
-                                        <tbody className="divide-y divide-blue-50">
-                                            {emp.assigned_subscriptions.map((sub) => (
-                                                <tr key={sub.subscription_id} className="hover:bg-gray-50">
+                <tbody className="divide-y divide-blue-50">
+                    {emp.assigned_subscriptions.map((sub) => (
+                        <tr key={sub.subscription_id} className="hover:bg-gray-50">
 
-                                                    {/* Country */}
-                                                    <td className="px-4 py-3 text-xs capitalize font-medium text-gray-900">
-                                                        {sub.country}
-                                                    </td>
+                            {/* Country */}
+                            <td className="px-3 sm:px-4 py-2.5 sm:py-3 text-xs capitalize font-medium text-gray-900 whitespace-nowrap">
+                                {sub.country}
+                            </td>
 
-                                                    {/* Plan */}
-                                                    <td className="px-4 py-3">
-                                                        <span className="px-2 py-1 text-center text-xs rounded-full bg-blue-100 text-blue-700 font-medium">
-                                                            {sub.plan_name}
-                                                        </span>
-                                                    </td>
+                            {/* Plan */}
+                            <td className="px-3 sm:px-4 py-2.5 sm:py-3">
+                                <span className="inline-block px-2 py-1 text-center text-[10px] sm:text-xs rounded-full bg-blue-100 text-blue-700 font-medium break-words max-w-full">
+                                    {sub.plan_name}
+                                </span>
+                            </td>
 
-                                                    {/* Subscription ID */}
-                                                    <td className="px-4 text-center text-xs py-3 text-gray-600 break-all">
-                                                        {sub.subscription_id}
-                                                    </td>
-                                                </tr>
-                                            ))}
-                                        </tbody>
-                                    </table>
-                                </div>
-                            ) : (
-                                <EmptyState />
-                            )}
-                        </Card>
+                            {/* Subscription ID */}
+                            <td className="px-3 sm:px-4 text-center text-[10px] sm:text-xs py-2.5 sm:py-3 text-gray-600 break-all">
+                                {sub.subscription_id}
+                            </td>
+                        </tr>
+                    ))}
+                </tbody>
+            </table>
+        </div>
+    ) : (
+        <EmptyState />
+    )}
+</Card>
 
 
                     </div>

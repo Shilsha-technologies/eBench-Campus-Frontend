@@ -41,19 +41,19 @@ const Toggle = ({ checked, onChange }) => (
     aria-checked={checked}
     onClick={() => onChange(!checked)}
     className={`relative w-10 h-[22px] rounded-full transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-green-500 flex-shrink-0
-      ${checked ? "bg-green-600" : "bg-slate-200"}`}
+      ${checked ? "bg-green-600" : "bg-green-400"}`}
   >
     <span className={`absolute top-[2px] left-[2px] w-[18px] h-[18px] bg-white rounded-full shadow transition-transform duration-200 ${checked ? "translate-x-[18px]" : ""}`} />
   </button>
 );
 
 const Badge = ({ children, className = "" }) => (
-  <span className={`inline-flex items-center text-xs font-semibold px-2.5 py-0.5 rounded-full ${className}`}>{children}</span>
+  <span className={`inline-flex items-center text-xs font-semibold px-2.5 py-0.5 rounded-full whitespace-nowrap ${className}`}>{children}</span>
 );
 
 const Field = ({ label, note, children }) => (
   <div>
-    <div className="flex items-baseline gap-2 mb-1.5">
+    <div className="flex items-baseline gap-2 mb-1.5 flex-wrap">
       <label className="text-xs font-semibold text-slate-500 uppercase tracking-wider">{label}</label>
       {note && <span className="text-xs text-slate-400 normal-case font-normal">{note}</span>}
     </div>
@@ -61,28 +61,47 @@ const Field = ({ label, note, children }) => (
   </div>
 );
 
-const SliderField = ({ label, note, min, max, step, value, onChange, unit = "", color = "green" }) => (
-  <Field label={label} note={note}>
-    <div className="flex items-center gap-3">
-      <input
-        type="range" min={min} max={max} step={step} value={value}
-        onChange={e => onChange(+e.target.value)}
-        className={`flex-1 accent-${color}-600`}
-      />
-      <span className={`text-sm font-bold text-${color}-600 w-16 text-right tabular-nums`}>{value}{unit}</span>
-    </div>
-    <div className="flex justify-between text-xs text-slate-300 mt-0.5 px-0.5">
-      <span>{min}{unit}</span><span>{max}{unit}</span>
-    </div>
-  </Field>
-);
+
+const SliderField = ({
+  label,
+  note,
+  min,
+  max,
+  step,
+  value,
+  onChange,
+}) => {
+  const percentage = ((value - min) / (max - min)) * 100;
+
+  return (
+    <Field label={label} note={note}>
+      <div className="flex items-center gap-3">
+        <input
+          type="range"
+          min={min}
+          max={max}
+          step={step}
+          value={value}
+          onChange={(e) => onChange(Number(e.target.value))}
+          style={{
+            background: `linear-gradient(to right, #16a34a ${percentage}%, #e2e8f0 ${percentage}%)`,
+          }}
+          className="flex-1 min-w-0 h-2 rounded-full appearance-none cursor-pointer accent-green-600"
+        />
+        <span className="text-sm font-semibold text-slate-600 whitespace-nowrap tabular-nums shrink-0">
+          {value}/{max}
+        </span>
+      </div>
+    </Field>
+  );
+};
 
 const ToggleRow = ({ label, sub, checked, onChange, campusOnly, isCampus }) => {
   const disabled = campusOnly && !isCampus;
   return (
-    <div className={`flex items-center justify-between py-3 border-b border-slate-50 last:border-0 ${disabled ? "opacity-40" : ""}`}>
-      <div>
-        <div className="flex items-center gap-2">
+    <div className={`flex items-center justify-between gap-3 py-3 border-b border-slate-50 last:border-0 ${disabled ? "opacity-40" : ""}`}>
+      <div className="min-w-0">
+        <div className="flex items-center gap-2 flex-wrap">
           <span className="text-sm text-slate-700 font-medium">{label}</span>
           {campusOnly && <Badge className="bg-green-100 text-green-700">Campus only</Badge>}
         </div>
@@ -98,23 +117,23 @@ const ToggleRow = ({ label, sub, checked, onChange, campusOnly, isCampus }) => {
 const ConfirmDialog = ({ open, title, body, onConfirm, onCancel, loading = false, danger = true }) => {
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-[200] flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-[200] flex items-center justify-center p-3 sm:p-4">
       <div className="absolute inset-0 bg-slate-900/40 backdrop-blur-sm" onClick={onCancel} />
-      <div className="relative z-10 bg-white rounded-2xl shadow-2xl p-6 w-full max-w-sm">
+      <div className="relative z-10 bg-white rounded-2xl shadow-2xl p-5 sm:p-6 w-full max-w-sm max-h-[90vh] overflow-y-auto">
         <h3 className="font-bold text-slate-900 mb-2">{title}</h3>
         <p className="text-sm text-slate-500 mb-6">{body}</p>
-        <div className="flex gap-3 justify-end">
+        <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-3">
           <button
             onClick={onCancel}
             disabled={loading}
-            className="px-4 py-2 text-sm text-slate-600 bg-slate-100 rounded-xl hover:bg-slate-200 transition-colors font-medium disabled:opacity-50"
+            className="w-full sm:w-auto px-4 py-2 text-sm text-slate-600 bg-slate-100 rounded-xl hover:bg-slate-200 transition-colors font-medium disabled:opacity-50"
           >
             Cancel
           </button>
           <button
             onClick={onConfirm}
             disabled={loading}
-            className={`px-4 py-2 text-sm text-white rounded-xl font-medium transition-colors flex items-center gap-2 disabled:opacity-70
+            className={`w-full sm:w-auto px-4 py-2 text-sm text-white rounded-xl font-medium transition-colors flex items-center justify-center gap-2 disabled:opacity-70
               ${danger ? "bg-rose-500 hover:bg-rose-600" : "bg-green-600 hover:bg-green-700"}`}
           >
             {loading && <span className="animate-spin text-xs">⏳</span>}
@@ -132,11 +151,9 @@ const DiffModal = ({ diff, levelNum, onSave, onClose, isSaving }) => {
   const [d, setD] = useState({
     ...diff,
     time: diff?._id ? diff?.timeLimit : diff?.time,
-    // Initialize counts if undefined
     mcq_count: diff?.mcqCount ?? 0,
     coding_count: diff?.codingCount ?? 0,
     scenario_count: diff?.scenarioCount ?? 0,
-    // total questions derived from counts
     questions: (diff?.mcq_count ?? 0) + (diff?.coding_count ?? 0) + (diff?.scenario_count ?? 0),
     randomize: diff?._id ? diff?.randomizeQuestions : diff?.randomize,
     negativeMarking: diff?._id ? diff?.negativeMarking : diff?.negativeMarking,
@@ -146,32 +163,31 @@ const DiffModal = ({ diff, levelNum, onSave, onClose, isSaving }) => {
   const m = DIFF_META[d.label] || DIFF_META["Easy"];
   const set = (key, val) => setD(prev => ({ ...prev, [key]: val }));
 
-  // Calculate total questions from counts
   const totalQ = (d.mcq_count ?? 0) + (d.coding_count ?? 0) + (d.scenario_count ?? 0);
 
   console.log("d", d);
   console.log("dif", diff);
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4">
       <div className="absolute inset-0 bg-slate-900/50 backdrop-blur-sm" onClick={onClose} />
-      <div className="relative z-10 w-full max-w-xl bg-white rounded-3xl shadow-2xl flex flex-col max-h-[90vh]">
+      <div className="relative z-10 w-full max-w-xl bg-white rounded-3xl shadow-2xl flex flex-col max-h-[75vh] sm:max-h-[90vh]">
 
         {/* Header */}
-        <div className={`flex items-center justify-between px-6 py-5 border-b border-slate-100 rounded-t-3xl ${m.bg}`}>
-          <div className="flex items-center gap-3">
-            <div className={`w-3 h-3 rounded-full ${m.dot}`} />
-            <div>
-              <h2 className="font-bold text-slate-900 text-base">{diff?._id ? 'Edit' : 'Add'} {d.label} Difficulty</h2>
+        <div className={`flex items-start sm:items-center justify-between gap-3 px-4 sm:px-6 py-4 sm:py-5 border-b border-slate-100 rounded-t-3xl ${m.bg}`}>
+          <div className="flex items-center gap-3 min-w-0">
+            <div className={`w-3 h-3 rounded-full shrink-0 ${m.dot}`} />
+            <div className="min-w-0">
+              <h2 className="font-bold text-slate-900 text-sm sm:text-base truncate">{diff?._id ? 'Edit' : 'Add'} {d.label} Difficulty</h2>
               <p className="text-xs text-slate-500 mt-0.5">Level {levelNum} — {LEVEL_ICONS[levelNum]} Configure assessment rules</p>
             </div>
           </div>
-          <button onClick={onClose} className="w-8 h-8 flex items-center justify-center rounded-xl hover:bg-white/80 text-slate-400 transition-colors">✕</button>
+          <button onClick={onClose} className="w-8 h-8 flex items-center justify-center rounded-xl hover:bg-white/80 text-slate-400 transition-colors shrink-0">✕</button>
         </div>
 
         {/* Body */}
-        <div className="overflow-y-auto p-6 space-y-6 flex-1">
+        <div className="overflow-y-auto p-4 sm:p-6 space-y-5 sm:space-y-6 flex-1">
           {(!d._id && !d.id) && (
-            <div className="">
+            <div>
               <label className="block text-sm font-medium text-slate-700 mb-1">Difficulty</label>
               <select value={d.label} onChange={e => set("label", e.target.value)} className="w-full rounded border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-400">
                 {["Easy", "Medium", "Hard"].map(opt => (
@@ -180,22 +196,14 @@ const DiffModal = ({ diff, levelNum, onSave, onClose, isSaving }) => {
               </select>
             </div>
           )}
-          <div className="grid grid-cols-2 gap-5">
-            {/* MCQ Count */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
             <SliderField label="MCQ Questions" min={0} max={60} step={1} value={d.mcq_count} onChange={v => set("mcq_count", v)} color="green" />
-            {/* Coding Count */}
             <SliderField label="Coding Questions" min={0} max={60} step={1} value={d.coding_count} onChange={v => set("coding_count", v)} color="blue" />
-            {/* Scenario Count */}
             <SliderField label="Scenario Questions" min={0} max={60} step={1} value={d.scenario_count} onChange={v => set("scenario_count", v)} color="purple" />
-            {/* Total Questions (read-only) */}
-            <div className="flex items-center gap-2">
-              <span className="font-medium text-sm text-slate-700">Total Questions</span>
-              <span className="text-lg font-bold text-slate-900">{totalQ}</span>
-            </div>
             <SliderField label="Time Limit" min={5} max={120} step={5} value={d.time} onChange={v => set("time", v)} unit=" min" color="sky" />
           </div>
 
-          <div className="bg-slate-50 rounded-2xl px-4">
+          <div className="bg-slate-50 rounded-2xl px-3 sm:px-4">
             <ToggleRow label="Randomize Questions" sub="Shuffle order for each candidate" checked={d.randomize} onChange={v => set("randomize", v)} />
             <ToggleRow label="Negative Marking" sub="−0.25 per wrong answer" checked={d.negativeMarking} onChange={v => set("negativeMarking", v)} />
             <ToggleRow label="Section-wise Timer" sub="Each topic gets its own countdown" checked={d.sectionTimer} onChange={v => set("sectionTimer", v)} />
@@ -208,13 +216,13 @@ const DiffModal = ({ diff, levelNum, onSave, onClose, isSaving }) => {
           </div>
 
           {/* Summary */}
-          <div className={`rounded-2xl border border-gray-200 ${m.ring} ${m.bg} p-4`}>
+          <div className={`rounded-2xl border border-gray-200 ${m.ring} ${m.bg} p-3 sm:p-4`}>
             <div className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-3">Summary</div>
-            <div className="grid grid-cols-3 gap-3 text-center">
+            <div className="grid grid-cols-3 gap-2 sm:gap-3 text-center">
               {[["Questions", totalQ], ["Duration", `${diff?.time ?? d.time}m`], ["Difficulty", d.label]].map(([k, v]) => (
-                <div key={k} className="bg-white/70 rounded-xl py-2 px-3">
-                  <div className={`text-lg font-bold ${m.text}`}>{v}</div>
-                  <div className="text-xs text-slate-400">{k}</div>
+                <div key={k} className="bg-white/70 rounded-xl py-2 px-2 sm:px-3">
+                  <div className={`text-base sm:text-lg font-bold ${m.text}`}>{v}</div>
+                  <div className="text-[10px] sm:text-xs text-slate-400">{k}</div>
                 </div>
               ))}
             </div>
@@ -222,14 +230,14 @@ const DiffModal = ({ diff, levelNum, onSave, onClose, isSaving }) => {
         </div>
 
         {/* Footer */}
-        <div className="px-6 py-4 border-t border-slate-100 flex gap-3 justify-end">
-          <button onClick={onClose} disabled={isSaving} className="px-5 py-2.5 rounded-xl text-sm text-slate-500 bg-slate-100 hover:bg-slate-200 font-medium transition-colors disabled:opacity-50">
+        <div className="px-4 sm:px-6 py-3 sm:py-4 border-t border-slate-100 flex flex-col-reverse sm:flex-row gap-2 sm:gap-3 sm:justify-end">
+          <button onClick={onClose} disabled={isSaving} className="w-full sm:w-auto px-5 py-2.5 rounded-xl text-sm text-slate-500 bg-slate-100 hover:bg-slate-200 font-medium transition-colors disabled:opacity-50">
             Discard
           </button>
           <button
             onClick={() => onSave({ ...d, questions: totalQ })}
             disabled={isSaving}
-            className="px-6 py-2.5 rounded-xl text-sm text-white bg-green-600 hover:bg-green-700 font-semibold transition-colors shadow-md shadow-green-200 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+            className="w-full sm:w-auto px-6 py-2.5 rounded-xl text-sm text-white bg-green-600 hover:bg-green-700 font-semibold transition-colors shadow-md shadow-green-200 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
           >
             {isSaving && <span className="animate-spin text-xs">⏳</span>}
             Save Changes
@@ -248,14 +256,14 @@ const LevelModal = ({ level, onSave, onClose, isNew, isSaving }) => {
   const set = (k, v) => setL(p => ({ ...p, [k]: v }));
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4">
       <div className="absolute inset-0 bg-slate-900/50 backdrop-blur-sm" onClick={onClose} />
-      <div className="relative z-10 w-full max-w-md bg-white rounded-3xl shadow-2xl">
-        <div className="flex items-center justify-between px-6 py-5 border-b border-slate-100">
-          <h2 className="font-bold text-slate-900">{isNew ? "Add New Level" : "Edit Level"}</h2>
-          <button onClick={onClose} className="w-8 h-8 flex items-center justify-center rounded-xl hover:bg-slate-100 text-slate-400">✕</button>
+      <div className="relative z-10 w-full max-w-md bg-white rounded-3xl shadow-2xl max-h-[90vh] flex flex-col">
+        <div className="flex items-center justify-between gap-3 px-4 sm:px-6 py-4 sm:py-5 border-b border-slate-100">
+          <h2 className="font-bold text-slate-900 truncate">{isNew ? "Add New Level" : "Edit Level"}</h2>
+          <button onClick={onClose} className="w-8 h-8 flex items-center justify-center rounded-xl hover:bg-slate-100 text-slate-400 shrink-0">✕</button>
         </div>
-        <div className="p-6 space-y-5">
+        <div className="p-4 sm:p-6 space-y-4 sm:space-y-5 overflow-y-auto flex-1">
           <Field label="Level Name">
             <input
               value={l.name}
@@ -281,14 +289,14 @@ const LevelModal = ({ level, onSave, onClose, isNew, isSaving }) => {
             />
           </Field>
         </div>
-        <div className="px-6 py-4 border-t border-slate-100 flex gap-3 justify-end">
-          <button onClick={onClose} disabled={isSaving} className="px-5 py-2.5 rounded-xl text-sm text-slate-500 bg-slate-100 hover:bg-slate-200 font-medium transition-colors disabled:opacity-50">
+        <div className="px-4 sm:px-6 py-3 sm:py-4 border-t border-slate-100 flex flex-col-reverse sm:flex-row gap-2 sm:gap-3 sm:justify-end">
+          <button onClick={onClose} disabled={isSaving} className="w-full sm:w-auto px-5 py-2.5 rounded-xl text-sm text-slate-500 bg-slate-100 hover:bg-slate-200 font-medium transition-colors disabled:opacity-50">
             Cancel
           </button>
           <button
             onClick={() => { if (l.name.trim()) onSave(l); }}
             disabled={!l.name.trim() || isSaving}
-            className="px-6 py-2.5 rounded-xl text-sm text-white bg-green-600 hover:bg-green-700 font-semibold transition-colors shadow-md shadow-green-200 disabled:opacity-50 flex items-center gap-2"
+            className="w-full sm:w-auto px-6 py-2.5 rounded-xl text-sm text-white bg-green-600 hover:bg-green-700 font-semibold transition-colors shadow-md shadow-green-200 disabled:opacity-50 flex items-center justify-center gap-2"
           >
             {isSaving && <span className="animate-spin text-xs">⏳</span>}
             {isNew ? "Create Level" : "Save"}
@@ -326,60 +334,103 @@ const NewDiffModal = ({ levelNum, existing, onSave, onClose, isSaving }) => {
   );
 };
 
-// ─── Difficulty Row ───────────────────────────────────────────────────────────
-
-
-
 // ─── Level Card ───────────────────────────────────────────────────────────────
 
 const LevelCard = ({ level, expanded, onToggle, onEditLevel, onToggleLevel, onEditDiff, onDeleteDiff, onAddDiff, onToggleDiff, isLoading }) => {
   const c = LEVEL_COLORS[level.num] || LEVEL_COLORS[2];
   const totalQ = level?.difficulties?.reduce((s, d) => s + (d.questions || 0), 0) ?? 0;
   const maxTime = level?.difficulties?.reduce((m, d) => Math.max(m, d.timeLimit || 0), 0) ?? 0;
-  // console.log(level, "level")
   return (
     <div className={`rounded-3xl border border-gray-200 shadow-md bg-white transition-all duration-300 ${expanded ? `${c.ring} shadow-lg` : "border-slate-100 hover:border-slate-200 hover:shadow-sm"}`}>
 
       {/* Header row */}
       <div
-        className={`flex items-center gap-4 p-5 cursor-pointer select-none ${expanded ? c.bg : "bg-white"} rounded-3xl transition-colors duration-200`}
+        className={`flex flex-wrap sm:flex-nowrap items-start sm:items-center gap-3 sm:gap-4 p-3 sm:p-5 cursor-pointer select-none ${expanded ? c.bg : "bg-white"} rounded-3xl transition-colors duration-200`}
         onClick={onToggle}
       >
-        <div className={`w-12 h-12 rounded-2xl flex items-center justify-center text-2xl shrink-0 shadow-sm ${expanded ? c.icon + " shadow-md" : "bg-slate-100"}`}>
+        {/* Icon */}
+        <div
+          className={`w-9 h-9 sm:w-12 sm:h-12 rounded-2xl flex items-center justify-center text-lg sm:text-2xl shrink-0 shadow-sm ${expanded ? c.icon + " shadow-md" : "bg-slate-100"}`}
+        >
           {LEVEL_ICONS[level.num] || "📋"}
         </div>
 
+        {/* Title + description */}
         <div className="flex-1 min-w-0">
-          <div className="flex items-center flex-wrap gap-2">
-            <h3 className="font-bold text-green-900 text-base truncate">{level.name}</h3>
-            <Badge className={level?.isActive ? "bg-green-100 text-green-600" : "bg-red-100 text-red-600"}>{level?.isActive ? 'Active' : 'Inactive'}</Badge>
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <h3 className="font-bold text-green-900 text-sm sm:text-base break-words leading-snug">
+              {level.name}
+            </h3>
+            <Badge
+              className={
+                level?.isActive
+                  ? "bg-green-100 text-green-600"
+                  : "bg-red-100 text-red-600"
+              }
+            >
+              {level?.isActive ? "Active" : "Inactive"}
+            </Badge>
           </div>
-          {/* Support both `desc` and `description` from API */}
-          <p className="text-sm text-slate-400 mt-0.5 truncate">{level.description ?? level.desc}</p>
+          <p className="text-xs sm:text-sm text-slate-400 mt-0.5 break-words leading-snug">
+            {level.description ?? level.desc}
+          </p>
         </div>
 
-        <div className="hidden sm:flex items-center gap-5 text-center shrink-0">
-          <div><div className="font-bold text-green-800">{level?.difficulties?.length ?? 0}</div><div className="text-xs text-slate-400">Difficulties</div></div>
-          <div><div className="font-bold text-green-800">{totalQ}</div><div className="text-xs text-slate-400">Total Qs</div></div>
-          <div><div className="font-bold text-green-800">{maxTime}m</div><div className="text-xs text-slate-400">Max Time</div></div>
-          <div><div className="font-bold text-green-800">{level.duration ?? level.total_duration ?? "—"}</div><div className="text-xs text-slate-400">Duration</div></div>
+        {/* Stats — hidden on mobile, shown md+ */}
+        <div className="hidden md:flex items-center justify-center gap-5 text-center shrink-0">
+          <div>
+            <div className="font-bold text-green-800">{level?.difficulties?.length ?? 0}</div>
+            <div className="text-xs text-slate-400">Difficulties</div>
+          </div>
+          <div>
+            <div className="font-bold text-green-800">{totalQ}</div>
+            <div className="text-xs text-slate-400">Total Qs</div>
+          </div>
+          <div>
+            <div className="font-bold text-green-800">{maxTime}m</div>
+            <div className="text-xs text-slate-400">Max Time</div>
+          </div>
+          <div>
+            <div className="font-bold text-green-800">
+              {level.duration ?? level.total_duration ?? "—"}
+            </div>
+            <div className="text-xs text-slate-400">Duration</div>
+          </div>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0" onClick={e => e.stopPropagation()}>
-          <button onClick={onEditLevel} className="w-8 h-8 cursor-pointer rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-500 hover:text-green-600 hover:border-green-300 transition-all">
+        {/* Action buttons — full width on mobile, inline on sm+ */}
+        <div
+          className="flex items-center justify-end gap-2 shrink-0 w-full sm:w-auto sm:ml-auto pt-2 sm:pt-0 border-t sm:border-0 border-slate-100"
+          onClick={(e) => e.stopPropagation()}
+        >
+          <button
+            onClick={onEditLevel}
+            className="w-8 h-8 cursor-pointer rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-500 hover:text-green-600 hover:border-green-300 transition-all shrink-0"
+          >
             <Pencil size={14} />
           </button>
           <button
             onClick={onToggleLevel}
             disabled={isLoading}
-            className={`px-3 h-8 cursor-pointer rounded-xl flex items-center justify-center transition-all
-                ${!level?.isActive ? "bg-green-100 text-green-600 border-green-300 hover:bg-green-200" : "bg-red-100 text-red-600 border-red-300 hover:bg-red-200"}
-                ${isLoading ? "opacity-50 cursor-not-allowed" : ""}`}
+            className={`px-2 sm:px-3 h-8 cursor-pointer rounded-xl flex items-center justify-center transition-all
+        ${!level?.isActive
+                ? "bg-green-100 text-green-600 border-green-300 hover:bg-green-200"
+                : "bg-red-100 text-red-600 border-red-300 hover:bg-red-200"
+              }
+        ${isLoading ? "opacity-50 cursor-not-allowed" : ""}`}
           >
             {isLoading ? (
               <span className="animate-spin text-xs">⏳</span>
             ) : (
-              <span className="text-xs font-medium">{level?.isActive ? "Deactivate" : "Activate"}</span>
+              <>
+                {/* Short label on phone, full label on sm+ */}
+                <span className="text-xs font-medium sm:hidden">
+                  {level?.isActive ? "Deactivate" : "Activate"}
+                </span>
+                <span className="text-xs font-medium hidden sm:inline">
+                  {level?.isActive ? "Deactivate" : "Activate"}
+                </span>
+              </>
             )}
           </button>
         </div>
@@ -387,19 +438,19 @@ const LevelCard = ({ level, expanded, onToggle, onEditLevel, onToggleLevel, onEd
 
       {/* Expanded difficulties table */}
       {expanded && (
-        <div className="px-5 pb-5 space-y-4">
-          <div className="flex items-center justify-between mt-4 mb-3">
+        <div className="px-3 sm:px-5 pb-3 sm:pb-5 space-y-3 sm:space-y-4">
+          <div className="flex items-center justify-between gap-2 mt-3 sm:mt-4 mb-2 sm:mb-3 flex-wrap">
             <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Difficulty Configurations</span>
             <button
               onClick={onAddDiff}
-              className="flex cursor-pointer items-center gap-1.5 text-xs font-semibold text-green-600 bg-green-50 hover:bg-green-100 px-3 py-1.5 rounded-xl transition-colors"
+              className="flex cursor-pointer items-center gap-1.5 text-xs font-semibold text-green-600 bg-green-50 hover:bg-green-100 px-3 py-1.5 rounded-xl transition-colors whitespace-nowrap"
             >
               <span className="text-base leading-none">+</span> Add Difficulty
             </button>
           </div>
 
           {!level.difficulties?.length ? (
-            <div className="py-10 text-center text-sm text-slate-400 border-2 border-dashed border-slate-100 rounded-2xl">
+            <div className="py-8 sm:py-10 text-center text-sm text-slate-400 border-2 border-dashed border-slate-100 rounded-2xl px-3">
               No difficulty levels yet. Add one to get started.
             </div>
           ) : (
@@ -408,7 +459,7 @@ const LevelCard = ({ level, expanded, onToggle, onEditLevel, onToggleLevel, onEd
                 <thead>
                   <tr className="border-b border-slate-100 bg-slate-50/75">
                     {["Difficulty", "Status", "Questions", "Time", "Rules & Flags", "Actions"].map(h => (
-                      <th key={h} className={`py-3.5 px-4 text-xs font-bold text-slate-500 uppercase tracking-wider ${h === "Actions" ? "text-right" : ""}`}>{h}</th>
+                      <th key={h} className={`py-3 px-3 sm:px-4 text-xs font-bold text-slate-500 uppercase tracking-wider whitespace-nowrap ${h === "Actions" ? "text-right" : ""}`}>{h}</th>
                     ))}
                   </tr>
                 </thead>
@@ -438,7 +489,7 @@ const DiffRow = ({ diff, onEditDiff, onToggle }) => {
   return (
     <tr className="group hover:bg-slate-50/60 transition-colors duration-150 border-b border-slate-100 last:border-0">
       {/* Difficulty */}
-      <td className="py-4 px-4 align-middle">
+      <td className="py-3 px-3 sm:px-4 align-middle">
         <div className="flex items-center gap-2.5">
           <div className={`w-2.5 h-2.5 rounded-full flex-shrink-0 ${m?.dot}`} />
           <Badge className={m.badge}>{diff.label}</Badge>
@@ -446,20 +497,20 @@ const DiffRow = ({ diff, onEditDiff, onToggle }) => {
       </td>
 
       {/* Status */}
-      <td className="py-4 px-4 align-middle text-sm font-semibold text-slate-700 tabular-nums">
+      <td className="py-3 px-3 sm:px-4 align-middle text-sm font-semibold text-slate-700 tabular-nums">
         <Badge className={diff?.isActive ? "bg-green-100 text-green-600" : "bg-red-100 text-red-600"}>{diff?.isActive ? 'Active' : 'Inactive'}</Badge>
       </td>
       {/* Questions */}
-      <td className="py-4 px-4 align-middle text-sm font-semibold text-slate-700 tabular-nums">
+      <td className="py-3 px-3 sm:px-4 align-middle text-sm font-semibold text-slate-700 tabular-nums whitespace-nowrap">
         {diff?.questions}
       </td>
       {/* Time Limit */}
-      <td className="py-4 px-4 align-middle text-sm font-semibold text-slate-700 tabular-nums">
+      <td className="py-3 px-3 sm:px-4 align-middle text-sm font-semibold text-slate-700 tabular-nums whitespace-nowrap">
         {diff.timeLimit} min
       </td>
 
       {/* Rules & Flags */}
-      <td className="py-4 px-4 align-middle">
+      <td className="py-3 px-3 sm:px-4 align-middle">
         <div className="flex flex-wrap gap-1.5">
           {diff?.randomizeQuestions && <Badge className="bg-emerald-50 text-emerald-700 ring-1 ring-emerald-600/10">Randomize</Badge>}
           {diff?.negativeMarking && <Badge className="bg-rose-50 text-rose-700 ring-1 ring-rose-600/10">−ve Mark</Badge>}
@@ -472,17 +523,17 @@ const DiffRow = ({ diff, onEditDiff, onToggle }) => {
       </td>
 
       {/* Actions */}
-      <td className="py-4 px-4 align-middle text-right">
-        <div className="flex items-center justify-end gap-2 opacity-100  transition-opacity duration-150">
+      <td className="py-3 px-3 sm:px-4 align-middle text-right">
+        <div className="flex items-center justify-end gap-2 opacity-100 transition-opacity duration-150">
           <button
             onClick={onEditDiff}
-            className="px-3 py-1.5 text-xs cursor-pointer font-semibold rounded-xl bg-green-50 text-green-600 hover:bg-green-100 transition-colors"
+            className="px-3 py-1.5 text-xs cursor-pointer font-semibold rounded-xl bg-green-50 text-green-600 hover:bg-green-100 transition-colors whitespace-nowrap"
           >
             Edit
           </button>
           <button
             onClick={onToggle}
-            className={`px-3 py-1.5 text-xs cursor-pointer font-semibold rounded-xl ${diff.isActive ? "bg-rose-50 text-rose-500 hover:bg-rose-100" : "bg-green-50 text-green-600 hover:bg-green-100"} transition-colors`}
+            className={`px-3 py-1.5 text-xs cursor-pointer font-semibold rounded-xl ${diff.isActive ? "bg-rose-50 text-rose-500 hover:bg-rose-100" : "bg-green-50 text-green-600 hover:bg-green-100"} transition-colors whitespace-nowrap`}
           >
             {diff.isActive ? "Deactivate" : "Activate"}
           </button>
@@ -612,8 +663,6 @@ export default function AssessmentManagement() {
   };
 
   const handleSaveEditDiff = async (data) => {
-    // console.log(data)
-
     try {
       await editDiff({
         levelId: editDiffModal.levelId,
@@ -641,7 +690,6 @@ export default function AssessmentManagement() {
   };
 
   const handleConfirmDeleteDiff = async () => {
-    // console.log(confirmDel);
     try {
       await deleteDiff({
         levelId: confirmDel.levelId,
@@ -649,7 +697,7 @@ export default function AssessmentManagement() {
       }).unwrap();
       toast.success("Difficulty removed.");
       setConfirmDel(null);
-      refetch();// refetch the details..
+      refetch();
     } catch (err) {
       toast.error(err?.data?.message || "Failed to delete difficulty");
     }
@@ -671,12 +719,12 @@ export default function AssessmentManagement() {
 
       {/* Page header */}
       <div className="bg-white border-b border-slate-100 sticky top-0 z-30">
-        <div className="max-w-[98%] mx-auto px-6 py-4 flex flex-col sm:flex-row sm:items-center gap-4 justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-green-500 to-emerald-600 flex items-center justify-center text-white font-bold text-lg shadow-md shadow-green-200">A</div>
-            <div>
-              <h1 className="font-bold text-green-900 text-lg leading-tight">Assessment Management</h1>
-              <p className="text-xs text-gray-400">Configure levels, difficulties &amp; rules</p>
+        <div className="max-w-[98%] mx-auto px-3 sm:px-6 py-3 sm:py-4 flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4 justify-between">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-gradient-to-br from-green-500 to-emerald-600 flex items-center justify-center text-white font-bold text-base sm:text-lg shadow-md shadow-green-200 shrink-0">A</div>
+            <div className="min-w-0">
+              <h1 className="font-bold text-green-900 text-base sm:text-lg leading-tight truncate">Assessment Management</h1>
+              <p className="text-xs text-gray-400 truncate">Configure levels, difficulties &amp; rules</p>
             </div>
           </div>
 
@@ -687,12 +735,10 @@ export default function AssessmentManagement() {
               <div className="text-center"><span className="font-bold text-slate-800">{levels.filter(l => l.isActive).length}</span> <span className="text-slate-400 text-xs">Active</span></div>
             </div>
 
-
-
             <button
               onClick={() => setNewLevelModal(true)}
               disabled={isAddingLevel}
-              className={`flex items-center cursor-pointer gap-2 bg-green-600 hover:bg-green-700 active:scale-95 text-white text-sm font-semibold px-4 py-2.5 rounded-2xl shadow-md shadow-green-200 transition-all duration-200 ${isAddingLevel ? "opacity-50 cursor-not-allowed" : ""}`}
+              className={`flex items-center justify-center cursor-pointer gap-2 bg-green-600 hover:bg-green-700 active:scale-95 text-white text-sm font-semibold px-4 py-2.5 rounded-2xl shadow-md shadow-green-200 transition-all duration-200 w-full sm:w-auto ${isAddingLevel ? "opacity-50 cursor-not-allowed" : ""}`}
             >
               {isAddingLevel ? <span className="animate-spin text-base leading-none">⏳</span> : <span className="text-base leading-none">+</span>}
               Add Level
@@ -702,9 +748,7 @@ export default function AssessmentManagement() {
       </div>
 
       {/* Body */}
-      <div className="max-w-[99%] mx-auto px-6 py-8 space-y-4">
-
-
+      <div className="max-w-[99%] mx-auto px-3 sm:px-6 py-4 sm:py-8 space-y-3 sm:space-y-4">
 
         {/* Loading skeleton */}
         {isFetchingLevels && (
@@ -716,8 +760,8 @@ export default function AssessmentManagement() {
 
         {/* Empty state */}
         {!isFetchingLevels && levels.length === 0 && (
-          <div className="py-20 text-center">
-            <div className="text-5xl mb-4">📋</div>
+          <div className="py-16 sm:py-20 text-center px-3">
+            <div className="text-4xl sm:text-5xl mb-4">📋</div>
             <div className="font-semibold text-slate-600 mb-2">No assessment levels yet</div>
             <div className="text-sm text-slate-400 mb-6">Create your first level to start configuring assessments.</div>
             <button onClick={() => setNewLevelModal(true)} className="bg-green-600 text-white text-sm font-semibold px-6 py-3 rounded-2xl hover:bg-green-700 transition-colors shadow-md shadow-green-200">
@@ -735,7 +779,6 @@ export default function AssessmentManagement() {
             onEditLevel={() => setEditLevelModal(level)}
             onToggleLevel={() => handleToggleLevel(level)}
             isLoading={togglingLevelId === level._id}
-            // isTogglingLevel prop removed     
             onToggleDiff={handleToggleDifficulty}
             onEditDiff={(diff) => setEditDiffModal({ levelId: level._id, levelNum: level.num, diff })}
             onAddDiff={() => {

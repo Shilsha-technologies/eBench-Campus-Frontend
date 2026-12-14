@@ -89,7 +89,6 @@ const OtpVerification = () => {
           }));
           toast.success("OTP Verified Successfully!");
           setTimeout(() => {
-            // Navigate based on module/role
             if (result?.module === "student") {
               navigate("/student/dashboard");
             } else {
@@ -177,20 +176,20 @@ const OtpVerification = () => {
     <div
       style={{ minHeight: "100vh", display: "flex", flexDirection: "column", fontFamily: "'DM Sans', system-ui, sans-serif", background: "#F7FBFF" }}
     >
-
       <div style={{ flex: 1, display: "flex", flexDirection: "row", flexWrap: "wrap" }}>
 
         {/* ── LEFT PANEL ── */}
         <motion.div
+          className="otp-left-panel"
           initial={{ opacity: 0, x: -30 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.6, ease: "easeOut" }}
           style={{
-            flex: "1 1 360px",
+            flex: "1 1 100%",
             display: "flex", flexDirection: "column", justifyContent: "center",
-            padding: "64px 48px",
+            padding: "40px 24px",
             background: "linear-gradient(160deg, #0F2744 0%, #1A3F6E 55%, #286a94 100%)",
-            position: "relative", overflow: "hidden", minHeight: "100%",
+            position: "relative", overflow: "hidden",
           }}
         >
           {/* Orbs */}
@@ -199,13 +198,13 @@ const OtpVerification = () => {
 
           {/* Badge */}
           <motion.div custom={0} variants={fadeUp} initial="hidden" animate="visible"
-            style={{ display: "inline-flex", alignItems: "center", gap: 8, background: "rgba(43,127,255,0.2)", border: "1px solid rgba(43,127,255,0.35)", borderRadius: 999, padding: "6px 16px", marginBottom: 28, width: "fit-content" }}>
+            style={{ display: "inline-flex", alignItems: "center", gap: 8, background: "rgba(43,127,255,0.2)", border: "1px solid rgba(43,127,255,0.35)", borderRadius: 999, padding: "6px 16px", marginBottom: 20, width: "fit-content" }}>
             <span style={{ width: 7, height: 7, borderRadius: "50%", background: "#60A5FA", display: "inline-block" }} />
-            <span style={{ fontSize: 13, fontWeight: 700, color: "#60A5FA" }}>Secure Identity Verification</span>
+            <span style={{ fontSize: 12.5, fontWeight: 700, color: "#60A5FA" }}>Secure Identity Verification</span>
           </motion.div>
 
           <motion.h1 custom={1} variants={fadeUp} initial="hidden" animate="visible"
-            style={{ fontSize: "clamp(26px, 3.5vw, 40px)", fontWeight: 800, color: "white", marginBottom: 16, letterSpacing: "-0.8px", lineHeight: 1.2 }}>
+            style={{ fontSize: "clamp(22px, 5vw, 40px)", fontWeight: 800, color: "white", marginBottom: 12, letterSpacing: "-0.8px", lineHeight: 1.2 }}>
             Verify Your Identity<br />
             <span style={{ background: "linear-gradient(135deg, #60A5FA, #38BDF8)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>
               with eBench Campus
@@ -213,40 +212,42 @@ const OtpVerification = () => {
           </motion.h1>
 
           <motion.p custom={2} variants={fadeUp} initial="hidden" animate="visible"
-            style={{ color: "#94B8D8", fontSize: 14, lineHeight: 1.8, marginBottom: 12, maxWidth: 380 }}>
+            style={{ color: "#94B8D8", fontSize: 13.5, lineHeight: 1.7, marginBottom: 10, maxWidth: 420 }}>
             To secure your account, we've sent a One-Time Password (OTP) to your registered email. Enter the 6-digit code to continue.
           </motion.p>
 
           <motion.p custom={3} variants={fadeUp} initial="hidden" animate="visible"
-            style={{ color: "#94B8D8", fontSize: 14, lineHeight: 1.8, marginBottom: 36, maxWidth: 380 }}>
+            style={{ color: "#94B8D8", fontSize: 13.5, lineHeight: 1.7, marginBottom: 24, maxWidth: 420 }}>
             This step ensures only you have access — keeping your personal and vendor data completely safe.
           </motion.p>
 
-          {/* Why OTP */}
-          <motion.p custom={4} variants={fadeUp} initial="hidden" animate="visible"
-            style={{ fontSize: 12, fontWeight: 700, color: "white", textTransform: "uppercase", letterSpacing: "0.8px", marginBottom: 16 }}>
-            Why OTP Verification?
-          </motion.p>
+          {/* Why OTP — hidden on small phones to save space */}
+          <div className="otp-why-block">
+            <motion.p custom={4} variants={fadeUp} initial="hidden" animate="visible"
+              style={{ fontSize: 12, fontWeight: 700, color: "white", textTransform: "uppercase", letterSpacing: "0.8px", marginBottom: 14 }}>
+              Why OTP Verification?
+            </motion.p>
 
-          <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-            {[
-              { dot: "#60A5FA", text: "Prevents unauthorized access to your vendor account." },
-              { dot: "#FCD34D", text: "Ensures secure onboarding with identity verification." },
-              { dot: "#A78BFA", text: "Quick, safe, and required for activating vendor privileges." },
-              { dot: "#4ADE80", text: "Helps maintain a trusted and secure marketplace." },
-            ].map(({ dot, text }, i) => (
-              <motion.div key={i} custom={5 + i} variants={fadeUp} initial="hidden" animate="visible"
-                style={{ display: "flex", alignItems: "center", gap: 12 }}>
-                <div style={{ width: 10, height: 10, borderRadius: "50%", background: dot, flexShrink: 0, boxShadow: `0 0 8px ${dot}80` }} />
-                <span style={{ fontSize: 13, color: "#CBD5E1", lineHeight: 1.6 }}>{text}</span>
-              </motion.div>
-            ))}
+            <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+              {[
+                { dot: "#60A5FA", text: "Prevents unauthorized access to your vendor account." },
+                { dot: "#FCD34D", text: "Ensures secure onboarding with identity verification." },
+                { dot: "#A78BFA", text: "Quick, safe, and required for activating vendor privileges." },
+                { dot: "#4ADE80", text: "Helps maintain a trusted and secure marketplace." },
+              ].map(({ dot, text }, i) => (
+                <motion.div key={i} custom={5 + i} variants={fadeUp} initial="hidden" animate="visible"
+                  style={{ display: "flex", alignItems: "center", gap: 12 }}>
+                  <div style={{ width: 10, height: 10, borderRadius: "50%", background: dot, flexShrink: 0, boxShadow: `0 0 8px ${dot}80` }} />
+                  <span style={{ fontSize: 13, color: "#CBD5E1", lineHeight: 1.6 }}>{text}</span>
+                </motion.div>
+              ))}
+            </div>
+
+            <motion.p custom={10} variants={fadeUp} initial="hidden" animate="visible"
+              style={{ marginTop: 24, fontSize: 12.5, color: "#6B84A0", lineHeight: 1.6 }}>
+              Didn't receive an OTP? You can resend it from the form on the right.
+            </motion.p>
           </div>
-
-          <motion.p custom={10} variants={fadeUp} initial="hidden" animate="visible"
-            style={{ marginTop: 36, fontSize: 13, color: "#6B84A0", lineHeight: 1.7 }}>
-            Didn't receive an OTP? You can resend it from the form on the right.
-          </motion.p>
         </motion.div>
 
         {/* ── RIGHT PANEL ── */}
@@ -255,54 +256,54 @@ const OtpVerification = () => {
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.6, ease: "easeOut", delay: 0.1 }}
           style={{
-            flex: "1 1 360px",
+            flex: "1 1 100%",
             display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center",
-            padding: "64px 40px",
+            padding: "32px 16px",
             background: "linear-gradient(160deg, #F0F7FF, #EBF4FD)",
             minHeight: "100%",
           }}
         >
           {/* Card */}
-          <div style={{
-            maxWidth: 460, width: "100%",
-            background: "white", borderRadius: 24,
-            padding: "40px 36px",
-            boxShadow: "0 24px 80px rgba(43,127,255,0.13), 0 4px 16px rgba(0,0,0,0.05)",
-            border: "1px solid #E2EDF8",
-          }}>
-            {/* Logo */}
-            {/* <div style={{ display: "flex", justifyContent: "center", marginBottom: 22 }}>
-              <img src={logo} alt="eBench Logo" style={{ width: 130, objectFit: "contain" }} />
-            </div> */}
+          <div
+            className="otp-card"
+            style={{
+              maxWidth: 460, width: "100%",
+              background: "white", borderRadius: 24,
+              padding: "28px 20px",
+              boxShadow: "0 24px 80px rgba(43,127,255,0.13), 0 4px 16px rgba(0,0,0,0.05)",
+              border: "1px solid #E2EDF8",
+              boxSizing: "border-box",
+            }}
+          >
 
             {/* Shield icon */}
-            <div style={{ display: "flex", justifyContent: "center", marginBottom: 18 }}>
+            <div style={{ display: "flex", justifyContent: "center", marginBottom: 16 }}>
               <div style={{
-                width: 56, height: 56, borderRadius: "50%",
+                width: 52, height: 52, borderRadius: "50%",
                 background: "linear-gradient(135deg, #EAF3FF, #F0FAFF)",
                 border: "1px solid #C3DCFF",
                 display: "flex", alignItems: "center", justifyContent: "center",
               }}>
-                <svg width="26" height="26" fill="none" viewBox="0 0 24 24">
+                <svg width="24" height="24" fill="none" viewBox="0 0 24 24">
                   <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" stroke="#2B7FFF" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
               </div>
             </div>
 
-            <h2 style={{ fontSize: 22, fontWeight: 800, color: "#0F2744", textAlign: "center", marginBottom: 8, letterSpacing: "-0.4px" }}>
+            <h2 style={{ fontSize: 20, fontWeight: 800, color: "#0F2744", textAlign: "center", marginBottom: 6, letterSpacing: "-0.4px" }}>
               OTP Verification
             </h2>
-            <p style={{ fontSize: 14, color: "#6B84A0", textAlign: "center", marginBottom: 28, lineHeight: 1.65 }}>
+            <p style={{ fontSize: 13.5, color: "#6B84A0", textAlign: "center", marginBottom: 24, lineHeight: 1.6, overflowWrap: "anywhere" }}>
               Enter the 6-digit code sent to<br />
               <span style={{ fontWeight: 700, color: "#2B7FFF" }}>{email}</span>
             </p>
 
             <form
               onSubmit={isAdmin ? adminSubmitHandler : handleSubmit}
-              style={{ display: "flex", flexDirection: "column", gap: 22 }}
+              style={{ display: "flex", flexDirection: "column", gap: 20 }}
             >
-              {/* OTP Boxes */}
-              <div style={{ display: "flex", gap: 10, justifyContent: "center" }}>
+              {/* OTP Boxes — responsive */}
+              <div style={{ display: "flex", gap: 6, justifyContent: "center" }}>
                 {otp.map((digit, index) => (
                   <input
                     key={index}
@@ -316,9 +317,12 @@ const OtpVerification = () => {
                     onPaste={handlePaste}
                     onFocus={(e) => e.target.select()}
                     style={{
-                      width: 52, height: 56,
+                      width: "100%",
+                      maxWidth: 52,
+                      minWidth: 0,
+                      aspectRatio: "52 / 56",
                       textAlign: "center",
-                      fontSize: 22, fontWeight: 700,
+                      fontSize: 20, fontWeight: 700,
                       color: digit ? "#0F2744" : "#94B8D8",
                       borderRadius: 12,
                       border: digit ? "2px solid #2B7FFF" : "1.5px solid #D9E9F8",
@@ -328,6 +332,7 @@ const OtpVerification = () => {
                       transition: "all 0.18s ease",
                       boxShadow: digit ? "0 0 0 3px rgba(43,127,255,0.1)" : "none",
                       fontFamily: "inherit",
+                      boxSizing: "border-box",
                     }}
                     onFocusCapture={e => {
                       e.target.style.borderColor = "#2B7FFF";
@@ -357,7 +362,7 @@ const OtpVerification = () => {
               </div>
 
               {/* Paste hint */}
-              <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 6 }}>
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 6, textAlign: "center", flexWrap: "wrap" }}>
                 <svg width="13" height="13" fill="none" viewBox="0 0 24 24">
                   <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" stroke="#94B8D8" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
@@ -381,6 +386,7 @@ const OtpVerification = () => {
                   transition: "all 0.2s",
                   display: "flex", alignItems: "center", justifyContent: "center", gap: 8,
                   fontFamily: "inherit",
+                  boxSizing: "border-box",
                 }}
                 onMouseEnter={e => {
                   if (filledCount === 6 && !isBusy) {
@@ -412,7 +418,7 @@ const OtpVerification = () => {
             </form>
 
             {/* Resend */}
-            <p style={{ textAlign: "center", fontSize: 14, color: "#6B84A0", marginTop: 20 }}>
+            <p style={{ textAlign: "center", fontSize: 13.5, color: "#6B84A0", marginTop: 18, overflowWrap: "anywhere" }}>
               Didn't receive the code?{" "}
               <button
                 type="button"
@@ -421,7 +427,7 @@ const OtpVerification = () => {
                 style={{
                   background: "none", border: "none", cursor: isResendBusy || resendTimer > 0 ? "default" : "pointer",
                   color: isResendBusy ? "#94B8D8" : "#2B7FFF",
-                  fontWeight: 700, fontSize: 14, padding: 0,
+                  fontWeight: 700, fontSize: 13.5, padding: 0,
                   fontFamily: "inherit",
                   transition: "opacity 0.2s",
                   display: "inline-flex", alignItems: "center", gap: 5,
@@ -452,11 +458,11 @@ const OtpVerification = () => {
           </div>
 
           {/* Trust badge */}
-          <div style={{ marginTop: 20, display: "flex", alignItems: "center", gap: 6 }}>
-            <svg width="13" height="13" fill="none" viewBox="0 0 24 24">
+          <div style={{ marginTop: 18, display: "flex", alignItems: "center", gap: 6, justifyContent: "center", textAlign: "center", flexWrap: "wrap", padding: "0 8px" }}>
+            <svg width="13" height="13" fill="none" viewBox="0 0 24 24" style={{ flexShrink: 0 }}>
               <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" stroke="#6B84A0" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
-            <span style={{ fontSize: 12, color: "#6B84A0" }}>256-bit encrypted · Your data is safe with us</span>
+            <span style={{ fontSize: 11.5, color: "#6B84A0" }}>256-bit encrypted · Your data is safe with us</span>
           </div>
         </motion.div>
       </div>
@@ -464,6 +470,22 @@ const OtpVerification = () => {
       <style>{`
         @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
         @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap');
+
+        /* ── Responsive ── */
+        @media (min-width: 640px) {
+          .otp-card { padding: 32px 28px !important; }
+        }
+        @media (min-width: 900px) {
+          .otp-left-panel {
+            flex: 1 1 50% !important;
+            padding: 64px 48px !important;
+            min-height: 100% !important;
+          }
+          .otp-card { padding: 40px 36px !important; }
+        }
+        @media (max-width: 899px) {
+          .otp-why-block { display: none; }
+        }
       `}</style>
     </div>
   );

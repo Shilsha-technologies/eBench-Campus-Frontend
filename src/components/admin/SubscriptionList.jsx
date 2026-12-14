@@ -84,7 +84,7 @@ const SubscriptionList = () => {
             </div>
 
             {/* Stats Cards */}
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(200px,1fr))", gap: 14 }}>
+            <div className="grid grid-cols-2 lg:grid-cols-4" style={{ gap: 14 }}>
                 <div style={{
                     background: T.surface,
                     border: `1px solid ${T.border}`,
@@ -199,9 +199,9 @@ const SubscriptionList = () => {
                 gap: 12,
                 boxShadow: "0 4px 16px rgba(0,0,0,.04)"
             }}>
-                <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+                <div className="flex flex-wrap items-center gap-3 w-full">
                     {/* Search */}
-                    <div style={{ position: "relative" }}>
+                    <div className="relative w-full sm:w-[280px]">
                         <Search size={14} style={{ 
                             position: "absolute", 
                             left: 12, 
@@ -219,7 +219,8 @@ const SubscriptionList = () => {
                                 border: `1px solid ${T.borderSoft}`,
                                 borderRadius: 10,
                                 padding: "8px 12px 8px 36px",
-                                width: 280,
+                                width: "100%",
+                                boxSizing: "border-box",
                                 fontSize: 13,
                                 color: T.text,
                                 outline: "none",
@@ -237,24 +238,17 @@ const SubscriptionList = () => {
                     </div>
 
                     {/* Toggle */}
-                    <div style={{ display: "flex", gap: 6, background: "rgba(255,255,255,.04)", padding: 4, borderRadius: 10, border: `1px solid ${T.borderSoft}` }}>
+                    <div className="flex gap-1.5 p-1 rounded-[10px] w-full sm:w-auto" style={{ background: "rgba(255,255,255,.04)", border: `1px solid ${T.borderSoft}` }}>
                         <button
                             onClick={() => setPlanType("global")}
+                            className="flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold whitespace-nowrap transition-all"
                             style={{
-                                display: "flex",
-                                alignItems: "center",
-                                gap: 6,
-                                padding: "8px 16px",
-                                borderRadius: 8,
-                                fontSize: 12,
-                                fontWeight: 600,
-                                cursor: "pointer",
-                                transition: "all .2s",
                                 background: planType === "global" ? "linear-gradient(135deg,rgb(34,197,94),rgb(22,163,74))" : "transparent",
                                 border: "none",
                                 color: planType === "global" ? "#fff" : T.textMuted,
                                 boxShadow: planType === "global" ? "0 4px 14px rgba(34,197,94,.25)" : "none",
-                                fontFamily: "'DM Sans',sans-serif"
+                                fontFamily: "'DM Sans',sans-serif",
+                                cursor: "pointer"
                             }}
                         >
                             <Globe size={13}/>
@@ -263,21 +257,14 @@ const SubscriptionList = () => {
 
                         <button
                             onClick={() => setPlanType("country")}
+                            className="flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold whitespace-nowrap transition-all"
                             style={{
-                                display: "flex",
-                                alignItems: "center",
-                                gap: 6,
-                                padding: "8px 16px",
-                                borderRadius: 8,
-                                fontSize: 12,
-                                fontWeight: 600,
-                                cursor: "pointer",
-                                transition: "all .2s",
                                 background: planType === "country" ? "linear-gradient(135deg,rgb(34,197,94),rgb(22,163,74))" : "transparent",
                                 border: "none",
                                 color: planType === "country" ? "#fff" : T.textMuted,
                                 boxShadow: planType === "country" ? "0 4px 14px rgba(34,197,94,.25)" : "none",
-                                fontFamily: "'DM Sans',sans-serif"
+                                fontFamily: "'DM Sans',sans-serif",
+                                cursor: "pointer"
                             }}
                         >
                             <Globe size={13}/>
@@ -297,15 +284,15 @@ const SubscriptionList = () => {
             }}>
                 <div style={{ height: 3, background: "linear-gradient(90deg,#22c55e,#16a34a,#10b981)", width: "100%" }}/>
                 <div style={{ overflowX: "auto" }}>
-                    <table style={{ width: "100%", borderCollapse: "collapse" }}>
+                    <table className="w-full min-w-[640px]" style={{ borderCollapse: "collapse" }}>
                         <thead>
                             <tr style={{ borderBottom: `1px solid ${T.borderSoft}`, background: "rgba(255,255,255,.02)" }}>
-                                <th style={{ textAlign: "left", padding: "14px 18px", fontSize: 11, fontWeight: 700, color: T.textDim, textTransform: "uppercase", letterSpacing: "0.07em" }}>Plan Name</th>
-                                <th style={{ textAlign: "left", padding: "14px 18px", fontSize: 11, fontWeight: 700, color: T.textDim, textTransform: "uppercase", letterSpacing: "0.07em" }}>Duration</th>
-                                <th style={{ textAlign: "left", padding: "14px 18px", fontSize: 11, fontWeight: 700, color: T.textDim, textTransform: "uppercase", letterSpacing: "0.07em" }}>Country</th>
-                                <th style={{ textAlign: "left", padding: "14px 18px", fontSize: 11, fontWeight: 700, color: T.textDim, textTransform: "uppercase", letterSpacing: "0.07em" }}>Credits</th>
-                                <th style={{ textAlign: "left", padding: "14px 18px", fontSize: 11, fontWeight: 700, color: T.textDim, textTransform: "uppercase", letterSpacing: "0.07em" }}>Price</th>
-                                <th style={{ textAlign: "left", padding: "14px 18px", fontSize: 11, fontWeight: 700, color: T.textDim, textTransform: "uppercase", letterSpacing: "0.07em" }}>Price / Credit</th>
+                                <th style={{ textAlign: "left", padding: "14px 18px", fontSize: 11, fontWeight: 700, color: T.textDim, textTransform: "uppercase", letterSpacing: "0.07em", whiteSpace: "nowrap" }}>Plan Name</th>
+                                <th style={{ textAlign: "left", padding: "14px 18px", fontSize: 11, fontWeight: 700, color: T.textDim, textTransform: "uppercase", letterSpacing: "0.07em", whiteSpace: "nowrap" }}>Duration</th>
+                                <th style={{ textAlign: "left", padding: "14px 18px", fontSize: 11, fontWeight: 700, color: T.textDim, textTransform: "uppercase", letterSpacing: "0.07em", whiteSpace: "nowrap" }}>Country</th>
+                                <th style={{ textAlign: "left", padding: "14px 18px", fontSize: 11, fontWeight: 700, color: T.textDim, textTransform: "uppercase", letterSpacing: "0.07em", whiteSpace: "nowrap" }}>Credits</th>
+                                <th style={{ textAlign: "left", padding: "14px 18px", fontSize: 11, fontWeight: 700, color: T.textDim, textTransform: "uppercase", letterSpacing: "0.07em", whiteSpace: "nowrap" }}>Price</th>
+                                <th style={{ textAlign: "left", padding: "14px 18px", fontSize: 11, fontWeight: 700, color: T.textDim, textTransform: "uppercase", letterSpacing: "0.07em", whiteSpace: "nowrap" }}>Price / Credit</th>
                             </tr>
                         </thead>
 
@@ -365,7 +352,8 @@ const SubscriptionList = () => {
                                                 fontWeight: 600, 
                                                 background: plan.country ? `${T.accent}15` : "rgba(139,92,246,.12)", 
                                                 color: plan.country ? T.accent : "#8b5cf6", 
-                                                border: `1px solid ${plan.country ? `${T.accent}25` : "rgba(139,92,246,.3)"}` 
+                                                border: `1px solid ${plan.country ? `${T.accent}25` : "rgba(139,92,246,.3)"}`,
+                                                whiteSpace: "nowrap"
                                             }}>
                                                 <Globe size={11}/>
                                                 {plan.country ?? "Global"}
@@ -396,18 +384,16 @@ const SubscriptionList = () => {
                 {/* Pagination */}
                 {
                     planType === "country" &&
-                    <div style={{ 
-                        padding: "16px 20px", 
-                        display: "flex", 
-                        alignItems: "center", 
-                        justifyContent: "space-between", 
+                    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between" style={{ 
+                        padding: "16px 20px",
+                        gap: 10,
                         borderTop: `1px solid ${T.borderSoft}` 
                     }}>
                         <div style={{ fontSize: 13, color: T.textMuted }}>
                             Showing <span style={{ fontWeight: 600, color: T.text }}>{subscription.length}</span> of <span style={{ fontWeight: 600, color: T.text }}>{total}</span> plans
                         </div>
 
-                        <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+                        <div className="flex items-center justify-between sm:justify-end" style={{ gap: 12 }}>
                             <select
                                 value={pageSize}
                                 onChange={(e) => setPageSize(Number(e.target.value))}
@@ -454,13 +440,11 @@ const AdminSubscriptionManagement = () => {
       fontFamily: "'DM Sans', sans-serif"
     }}>
       {/* Tab Navigation */}
-      <div style={{ 
-        display: "flex", 
+      <div className="flex w-full sm:w-fit overflow-x-auto max-w-full" style={{ 
         gap: 4, 
         background: "rgba(255,255,255,.04)", 
         padding: 4, 
         borderRadius: 14, 
-        width: "fit-content", 
         marginBottom: 20, 
         border: `1px solid ${T.borderSoft}` 
       }}>
@@ -471,9 +455,8 @@ const AdminSubscriptionManagement = () => {
           <button 
             key={tab.id} 
             onClick={() => setActiveTab(tab.id)} 
+            className="flex-1 sm:flex-initial flex items-center justify-center whitespace-nowrap"
             style={{ 
-              display: "flex", 
-              alignItems: "center", 
               gap: 6, 
               padding: "8px 16px", 
               borderRadius: 10, 
@@ -502,4 +485,3 @@ const AdminSubscriptionManagement = () => {
 };
 
 export default AdminSubscriptionManagement;
-

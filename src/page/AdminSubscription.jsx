@@ -17,7 +17,7 @@ import { T } from "../components/admin/superadmin/SuperAdminDashboard";
 
 
 export default function SubscriptionModule() {
-    
+
     const [pageNumber, setPageNumber] = useState(1)
     const [size, setSize] = useState(10)
     const { data: countryList } = useGetCountryDataQuery();
@@ -77,7 +77,6 @@ export default function SubscriptionModule() {
         plan: debouncedQuery, pageNumber, size
     });
 
-    // console.log("opinionnnn",selectedOption);
     useEffect(() => {
         const country = selectedOption?.value;
 
@@ -116,7 +115,6 @@ export default function SubscriptionModule() {
     };
 
     const handleOpenEdit = (plan) => {
-        // console.log("pplan", plan);
         setMode("edit");
         setFormData({
             ...plan,
@@ -125,7 +123,6 @@ export default function SubscriptionModule() {
         setShowModal(true);
         triggerGetAllOptionPlan()
     };
-    // console.log("fom",formData)
 
     const handleSubmit = async (e) => {
         e.preventDefault()
@@ -151,9 +148,7 @@ export default function SubscriptionModule() {
             if (result?.error?.data) {
                 return toast.error(result?.error?.data?.detail ?? "Something went wrong")
             }
-            // console.log("rms", result);
         } catch (err) {
-            // console.log("ererer", err)
             toast.error("Something went wrong")
         }
     };
@@ -173,7 +168,6 @@ export default function SubscriptionModule() {
                 data.country = selectedId?.country
             }
             data.plan_id = selectedId?.id
-            // console.log("first-del", data);
 
             const result = await deletePlan(data);
             if (result?.data) {
@@ -192,8 +186,6 @@ export default function SubscriptionModule() {
         } catch (err) {
             toast.error("something went wrong")
         }
-        // await deleteSubscription(selectedId);
-
     };
 
     const handleSetCredit = async () => {
@@ -211,9 +203,7 @@ export default function SubscriptionModule() {
                     setShowPresetModal(false);
                 }, 500)
             }
-            // console.log("ress",result)
         } catch (err) {
-            // console.log("err in hadleset credit",err)
             toast.error("Error occurred..")
         }
     }
@@ -225,94 +215,60 @@ export default function SubscriptionModule() {
     return (
         <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
             {/* Header */}
-            <div style={{ 
-                display: "flex", 
-                alignItems: "center", 
-                justifyContent: "space-between", 
-                flexWrap: "wrap", 
+            <div style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                flexWrap: "wrap",
                 gap: 12,
                 background: "linear-gradient(135deg,rgba(34,197,94,.1),rgba(16,185,129,.05))",
                 padding: "20px 24px",
                 borderRadius: 16,
                 border: `1px solid ${T.border}`
             }}>
-                <div>
-                    <h1 style={{ 
-                        color: T.text, 
-                        fontWeight: 800, 
-                        fontSize: 22, 
+                <div style={{ minWidth: 0 }}>
+                    <h1 style={{
+                        color: T.text,
+                        fontWeight: 800,
+                        fontSize: 22,
                         marginBottom: 4,
                         display: "flex",
                         alignItems: "center",
                         gap: 10
                     }}>
-                        <Settings size={24} style={{ color: T.accent }}/>
+                        <Settings size={24} style={{ color: T.accent, flexShrink: 0 }} />
                         Subscription Management
                     </h1>
                     <p style={{ color: T.textMuted, fontSize: 13 }}>
                         Add/edit subscription plans and manage addon pricing
                     </p>
                 </div>
-                <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
-                    <Select
-                        styles={{
-                            control: (provided) => ({
-                                ...provided,
-                                minHeight: "42px",
-                                borderRadius: "10px",
-                                border: `1px solid ${T.border}`,
-                                background: "rgba(34,197,94,.04)",
-                                boxShadow: "none",
-                                "&:hover": {
-                                    border: `1px solid ${T.border}`
-                                }
-                            }),
-                            option: (provided) => ({
-                                ...provided,
-                                padding: "10px 12px"
-                            })
-                        }}
-                        className="w-72"
-                        showSearch
-                        options={options}
-                        optionFilterProp="searchLabel"
-                        value={selectedOption}
-                        onChange={setSelectedOption}
-                        isSearchable
-                        filterOption={(option, inputValue) =>
-                            option.data.searchLabel
-                                ?.toLowerCase()
-                                .includes(inputValue.toLowerCase())
-                        }
-                    />
-                </div>
+
             </div>
 
             {/* Credit Price Box */}
-            <div style={{
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between" style={{
                 background: T.surface,
                 border: `1px solid ${T.border}`,
                 borderRadius: 16,
                 padding: "20px 24px",
                 boxShadow: "0 4px 16px rgba(0,0,0,.04)",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
                 gap: 20
             }}>
-                <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
-                    <div style={{ 
-                        width: 48, 
-                        height: 48, 
-                        borderRadius: 12, 
-                        background: `${T.gold}15`, 
-                        display: "flex", 
-                        alignItems: "center", 
-                        justifyContent: "center" 
+                <div style={{ display: "flex", alignItems: "center", gap: 16, minWidth: 0 }}>
+                    <div style={{
+                        width: 48,
+                        height: 48,
+                        borderRadius: 12,
+                        background: `${T.gold}15`,
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        flexShrink: 0
                     }}>
-                        <DollarSign size={22} style={{ color: T.gold }}/>
+                        <DollarSign size={22} style={{ color: T.gold }} />
                     </div>
-                    <div>
+                    <div style={{ minWidth: 0 }}>
                         <p style={{ fontSize: 13, color: T.textMuted, marginBottom: 4 }}>
                             Addon discount – Pay {plans?.addon_discount_percent}% off the price and receive full defined credits
                         </p>
@@ -321,8 +277,9 @@ export default function SubscriptionModule() {
                         </div>
                     </div>
                 </div>
-                <button 
+                <button
                     onClick={() => [setShowPresetModal(true), setCreditPrice(plans?.addon_discount_percent)]}
+                    className="w-full sm:w-auto justify-center whitespace-nowrap"
                     style={{
                         display: "flex",
                         alignItems: "center",
@@ -352,29 +309,6 @@ export default function SubscriptionModule() {
                 </button>
             </div>
 
-            {/*
-                <div className="mt-4">
-                    <p className="text-sm font-medium text-[#4c82a8] mb-2">Presets</p>
-                    <div className="grid grid-cols-3 gap-3">
-                        {customPricesData?.map((p) => (
-                            <div key={p.id} className="p-3 border rounded flex items-center justify-between">
-                                <div>
-                                    <div className="text-sm">₹{p.price}</div>
-                                    <div className="text-xs text-gray-500">preset #{p.id}</div>
-                                </div>
-                                <div className="flex gap-2">
-                                    <button className="px-2 py-1 border rounded text-sm" >Apply</button>
-                                    <button className="px-2 py-1 border rounded text-sm" >Edit</button>
-                                    <button className="px-2 py-1 border rounded text-sm text-red-600">Delete</button>
-                                </div>
-                            </div>
-                        ))}
-                        {(!customPricesData || customPricesData.length === 0) && <div className="text-sm text-gray-500 col-span-3">No presets</div>}
-                    </div>
-                </div>
-            </section> */}
-
-
             {/* Plans Table */}
             <div style={{
                 background: T.surface,
@@ -383,18 +317,19 @@ export default function SubscriptionModule() {
                 boxShadow: "0 8px 32px rgba(0,0,0,.08), 0 0 0 1px rgba(255,255,255,.5) inset",
                 overflow: "hidden"
             }}>
-                <div style={{ height: 3, background: "linear-gradient(90deg,#22c55e,#16a34a,#10b981)", width: "100%" }}/>
-                <div style={{ padding: "20px 24px" }}>
-                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 20, flexWrap: "wrap", gap: 12 }}>
-                        <div style={{ position: "relative" }}>
-                            <Search size={14} style={{ 
-                                position: "absolute", 
-                                left: 12, 
-                                top: "50%", 
-                                transform: "translateY(-50%)", 
-                                color: "rgba(100,116,139,.35)", 
-                                pointerEvents: "none" 
-                            }}/>
+                <div style={{ height: 3, background: "linear-gradient(90deg,#22c55e,#16a34a,#10b981)", width: "100%" }} />
+                <div className="p-4 sm:p-6" style={{ padding: "20px 24px" }}>
+                    <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center" style={{ marginBottom: 20, gap: 12 }}>
+                       <div className="flex flex-col sm:flex-row gap-2 sm:items-center flex-1 min-w-0 w-full sm:w-auto">
+                        <div className="relative w-full sm:w-auto" style={{ flex: "1 1 auto", minWidth: 0 }}>
+                            <Search size={14} style={{
+                                position: "absolute",
+                                left: 12,
+                                top: "50%",
+                                transform: "translateY(-50%)",
+                                color: "rgba(100,116,139,.35)",
+                                pointerEvents: "none"
+                            }} />
                             <input
                                 value={search}
                                 onChange={(e) => setSearch(e.target.value)}
@@ -404,7 +339,8 @@ export default function SubscriptionModule() {
                                     border: `1px solid ${T.borderSoft}`,
                                     borderRadius: 10,
                                     padding: "8px 12px 8px 36px",
-                                    width: 280,
+                                    width: "100%",
+                                    boxSizing: "border-box",
                                     fontSize: 13,
                                     color: T.text,
                                     outline: "none",
@@ -419,9 +355,46 @@ export default function SubscriptionModule() {
                                     e.target.style.background = "rgba(34,197,94,.04)";
                                 }}
                             />
+
+                        </div>
+
+                        <div className="w-full sm:w-[288px] shrink-0" style={{ display: "flex", gap: 12, alignItems: "center" }}>
+                            <Select
+                                styles={{
+                                    control: (provided) => ({
+                                        ...provided,
+                                        minHeight: "42px",
+                                        borderRadius: "10px",
+                                        border: `1px solid ${T.border}`,
+                                        background: "rgba(34,197,94,.04)",
+                                        boxShadow: "none",
+                                        "&:hover": {
+                                            border: `1px solid ${T.border}`
+                                        }
+                                    }),
+                                    option: (provided) => ({
+                                        ...provided,
+                                        padding: "10px 12px"
+                                    })
+                                }}
+                                className="w-full"
+                                showSearch
+                                options={options}
+                                optionFilterProp="searchLabel"
+                                value={selectedOption}
+                                onChange={setSelectedOption}
+                                isSearchable
+                                filterOption={(option, inputValue) =>
+                                    option.data.searchLabel
+                                        ?.toLowerCase()
+                                        .includes(inputValue.toLowerCase())
+                                }
+                            />
+                        </div>
                         </div>
                         <button
                             onClick={handleOpenAdd}
+                            className="w-full sm:w-auto justify-center whitespace-nowrap"
                             style={{
                                 display: "flex",
                                 alignItems: "center",
@@ -451,141 +424,146 @@ export default function SubscriptionModule() {
                         </button>
                     </div>
 
-                    <table style={{ width: "100%", borderCollapse: "collapse" }}>
-                        <thead>
-                            <tr style={{ borderBottom: `1px solid ${T.borderSoft}`, background: "rgba(255,255,255,.02)" }}>
-                                <th style={{ textAlign: "left", padding: "14px 18px", fontSize: 11, fontWeight: 700, color: T.textDim, textTransform: "uppercase", letterSpacing: "0.07em" }}>Plan Name</th>
-                                <th style={{ textAlign: "left", padding: "14px 18px", fontSize: 11, fontWeight: 700, color: T.textDim, textTransform: "uppercase", letterSpacing: "0.07em" }}>Duration</th>
-                                <th style={{ textAlign: "left", padding: "14px 18px", fontSize: 11, fontWeight: 700, color: T.textDim, textTransform: "uppercase", letterSpacing: "0.07em" }}>Credits</th>
-                                <th style={{ textAlign: "left", padding: "14px 18px", fontSize: 11, fontWeight: 700, color: T.textDim, textTransform: "uppercase", letterSpacing: "0.07em" }}>Price</th>
-                                <th style={{ textAlign: "right", padding: "14px 18px", fontSize: 11, fontWeight: 700, color: T.textDim, textTransform: "uppercase", letterSpacing: "0.07em" }}>Actions</th>
-                            </tr>
-                        </thead>
-
-                        <tbody>
-                            {isLoading ? (
-                                <tr>
-                                    <td colSpan={5} style={{ textAlign: "center", padding: "40px", color: T.textMuted, fontSize: 13 }}>
-                                        Loading...
-                                    </td>
+                    <div className="overflow-x-auto">
+                        <table className="w-full min-w-[560px]" style={{ borderCollapse: "collapse" }}>
+                            <thead>
+                                <tr style={{ borderBottom: `1px solid ${T.borderSoft}`, background: "rgba(255,255,255,.02)" }}>
+                                    <th style={{ textAlign: "left", padding: "14px 18px", fontSize: 11, fontWeight: 700, color: T.textDim, textTransform: "uppercase", letterSpacing: "0.07em", whiteSpace: "nowrap" }}>Plan Name</th>
+                                    <th style={{ textAlign: "left", padding: "14px 18px", fontSize: 11, fontWeight: 700, color: T.textDim, textTransform: "uppercase", letterSpacing: "0.07em", whiteSpace: "nowrap" }}>Duration</th>
+                                    <th style={{ textAlign: "left", padding: "14px 18px", fontSize: 11, fontWeight: 700, color: T.textDim, textTransform: "uppercase", letterSpacing: "0.07em", whiteSpace: "nowrap" }}>Credits</th>
+                                    <th style={{ textAlign: "left", padding: "14px 18px", fontSize: 11, fontWeight: 700, color: T.textDim, textTransform: "uppercase", letterSpacing: "0.07em", whiteSpace: "nowrap" }}>Price</th>
+                                    <th style={{ textAlign: "right", padding: "14px 18px", fontSize: 11, fontWeight: 700, color: T.textDim, textTransform: "uppercase", letterSpacing: "0.07em", whiteSpace: "nowrap" }}>Actions</th>
                                 </tr>
-                            ) : plans?.plans?.length === 0 ? (
-                                <tr>
-                                    <td colSpan={5} style={{ textAlign: "center", padding: "40px", color: T.textMuted, fontSize: 13 }}>
-                                        No subscription plans found
-                                    </td>
-                                </tr>
-                            ) : (
-                                plans?.plans?.map((p, index) => (
-                                    <tr
-                                        key={p.id}
-                                        style={{ borderBottom: `1px solid rgba(255,255,255,.04)`, transition: "background .15s" }}
-                                        onMouseEnter={e => e.currentTarget.style.background = "rgba(34,197,94,.03)"}
-                                        onMouseLeave={e => e.currentTarget.style.background = "transparent"}
-                                    >
-                                        <td style={{ padding: "16px 18px" }}>
-                                            <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                                                <div style={{ 
-                                                    width: 36, 
-                                                    height: 36, 
-                                                    borderRadius: 10, 
-                                                    background: `${T.accent}15`, 
-                                                    display: "flex", 
-                                                    alignItems: "center", 
-                                                    justifyContent: "center" 
-                                                }}>
-                                                    <CreditCard size={16} style={{ color: T.accent }}/>
-                                                </div>
-                                                <span style={{ color: T.text, fontWeight: 600, fontSize: 13 }}>
-                                                    {p?.name}
-                                                </span>
-                                            </div>
-                                        </td>
+                            </thead>
 
-                                        <td style={{ padding: "16px 18px", fontSize: 13, color: T.textMuted }}>
-                                            <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                                                <Clock size={13} style={{ color: T.textDim }}/>
-                                                {p?.duration_days} days
-                                            </div>
-                                        </td>
-
-                                        <td style={{ padding: "16px 18px", fontSize: 13, color: T.textMuted }}>
-                                            <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                                                <TrendingUp size={13} style={{ color: T.textDim }}/>
-                                                {p?.credits || "-"}
-                                            </div>
-                                        </td>
-
-                                        <td style={{ padding: "16px 18px", fontSize: 13, color: T.textMuted }}>
-                                            <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                                                <DollarSign size={13} style={{ color: T.gold }}/>
-                                                {p?.price} {p?.currency}
-                                            </div>
-                                        </td>
-
-                                        <td style={{ padding: "16px 18px", textAlign: "right" }}>
-                                            <div style={{ display: "flex", justifyContent: "flex-end", gap: 8, alignItems: "center" }}>
-                                                <button
-                                                    onClick={() => handleOpenEdit(p)}
-                                                    style={{
-                                                        display: "flex",
-                                                        alignItems: "center",
-                                                        gap: 6,
-                                                        padding: "6px 12px",
-                                                        borderRadius: 8,
-                                                        fontSize: 12,
-                                                        fontWeight: 600,
-                                                        cursor: "pointer",
-                                                        transition: "all .2s",
-                                                        background: "rgba(34,197,94,.08)",
-                                                        border: `1px solid ${T.accent}30`,
-                                                        color: T.accent
-                                                    }}
-                                                    onMouseEnter={e => {
-                                                        e.currentTarget.style.background = "rgba(34,197,94,.15)";
-                                                    }}
-                                                    onMouseLeave={e => {
-                                                        e.currentTarget.style.background = "rgba(34,197,94,.08)";
-                                                    }}
-                                                >
-                                                    <SquarePen size={14} />
-                                                    Edit
-                                                </button>
-
-                                                <button
-                                                    onClick={() => openDeletePopup(p)}
-                                                    style={{
-                                                        display: "flex",
-                                                        alignItems: "center",
-                                                        gap: 6,
-                                                        padding: "6px 12px",
-                                                        borderRadius: 8,
-                                                        fontSize: 12,
-                                                        fontWeight: 600,
-                                                        cursor: "pointer",
-                                                        transition: "all .2s",
-                                                        background: "rgba(239,68,68,.08)",
-                                                        border: `1px solid rgba(239,68,68,.3)`,
-                                                        color: "#ef4444"
-                                                    }}
-                                                    onMouseEnter={e => {
-                                                        e.currentTarget.style.background = "rgba(239,68,68,.15)";
-                                                    }}
-                                                    onMouseLeave={e => {
-                                                        e.currentTarget.style.background = "rgba(239,68,68,.08)";
-                                                    }}
-                                                >
-                                                    <Trash2 size={14} />
-                                                    Delete
-                                                </button>
-                                            </div>
+                            <tbody>
+                                {isLoading ? (
+                                    <tr>
+                                        <td colSpan={5} style={{ textAlign: "center", padding: "40px", color: T.textMuted, fontSize: 13 }}>
+                                            Loading...
                                         </td>
                                     </tr>
-                                ))
-                            )}
+                                ) : plans?.plans?.length === 0 ? (
+                                    <tr>
+                                        <td colSpan={5} style={{ textAlign: "center", padding: "40px", color: T.textMuted, fontSize: 13 }}>
+                                            No subscription plans found
+                                        </td>
+                                    </tr>
+                                ) : (
+                                    plans?.plans?.map((p, index) => (
+                                        <tr
+                                            key={p.id}
+                                            style={{ borderBottom: `1px solid rgba(255,255,255,.04)`, transition: "background .15s" }}
+                                            onMouseEnter={e => e.currentTarget.style.background = "rgba(34,197,94,.03)"}
+                                            onMouseLeave={e => e.currentTarget.style.background = "transparent"}
+                                        >
+                                            <td style={{ padding: "16px 18px" }}>
+                                                <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                                                    <div style={{
+                                                        width: 36,
+                                                        height: 36,
+                                                        borderRadius: 10,
+                                                        background: `${T.accent}15`,
+                                                        display: "flex",
+                                                        alignItems: "center",
+                                                        justifyContent: "center",
+                                                        flexShrink: 0
+                                                    }}>
+                                                        <CreditCard size={16} style={{ color: T.accent }} />
+                                                    </div>
+                                                    <span style={{ color: T.text, fontWeight: 600, fontSize: 13 }}>
+                                                        {p?.name}
+                                                    </span>
+                                                </div>
+                                            </td>
 
-                        </tbody>
-                    </table>
+                                            <td style={{ padding: "16px 18px", fontSize: 13, color: T.textMuted, whiteSpace: "nowrap" }}>
+                                                <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                                                    <Clock size={13} style={{ color: T.textDim }} />
+                                                    {p?.duration_days} days
+                                                </div>
+                                            </td>
+
+                                            <td style={{ padding: "16px 18px", fontSize: 13, color: T.textMuted }}>
+                                                <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                                                    <TrendingUp size={13} style={{ color: T.textDim }} />
+                                                    {p?.credits || "-"}
+                                                </div>
+                                            </td>
+
+                                            <td style={{ padding: "16px 18px", fontSize: 13, color: T.textMuted, whiteSpace: "nowrap" }}>
+                                                <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                                                    <DollarSign size={13} style={{ color: T.gold }} />
+                                                    {p?.price} {p?.currency}
+                                                </div>
+                                            </td>
+
+                                            <td style={{ padding: "16px 18px", textAlign: "right" }}>
+                                                <div style={{ display: "flex", justifyContent: "flex-end", gap: 8, alignItems: "center" }}>
+                                                    <button
+                                                        onClick={() => handleOpenEdit(p)}
+                                                        style={{
+                                                            display: "flex",
+                                                            alignItems: "center",
+                                                            gap: 6,
+                                                            padding: "6px 12px",
+                                                            borderRadius: 8,
+                                                            fontSize: 12,
+                                                            fontWeight: 600,
+                                                            cursor: "pointer",
+                                                            transition: "all .2s",
+                                                            background: "rgba(34,197,94,.08)",
+                                                            border: `1px solid ${T.accent}30`,
+                                                            color: T.accent,
+                                                            whiteSpace: "nowrap"
+                                                        }}
+                                                        onMouseEnter={e => {
+                                                            e.currentTarget.style.background = "rgba(34,197,94,.15)";
+                                                        }}
+                                                        onMouseLeave={e => {
+                                                            e.currentTarget.style.background = "rgba(34,197,94,.08)";
+                                                        }}
+                                                    >
+                                                        <SquarePen size={14} />
+                                                        Edit
+                                                    </button>
+
+                                                    <button
+                                                        onClick={() => openDeletePopup(p)}
+                                                        style={{
+                                                            display: "flex",
+                                                            alignItems: "center",
+                                                            gap: 6,
+                                                            padding: "6px 12px",
+                                                            borderRadius: 8,
+                                                            fontSize: 12,
+                                                            fontWeight: 600,
+                                                            cursor: "pointer",
+                                                            transition: "all .2s",
+                                                            background: "rgba(239,68,68,.08)",
+                                                            border: `1px solid rgba(239,68,68,.3)`,
+                                                            color: "#ef4444",
+                                                            whiteSpace: "nowrap"
+                                                        }}
+                                                        onMouseEnter={e => {
+                                                            e.currentTarget.style.background = "rgba(239,68,68,.15)";
+                                                        }}
+                                                        onMouseLeave={e => {
+                                                            e.currentTarget.style.background = "rgba(239,68,68,.08)";
+                                                        }}
+                                                    >
+                                                        <Trash2 size={14} />
+                                                        Delete
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    ))
+                                )}
+
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
             </div>
 
@@ -593,13 +571,13 @@ export default function SubscriptionModule() {
             {/* Add/Edit Modal */}
             {showModal && (
                 <Modal onClose={() => setShowModal(false)}>
-                    <div style={{ background: T.surface, width: "100%", borderRadius: 18, padding: "24px", border: `1px solid ${T.border}` }}>
+                    <div className="w-full max-h-[60vh] sm:max-h-[90vh]  overflow-y-auto box-border" style={{ background: T.surface, borderRadius: 18, padding: "24px", border: `1px solid ${T.border}` }}>
                         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 20 }}>
                             <h2 style={{ fontSize: 20, color: T.text, fontWeight: 700, display: "flex", alignItems: "center", gap: 8 }}>
-                                <CreditCard size={20} style={{ color: T.accent }}/>
+                                <CreditCard size={20} style={{ color: T.accent }} />
                                 {mode === "add" ? "Add Subscription" : "Edit Subscription"}
                             </h2>
-                            <button 
+                            <button
                                 onClick={() => setShowModal(false)}
                                 style={{
                                     padding: 6,
@@ -611,11 +589,11 @@ export default function SubscriptionModule() {
                                     display: "flex"
                                 }}
                             >
-                                <X size={18}/>
+                                <X size={18} />
                             </button>
                         </div>
 
-                        <form onSubmit={handleSubmit} style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
+                        <form onSubmit={handleSubmit} className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             {/* Plan Name */}
                             <div style={{ display: "flex", flexDirection: "column" }}>
                                 <label style={{ fontSize: 12, fontWeight: 600, color: T.textMuted, marginBottom: 6 }}>Plan Name</label>
@@ -640,8 +618,8 @@ export default function SubscriptionModule() {
                                             required
                                         />
                                     ) : (
-                                        <select 
-                                            name="name" 
+                                        <select
+                                            name="name"
                                             style={{
                                                 color: T.text,
                                                 width: "100%",
@@ -806,10 +784,11 @@ export default function SubscriptionModule() {
 
 
                             {/* Buttons — Full Width Row */}
-                            <div style={{ gridColumn: "span 2", display: "flex", justifyContent: "flex-end", gap: 12, marginTop: 8 }}>
+                            <div className="sm:col-span-2 flex flex-col-reverse sm:flex-row sm:justify-end gap-3" style={{ marginTop: 8 }}>
                                 <button
                                     type="button"
                                     onClick={() => setShowModal(false)}
+                                    className="w-full sm:w-auto"
                                     style={{
                                         padding: "10px 20px",
                                         borderRadius: 10,
@@ -833,6 +812,7 @@ export default function SubscriptionModule() {
 
                                 <button
                                     type="submit"
+                                    className="w-full sm:w-auto"
                                     style={{
                                         padding: "10px 20px",
                                         borderRadius: 10,
@@ -865,19 +845,20 @@ export default function SubscriptionModule() {
 
             {/* DELETE CONFIRMATION POPUP */}
             {deleteModal && (
-                <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,.5)", zIndex: 50, display: "flex", alignItems: "center", justifyContent: "center" }}>
-                    <div style={{ background: T.surface, padding: "24px", borderRadius: 18, width: "480px", border: `1px solid ${T.border}`, boxShadow: "0 20px 60px rgba(0,0,0,.3)" }}>
+                <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,.5)", zIndex: 50, display: "flex", alignItems: "center", justifyContent: "center", padding: 12 }}>
+                    <div className="w-[calc(100vw-24px)] max-w-[480px] box-border" style={{ background: T.surface, padding: "24px", borderRadius: 18, border: `1px solid ${T.border}`, boxShadow: "0 20px 60px rgba(0,0,0,.3)" }}>
                         <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 16 }}>
-                            <div style={{ 
-                                width: 48, 
-                                height: 48, 
-                                borderRadius: 12, 
-                                background: "rgba(239,68,68,.12)", 
-                                display: "flex", 
-                                alignItems: "center", 
-                                justifyContent: "center" 
+                            <div style={{
+                                width: 48,
+                                height: 48,
+                                borderRadius: 12,
+                                background: "rgba(239,68,68,.12)",
+                                display: "flex",
+                                alignItems: "center",
+                                justifyContent: "center",
+                                flexShrink: 0
                             }}>
-                                <Trash2 size={24} style={{ color: "#ef4444" }}/>
+                                <Trash2 size={24} style={{ color: "#ef4444" }} />
                             </div>
                             <div>
                                 <h2 style={{ fontSize: 18, fontWeight: 700, color: "#ef4444", marginBottom: 4 }}>
@@ -888,9 +869,10 @@ export default function SubscriptionModule() {
                         </div>
                         <p style={{ fontSize: 14, color: T.text, marginBottom: 24, lineHeight: 1.5 }}>Are you sure you want to delete this plan?</p>
 
-                        <div style={{ display: "flex", justifyContent: "flex-end", gap: 12 }}>
+                        <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-3">
                             <button
                                 onClick={() => [setDeleteModal(false), setSelectedId(null)]}
+                                className="w-full sm:w-auto"
                                 style={{
                                     padding: "10px 20px",
                                     borderRadius: 10,
@@ -914,6 +896,7 @@ export default function SubscriptionModule() {
 
                             <button
                                 onClick={confirmDelete}
+                                className="w-full sm:w-auto"
                                 style={{
                                     padding: "10px 20px",
                                     borderRadius: 10,
@@ -944,13 +927,13 @@ export default function SubscriptionModule() {
 
             {showPresetModal && (
                 <Modal onClose={() => setShowPresetModal(false)}>
-                    <div style={{ padding: "24px", background: T.surface, borderRadius: 18, boxShadow: "0 20px 60px rgba(0,0,0,.3)", minWidth: "380px", border: `1px solid ${T.border}` }}>
+                    <div className="w-[calc(100vw-24px)] max-w-[420px] box-border max-h-[90vh] overflow-y-auto" style={{ padding: "24px", background: T.surface, borderRadius: 18, boxShadow: "0 20px 60px rgba(0,0,0,.3)", border: `1px solid ${T.border}` }}>
                         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 20 }}>
                             <h3 style={{ fontSize: 20, color: T.text, fontWeight: 700, display: "flex", alignItems: "center", gap: 8 }}>
-                                <Settings size={20} style={{ color: T.gold }}/>
+                                <Settings size={20} style={{ color: T.gold }} />
                                 Edit Addon Percentage
                             </h3>
-                            <button 
+                            <button
                                 onClick={() => setShowPresetModal(false)}
                                 style={{
                                     padding: 6,
@@ -962,7 +945,7 @@ export default function SubscriptionModule() {
                                     display: "flex"
                                 }}
                             >
-                                <X size={18}/>
+                                <X size={18} />
                             </button>
                         </div>
 
@@ -981,7 +964,8 @@ export default function SubscriptionModule() {
                                     fontSize: 13,
                                     color: T.text,
                                     background: "rgba(34,197,94,.02)",
-                                    width: "100%"
+                                    width: "100%",
+                                    boxSizing: "border-box"
                                 }}
                                 value={creditPrice}
                                 onChange={(e) => {
@@ -1010,8 +994,9 @@ export default function SubscriptionModule() {
                         </div>
 
 
-                        <div style={{ marginTop: 24, display: "flex", gap: 12, justifyContent: "flex-end" }}>
+                        <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-3" style={{ marginTop: 24 }}>
                             <button
+                                className="w-full sm:w-auto"
                                 style={{
                                     padding: "10px 20px",
                                     borderRadius: 10,
@@ -1035,6 +1020,7 @@ export default function SubscriptionModule() {
                             </button>
 
                             <button
+                                className="w-full sm:w-auto"
                                 style={{
                                     padding: "10px 20px",
                                     borderRadius: 10,
@@ -1073,19 +1059,18 @@ export default function SubscriptionModule() {
 function Modal({ children, onClose }) {
     const [show, setShow] = useState(false);
 
-    // Trigger opening animation
     useEffect(() => {
         setTimeout(() => setShow(true), 10);
     }, []);
 
-    // Trigger close animation
     const handleClose = () => {
         setShow(false);
-        setTimeout(onClose, 200); // match animation duration
+        setTimeout(onClose, 200);
     };
 
     return (
         <div
+            className="p-3 box-border"
             style={{
                 position: "fixed",
                 inset: 0,
@@ -1099,14 +1084,12 @@ function Modal({ children, onClose }) {
             }}
             onClick={handleClose}
         >
-            {/* Prevent click from closing when clicking inside */}
             <div
+                className=" max-w-[600px] max-h-[90vh] overflow-y-auto box-border"
                 style={{
                     background: T.surface,
                     borderRadius: 18,
                     boxShadow: "0 20px 60px rgba(0,0,0,.3)",
-                    maxWidth: "600px",
-                    width: "100%",
                     transition: "all 200ms",
                     transform: show ? "scale(1)" : "scale(0.95)",
                     opacity: show ? 1 : 0,
