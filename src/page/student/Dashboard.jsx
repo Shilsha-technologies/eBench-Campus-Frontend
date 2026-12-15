@@ -122,14 +122,14 @@ export default function StudentDashboard() {
         {/* CTA Buttons */}
         <div className="relative z-10 flex gap-3 mt-5 flex-wrap">
           <button 
-            onClick={() => window.location.href = '/student/request'} 
+            onClick={() => window.location.href = `${import.meta.env.BASE_URL}student/request`}
             disabled={credits === 0}
             className="px-5 py-2 bg-white text-violet-700 text-sm font-semibold rounded-xl hover:bg-violet-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
             + Request New Test
           </button>
           <button 
-            onClick={() => window.location.href = '/student/results'}
+            onClick={() => window.location.href = `${import.meta.env.BASE_URL}student/results`}
             className="px-5 py-2 bg-white/15 border border-white/30 text-white text-sm font-semibold rounded-xl hover:bg-white/25 transition-colors"
           >
             View Results
@@ -143,7 +143,7 @@ export default function StudentDashboard() {
           <Icon name="warning" cls="w-5 h-5 text-amber-500 flex-shrink-0" />
           <p className="text-sm text-amber-700 dark:text-amber-400 flex-1">Your profile is <strong>{profilePct}% complete.</strong> Complete it to increase your chances of being shortlisted.</p>
           <button 
-            onClick={() => window.location.href = '/student/profile'} 
+            onClick={() => window.location.href = `${import.meta.env.BASE_URL}student/profile`}
             className="text-xs text-amber-700 dark:text-amber-400 font-semibold hover:underline flex-shrink-0"
           >
             Complete Now →
@@ -172,7 +172,7 @@ export default function StudentDashboard() {
           <div className="px-5 py-4 border-b border-slate-100 dark:border-slate-700 flex items-center justify-between">
             <h3 className="font-semibold text-slate-800 dark:text-slate-100">Recent Tests</h3>
             <button 
-              onClick={() => window.location.href = '/student/history'} 
+              onClick={() => window.location.href = `${import.meta.env.BASE_URL}student/history`}
               className="text-xs text-violet-600 dark:text-violet-400 font-semibold hover:underline"
             >
               View All →

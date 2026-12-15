@@ -37,7 +37,7 @@ export default function CandidateDetailsPage() {
 
   useEffect(() => {
     if (error?.status === 401) {
-      window.location.href = '/login';
+      window.location.href = `${import.meta.env.BASE_URL}login`;
       localStorage.clear();
     }
   }, [error]);

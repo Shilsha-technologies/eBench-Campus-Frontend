@@ -16,7 +16,8 @@ export const requestPermission = async () => {
             }
 
             const token = await getToken(messaging, {
-                vapidKey: VITE_KEY_PAIR
+                vapidKey: VITE_KEY_PAIR,
+                serviceWorkerRegistration
             });
 
             const detail = {
