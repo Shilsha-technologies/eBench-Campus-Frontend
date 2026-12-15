@@ -95,7 +95,7 @@ export function Sidebar({ isOpen, onClose }) {
                 eBench Campus
               </div>
               <div className="text-xs text-gray-400">
-                Campus Portal
+                Admin Portal
               </div>
             </div>
           </div>
@@ -138,6 +138,11 @@ export function Sidebar({ isOpen, onClose }) {
               profileCompletion < 100 &&
               item.to !== "/vendor/profile";
 
+            // Custom active check for subscription-related routes
+            const isSubscriptionActive = item.to === "/vendor/subscription/view" &&
+              (location.pathname === "/vendor/subscription/view" ||
+               location.pathname === "/vendor/credit-consumption-history");
+
             return (
               <NavLink
                 key={item.to}
@@ -152,7 +157,7 @@ export function Sidebar({ isOpen, onClose }) {
                 }}
                 className={({ isActive }) =>
                   `w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all text-left 
-                  ${isActive && !isLocked
+                  ${(isActive || isSubscriptionActive) && !isLocked
                     ? "bg-indigo-600 text-white shadow-md shadow-indigo-200"
                     : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
                   }

@@ -1,5 +1,6 @@
 import { CreditCard, ShoppingCart, ArrowLeft, TrendingUp, CalendarDays, Zap, CreditCard as CreditCardIcon, RefreshCw, ChevronRight } from "lucide-react";
 import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 
 // Helper function to format dates in the desired format (e.g., "7 august 2026 5:30")
 const formatDate = (dateString) => {
@@ -24,6 +25,7 @@ const Index = () => {
 
   const handlePlanClick = (plan) => {
     setSelectedPlan(plan);
+    localStorage.setItem('currentSubscriptionId', plan.id);
   };
 
   const handleBack = () => {
@@ -65,7 +67,7 @@ const Index = () => {
       <div className="mb-6">
         <button
           onClick={handleBack}
-          className="flex items-center gap-2 text-sm text-gray-600 hover:text-gray-900 transition-colors"
+          className="flex items-center gap-2 text-sm cursor-pointer text-gray-600 hover:text-gray-900 transition-colors"
         >
           <ArrowLeft className="h-4 w-4" />
           Back to Subscriptions
@@ -138,7 +140,10 @@ export const MySubscriptions = ({ onPlanClick }) => {
         {headerDetail?.map((stat) => (
           <div
             key={stat.label}
-            onClick={stat.label === "Active Plans" && subscriptions?.length > 0 ? () => onPlanClick(subscriptions[0]) : undefined}
+            onClick={stat.label === "Active Plans" && subscriptions?.length > 0 ? () => {
+              localStorage.setItem('currentSubscriptionId', subscriptions[0].id);
+              onPlanClick(subscriptions[0]);
+            } : undefined}
             className={`rounded-lg border border-gray-100 bg-white p-5 shadow-sm ${stat.label === "Active Plans" && subscriptions?.length > 0 ? 'cursor-pointer hover:shadow-md hover:border-green-300 transition-all duration-200' : ''}`}
           >
             <div className="flex items-center justify-between gap-4">
@@ -164,10 +169,16 @@ export const MySubscriptions = ({ onPlanClick }) => {
 
 // Plan Detail View Component
 export const PlanDetailView = ({ plan, onUpgrade }) => {
+  const navigate = useNavigate();
   const usagePercentage = plan.raw?.usage?.percentage || 0;
   const usedCredits = plan.raw?.usage?.used || 0;
   const totalCredits = plan.raw?.usage?.total || 0;
   const unit = plan.raw?.usage?.unit || 'credits';
+
+  const handleViewCreditHistory = () => {
+    localStorage.setItem('currentSubscriptionId', plan.id);
+    navigate('/vendor/credit-consumption-history');
+  };
 
   return (
     <div className="space-y-6">
@@ -200,11 +211,15 @@ export const PlanDetailView = ({ plan, onUpgrade }) => {
         {/* Plan Details */}
         <div className="p-6 sm:p-8 space-y-6">
           {/* Usage Progress */}
-          <div className="bg-gray-50 rounded-lg p-5">
+          <div
+            className="bg-gray-50 rounded-lg p-5 cursor-pointer hover:bg-gray-100 transition-colors"
+            onClick={handleViewCreditHistory}
+          >
             <div className="flex items-center justify-between mb-3">
               <div className="flex items-center gap-2">
                 <Zap className="h-5 w-5 text-yellow-500" />
                 <span className="text-sm font-semibold text-gray-700">Credit Usage</span>
+                <ChevronRight className="h-4 w-4 text-gray-400" />
               </div>
               <span className="text-sm font-medium text-gray-900">{usagePercentage}%</span>
             </div>
@@ -216,6 +231,9 @@ export const PlanDetailView = ({ plan, onUpgrade }) => {
             </div>
             <p className="text-xs text-gray-500">
               {usedCredits} of {totalCredits} {unit} used
+            </p>
+            <p className="text-xs text-indigo-600 mt-2 hover:underline">
+              Click to view consumption history
             </p>
           </div>
 

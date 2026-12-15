@@ -72,6 +72,9 @@ const Subscription = lazy(() =>
 const ViewSubscription = lazy(() =>
   import("./page/vendor/subscription/ViewSubscription")
 );
+const CreditConsumptionHistory = lazy(() =>
+  import("./page/vendor/subscription/CreditConsumptionHistory")
+);
 const Profile = lazy(() => import("./page/vendor/Profile"));
 const ResultManagement = lazy(() =>
   import("./page/vendor/result/ResultManagement")
@@ -297,6 +300,10 @@ function App() {
                     <Route
                       path="subscription/view"
                       element={<ViewSubscription />}
+                    />
+                    <Route
+                      path="credit-consumption-history"
+                      element={<CreditConsumptionHistory />}
                     />
                     <Route path="profile" element={<Profile />} />
                     <Route

@@ -528,12 +528,10 @@ const RoleManagement = () => {
         </div>
 
         {/* TABLE */}
-        <div className="bg-white rounded-lg shadow">
-          <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-gray-300">
+        <div className="bg-white rounded-lg shadow overflow-x-auto">
+          <table className="min-w-[900px] divide-y divide-gray-300">
               <thead className="bg-gray-100">
                 <tr>
-
                   <th className="px-3 sm:px-6 py-3 text-left text-xs sm:text-sm font-medium text-gray-500 whitespace-nowrap">
                     Name
                   </th>
@@ -577,24 +575,16 @@ const RoleManagement = () => {
                       key={u.id}
                       className={`text-xs sm:text-sm text-gray-600 ${index % 2 === 0 ? 'bg-gray-50' : ''}`}
                     >
-                      <td className="px-3 sm:px-6 py-4" title={u?.name?.length > 20 ? u.name : undefined}>
-                        {u?.name
-                          ? u.name.length > 20
-                            ? `${u.name.slice(0, 20)}...`
-                            : u.name
-                          : "-"}
+                      <td className="px-3 sm:px-6 py-4 whitespace-nowrap">
+                        {u?.name || "-"}
                       </td>
 
-                      <td className="px-3 sm:px-6 py-2" title={u?.email?.length > 20 ? u.email : undefined}>
-                        {u?.email
-                          ? u.email.length > 20
-                            ? `${u.email.slice(0, 20)}...`
-                            : u.email
-                          : "-"}
+                      <td className="px-3 sm:px-6 py-2 whitespace-nowrap">
+                        {u?.email || "-"}
                       </td>
 
-                      <td className="px-3 sm:px-6 py-4">{u.country}</td>
-                      <td className="px-3 sm:px-6 py-4">
+                      <td className="px-3 sm:px-6 py-4 whitespace-nowrap">{u.country}</td>
+                      <td className="px-3 sm:px-6 py-4 whitespace-nowrap">
                         <span
                           className={`inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold
       ${u.active
@@ -609,15 +599,15 @@ const RoleManagement = () => {
                           {u.active ? 'Active' : 'Inactive'}
                         </span>
                       </td>
-                      <td className="px-3 sm:px-6 py-4">
+                      <td className="px-3 sm:px-6 py-4 whitespace-nowrap">
                         {u?.phone??"-"}
                       </td>
 
-                      <td className="px-3 sm:px-6 py-4">
+                      <td className="px-3 sm:px-6 py-4 whitespace-nowrap">
                         {u?.sub_vendor_address??"-"}
                       </td>
 
-                      <td className="px-3 sm:px-6 py-4 relative text-right">
+                      <td className="px-3 sm:px-6 py-4 relative text-right whitespace-nowrap">
                         {/* Three Dots Button */}
                         <button
                           onClick={(e) => {
@@ -759,19 +749,16 @@ const RoleManagement = () => {
               </div>
             </div>
           )}
-        </div>
-      </div>
 
-      {
-        editing && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4">
-            {/* Overlay */}
-            <div
-              className="absolute inset-0 bg-black opacity-50"
-              onClick={handleClose}
-            ></div>
+          {editing && (
+            <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4">
+              {/* Overlay */}
+              <div
+                className="absolute inset-0 bg-black opacity-50"
+                onClick={handleClose}
+              ></div>
 
-            {/* Modal Content */}
+              {/* Modal Content */}
             <div className="relative w-full max-w-xl overflow-y-auto max-h-[80vh] md:max-h-[90vh] p-4 sm:p-6 bg-white rounded-lg shadow-lg">
               <h2 className="mb-2 text-base sm:text-lg font-semibold">Add Employee</h2>
               <hr className=" text-gray-300 mb-4" />
@@ -1291,7 +1278,8 @@ const RoleManagement = () => {
           </PortalModal>
         )
       }
-    </div >
+    </div>
+  </div>
   )
 }
 

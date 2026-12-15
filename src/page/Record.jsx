@@ -1,4 +1,4 @@
-import { useRef, useCallback } from 'react';
+import { useRef, useCallback, useState, useEffect } from 'react';
 
 export function useMediaStream() {
   const mediaStreamRef = useRef(null);
@@ -337,17 +337,16 @@ export function useRecorder({ mediaStreamRef, onRecordingStop }) {
 // File: RecordInterviewPage.jsx
 // Redesigned UI. Hooks (useMediaStream, useMicTest, useSpeechToText, useRecorder) are unchanged —
 // move them to their own file and import them below (don't forget `import { useRef, useState, useCallback, useEffect } from 'react'` there).
-import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useLocation, useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import Header from './Header';
-import { useUploadTestMutation } from '../redux/services/userApi';
+import { useUploadTestMutation, usePreTestVerificationMutation, useReportViolationMutation } from '../redux/services/userApi';
 // import { useMediaStream, useMicTest, useSpeechToText, useRecorder } from '../hooks/useInterview';
 // File: RecordInterviewPage.jsx
 const MAX_SECONDS = 120;
 const WARN_SECONDS = 10;
-const STEPS = ['Instructions', 'Device check', 'Record', 'Review'];
+const STEPS = ['Instructions', 'Device check', 'Photo verification', 'Record', 'Review'];
 
 const fmt = (s) => {
   const t = Math.max(0, Math.ceil(s));
@@ -417,6 +416,11 @@ export default function RecordInterviewPage() {
   const canvasRef = useRef(null);
   const localVideoRef = useRef(null);
   const reviewVideoRef = useRef(null);
+  const snapshotCanvasRef = useRef(null);
+  const tourButtonRef = useRef(null);
+  const [capturedImage, setCapturedImage] = useState(null);
+  const [snapshotCaptured, setSnapshotCaptured] = useState(false);
+  const [isCapturing, setIsCapturing] = useState(false);
 
   // Attach the live stream whenever a preview <video> mounts. The device-check and record steps use
   // different <video> elements, so a plain ref + effect can run before the new element exists.
@@ -430,10 +434,12 @@ export default function RecordInterviewPage() {
   }, [mediaStreamRef]);
 
   const [uploadTest, { isLoading }] = useUploadTestMutation();
+  const [preTestVerification, { isLoading: isVerifying }] = usePreTestVerificationMutation();
+  const [reportViolation] = useReportViolationMutation();
   const { micTestActive, micTestPassed, micLevelRef, startMicTest, stopMicTest } = useMicTest({ mediaStreamRef, canvasRef });
   const { transcript, interim, startRecognition, stopRecognition, setTranscript, resetTranscript } = useSpeechToText();
 
-  const [step, setStep] = useState(0); // 0 instructions, 1 device check, 2 record, 3 review
+  const [step, setStep] = useState(0); // 0 instructions, 1 device check, 2 photo verification, 3 record, 4 review
   const [cameraState, setCameraState] = useState('idle'); // idle | loading | live | error
   const [deviceError, setDeviceError] = useState('');
   const [devices, setDevices] = useState({ cams: [], mics: [] });
@@ -445,6 +451,8 @@ export default function RecordInterviewPage() {
   const [recordedSeconds, setRecordedSeconds] = useState(0);
   const [confirmRetake, setConfirmRetake] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [tabSwitchCount, setTabSwitchCount] = useState(0);
+  const [showTourGuide, setShowTourGuide] = useState(false);
 
   const elapsedRef = useRef(0);
   const startedAtRef = useRef(null); // performance.now() of current running segment
@@ -520,10 +528,23 @@ export default function RecordInterviewPage() {
     });
   };
 
-  // open devices when entering the check or record step (stream is released after recording)
+  // Show tour guide on first visit
   useEffect(() => {
-    if ((step === 1 || step === 2) && !mediaStreamRef.current) attachStream();
-    else if (step === 1 || step === 2) setCameraState('live');
+    const hasSeenTour = localStorage.getItem('recordTourSeen');
+    if (!hasSeenTour) {
+      setShowTourGuide(true);
+    }
+  }, []);
+
+  const dismissTourGuide = () => {
+    setShowTourGuide(false);
+    localStorage.setItem('recordTourSeen', 'true');
+  };
+
+  // open devices when entering the check, snapshot, or record step (stream is released after recording)
+  useEffect(() => {
+    if ((step === 1 || step === 2 || step === 3) && !mediaStreamRef.current) attachStream();
+    else if (step === 1 || step === 2 || step === 3) setCameraState('live');
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [step]);
 
@@ -541,6 +562,45 @@ export default function RecordInterviewPage() {
     } catch {
       setDeviceError('We could not start the microphone test. Check that your microphone is allowed and not muted.');
     }
+  };
+
+  const captureSnapshot = () => {
+    const video = localVideoRef.current;
+    const canvas = snapshotCanvasRef.current;
+    if (!video || !canvas) return;
+
+    setIsCapturing(true);
+
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+    canvas.toBlob(async (blob) => {
+      if (blob) {
+        const formData = new FormData();
+        formData.append('file', blob, 'snapshot.png');
+        try {
+          const result = await preTestVerification(formData);
+          if (result?.error) {
+            toast.error(result?.error?.data?.detail ?? 'Photo verification failed. Please try again.');
+            if(result?.error?.status=="401"){
+              navigate('/unauthorized')
+            }
+          } else {
+            setCapturedImage(URL.createObjectURL(blob));
+            setSnapshotCaptured(true);
+            toast.success('Photo verified successfully!');
+          }
+        } catch (err) {
+          // toast.error('Photo verification failed. Please try again.');
+        } finally {
+          setIsCapturing(false);
+        }
+      } else {
+        setIsCapturing(false);
+      }
+    }, 'image/png');
   };
 
   /* ----- timer: derived from real elapsed time, not decrements ----- */
@@ -569,12 +629,22 @@ export default function RecordInterviewPage() {
       if (!mediaStreamRef.current) await attachStream();
       setTranscript(''); resetTranscript();
       bankedRef.current = 0; elapsedRef.current = 0; setElapsed(0);
+      setTabSwitchCount(0); // Reset tab switch count on new recording
       await startRecording();
       startRecognition();
       runTick();
     } catch {
       toast.error('Recording is not supported in this browser. Please use Google Chrome.');
     }
+  };
+
+  const goToRecording = () => {
+    if (!snapshotCaptured) {
+      toast.error('Please capture your photo first before proceeding.');
+      return;
+    }
+    setIsCapturing(false);
+    goTo(3);
   };
 
   const stopRecordingFlow = (auto = false) => {
@@ -586,7 +656,7 @@ export default function RecordInterviewPage() {
     stopMicTest();
     stopAllTracks();
     if (auto) toast('Time is up — your recording was stopped automatically.', { icon: '⏱️' });
-    setStep(3);
+    setStep(4);
   };
   stopFlowRef.current = stopRecordingFlow;
 
@@ -599,8 +669,9 @@ export default function RecordInterviewPage() {
     setVideoURL(null);
     setTranscript(''); resetTranscript();
     bankedRef.current = 0; elapsedRef.current = 0; setElapsed(0); setRecordedSeconds(0);
+    setTabSwitchCount(0); // Reset tab switch count on retake
     setConfirmRetake(false);
-    setStep(2);
+    setStep(3);
   };
 
   const uploadVideo = async () => {
@@ -631,8 +702,44 @@ export default function RecordInterviewPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     []);
 
-  const goTo = (n) => { if (n !== 1 && n !== 2) stopMicTest(); setStep(n); };
+  const goTo = (n) => { if (n !== 1 && n !== 2 && n !== 3) stopMicTest(); setStep(n); };
   const hasTranscript = Boolean(transcript?.trim());
+
+  // Tab switch detection - only active during recording step
+  useEffect(() => {
+    const handleVisibilityChange = async () => {
+      if (document.hidden && step === 3 && recording) {
+        const newCount = tabSwitchCount + 1;
+        setTabSwitchCount(newCount);
+
+        try {
+          await reportViolation({
+            violation_type: 'tab_switch',
+            detail: 'Candidate switched browser tab'
+          });
+          toast(`⚠ Tab switch detected — violation recorded (${newCount}/3)`, { icon: '⚠️' });
+        } catch (err) {
+          console.error('Failed to report violation:', err);
+        }
+
+        if (newCount >= 3) {
+          // Auto-submit and redirect to cheating page
+          stopRecordingFlow(true);
+          stopAllTracks();
+          navigate('/cheating');
+        }
+      }
+    };
+
+    if (step === 3) {
+      document.addEventListener('visibilitychange', handleVisibilityChange);
+    }
+
+    return () => {
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [step, recording, tabSwitchCount, reportViolation, navigate]);
 
   /* ---------- steps ---------- */
 
@@ -660,6 +767,7 @@ export default function RecordInterviewPage() {
             <li>Place the camera at eye level and keep your face visible</li>
             <li>Use a headset or external microphone if you have one</li>
             <li>Use Google Chrome</li>
+            <li>Capture a photo of yourself before starting the test</li>
           </ul>
         </div>
       </div>
@@ -668,8 +776,12 @@ export default function RecordInterviewPage() {
         The recording stops automatically at 2:00. You can pause, and you can review and retake before you submit.
       </div>
 
+      <div className="mt-4 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-900">
+        <strong>⚠️ Important:</strong> Do not switch browser tabs during recording. Tab switching will be tracked, and 3 violations will result in automatic disqualification.
+      </div>
+
       <div className="mt-8 flex justify-end">
-        <PrimaryButton onClick={() => goTo(1)} className="w-full sm:w-auto">Check my camera and microphone</PrimaryButton>
+        <PrimaryButton ref={tourButtonRef} onClick={() => goTo(1)} className="w-full sm:w-auto">Check my camera and microphone</PrimaryButton>
       </div>
     </Card>
   );
@@ -750,9 +862,88 @@ export default function RecordInterviewPage() {
             </SecondaryButton>
           )}
           <PrimaryButton className="w-full" disabled={!deviceReady} onClick={() => goTo(2)}>
-            Continue to recording
+            Continue to Test
           </PrimaryButton>
           {!deviceReady && <p className="text-xs text-center text-slate-500">Camera on and a passed microphone test are required to continue.</p>}
+        </div>
+      </Card>
+    </div>
+  );
+
+  const PhotoVerification = (
+    <div className="grid gap-6 lg:grid-cols-5">
+      <Card className="lg:col-span-3 p-4 sm:p-6">
+        <div className="relative aspect-video rounded-xl overflow-hidden bg-slate-900">
+          <video ref={setLocalVideo} autoPlay muted playsInline className="w-full h-full object-cover" />
+          {cameraState !== 'live' && (
+            <div className="absolute inset-0 grid place-items-center p-6 text-center text-slate-200 text-sm">
+              {cameraState === 'loading' && 'Opening your camera…'}
+              {cameraState === 'idle' && 'Waiting for camera access…'}
+              {cameraState === 'error' && (
+                <div className="max-w-sm">
+                  <p>{deviceError}</p>
+                  <button onClick={() => attachStream()} className="mt-4 px-4 py-2 rounded-lg bg-white text-slate-900 font-semibold text-sm">
+                    Try again
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
+          {capturedImage && (
+            <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
+              <img src={capturedImage} alt="Captured" className="w-full h-full object-contain" />
+            </div>
+          )}
+        </div>
+        <canvas ref={snapshotCanvasRef} className="hidden" />
+      </Card>
+
+      <Card className="lg:col-span-2 p-5 sm:p-6 flex flex-col">
+        <h2 className="text-lg font-semibold text-slate-900">Photo Verification</h2>
+        <p className="mt-2 text-sm text-slate-600">
+          Please take a photo of yourself before starting the test. Make sure your face is clearly visible.
+        </p>
+
+        <div className="mt-auto pt-6 space-y-3">
+          {!snapshotCaptured ? (
+            <PrimaryButton
+              className="w-full"
+              disabled={cameraState !== 'live' || isCapturing}
+              onClick={captureSnapshot}
+            >
+              {isCapturing ? (
+                <span className="flex justify-center items-center">
+                  <svg className="animate-spin h-4 w-4 mr-2 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                  </svg>
+                  Capturing...
+                </span>
+              ) : 'Capture Photo'}
+            </PrimaryButton>
+          ) : (
+            <>
+              <div className="rounded-lg bg-green-50 border border-green-200 p-4 text-sm text-green-800">
+                ✓ Photo verified successfully
+              </div>
+              <PrimaryButton className="w-full" onClick={goToRecording}>
+                Continue to Test
+              </PrimaryButton>
+              <SecondaryButton
+                className="w-full"
+                onClick={() => {
+                  setCapturedImage(null);
+                  setSnapshotCaptured(false);
+                  setIsCapturing(false);
+                }}
+              >
+                Retake photo
+              </SecondaryButton>
+            </>
+          )}
+          <SecondaryButton className="w-full" onClick={() => goTo(1)}>
+            Back to device check
+          </SecondaryButton>
         </div>
       </Card>
     </div>
@@ -790,6 +981,14 @@ export default function RecordInterviewPage() {
             />
           </div>
 
+          {tabSwitchCount > 0 && (
+            <span className={`px-2.5 py-0.5 rounded-lg text-xs font-semibold tabular-nums ${
+              tabSwitchCount >= 2 ? 'bg-red-100 text-red-800' : 'bg-amber-100 text-amber-800'
+            }`}>
+              Tab switches: {tabSwitchCount}/3
+            </span>
+          )}
+
           {warn && <span className="text-xs sm:text-sm font-medium text-amber-700" role="status">Under 10 seconds left — wrap up.</span>}
         </div>
       </Card>
@@ -815,7 +1014,7 @@ export default function RecordInterviewPage() {
                 <PrimaryButton className="flex-1" disabled={cameraState !== 'live'} onClick={startRecordingFlow}>
                   Start recording
                 </PrimaryButton>
-                <SecondaryButton onClick={() => goTo(1)}>Back to device check</SecondaryButton>
+                <SecondaryButton onClick={() => goTo(2)}>Back to photo verification</SecondaryButton>
               </>
             ) : (
               <>
@@ -920,8 +1119,9 @@ export default function RecordInterviewPage() {
             <motion.div key={step} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }}>
               {step === 0 && Instructions}
               {step === 1 && DeviceCheck}
-              {step === 2 && Record}
-              {step === 3 && Review}
+              {step === 2 && PhotoVerification}
+              {step === 3 && Record}
+              {step === 4 && Review}
             </motion.div>
           </AnimatePresence>
         </div>
@@ -935,6 +1135,42 @@ export default function RecordInterviewPage() {
             <div className="mt-6 flex flex-col-reverse sm:flex-row sm:justify-end gap-3">
               <SecondaryButton onClick={() => setConfirmRetake(false)}>Keep recording</SecondaryButton>
               <button onClick={doRetake} className="px-5 py-3 rounded-xl bg-red-600 text-white text-sm font-semibold hover:bg-red-700">Discard and retake</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {showTourGuide && step === 0 && (
+        <div className="fixed inset-0 z-50 bg-black/40 p-4">
+          <div className="relative h-full max-w-6xl mx-auto">
+            {/* Arrow pointing to button */}
+            <div className="absolute bottom-24 right-4 sm:right-0 sm:bottom-28 transform translate-y-4">
+              <svg className="w-8 h-8 text-indigo-600" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M12 4l-8 8h5v8h6v-8h5z" />
+              </svg>
+            </div>
+
+            {/* Tour guide tooltip */}
+            <div className="absolute bottom-32 right-4 sm:right-0 sm:bottom-36 max-w-xs sm:max-w-sm">
+              <div className="bg-white rounded-2xl shadow-2xl p-5 border-2 border-indigo-500">
+                <div className="flex items-start gap-3">
+                  <div className="w-10 h-10 rounded-full bg-indigo-100 flex items-center justify-center shrink-0">
+                    <span className="text-xl">👋</span>
+                  </div>
+                  <div className="flex-1">
+                    <h3 className="font-bold text-slate-900 text-lg">Welcome!</h3>
+                    <p className="mt-2 text-sm text-slate-600">
+                      Let's get started by checking your camera and microphone. Click the button below to begin.
+                    </p>
+                    <button
+                      onClick={dismissTourGuide}
+                      className="mt-4 w-full px-4 py-2 bg-indigo-600 text-white rounded-lg text-sm font-semibold hover:bg-indigo-700 transition-colors"
+                    >
+                      Got it, let's start!
+                    </button>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </div>

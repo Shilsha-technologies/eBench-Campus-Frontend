@@ -476,6 +476,20 @@ export const vendorApi = api.injectEndpoints({
       }),
       providesTags: (result, error, levelId) => [{ type: "Difficulties", id: levelId }],
     }),
+    getCreditConsumptionHistory: builder.query({
+      query: ({ subscriptionId, limit = 20, offset = 0 }) => ({
+        url: `/vendor/credit_consumption_history`,
+        method: "GET",
+        params: {
+          subscription_id: subscriptionId,
+          limit,
+          offset,
+        },
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem('token')}`
+        }
+      }),
+    }),
   }),
 });
 
@@ -523,5 +537,6 @@ export const {
   useGetCandidateOwnerDropdownQuery,
   useGetLevelsQuery,
   useGetDifficultiesByLevelQuery,
-  useLazyGetImportStatusQuery
+  useLazyGetImportStatusQuery,
+  useGetCreditConsumptionHistoryQuery
 } = vendorApi;

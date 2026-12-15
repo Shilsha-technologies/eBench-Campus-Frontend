@@ -387,6 +387,20 @@ export default function CandidateDetailsPage() {
                         </div>
                       }
 
+                  {
+                    test?.auto_submitted && (
+                      <div className="flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] mt-3"
+                        style={{
+                          backgroundColor: "#FBF3E1",
+                          color: "#B8860B",
+                        }}
+                      >
+                        <AlertTriangle className="h-3 w-3" />
+                        <span>Cheating detected- AutoSubmit Test: Tab switch limit exceeded (3)</span>
+                      </div>
+                    )
+                  }
+
                   {/* Performance Metrics */}
                   {test.successful && (
                     <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 mt-4 pt-4 border-t border-gray-200">
@@ -620,16 +634,16 @@ export default function CandidateDetailsPage() {
               </div>
             </div>
 
-            <div className="bg-gray-50 rounded-lg p-4 hover:bg-gray-100 transition-colors">
+            {/* <div className="bg-gray-50 rounded-lg p-4 hover:bg-gray-100 transition-colors">
               <label className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Email Status</label>
               <div className="mt-3">
                 <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-blue-100 text-blue-800">
                   {candidate.mail_status?.replace('_', ' ') || 'Not sent'}
                 </span>
               </div>
-            </div>
+            </div> */}
 
-            <div className="bg-gray-50 rounded-lg p-4 hover:bg-gray-100 transition-colors">
+            {/* <div className="bg-gray-50 rounded-lg p-4 hover:bg-gray-100 transition-colors">
               <label className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Account Created</label>
               <div className="mt-3">
                 <span className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-semibold ${candidate.is_account_created ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'
@@ -637,7 +651,7 @@ export default function CandidateDetailsPage() {
                   {candidate.is_account_created ? 'Created' : 'Pending'}
                 </span>
               </div>
-            </div>
+            </div> */}
 
             <div className="bg-gray-50 rounded-lg p-4 hover:bg-gray-100 transition-colors">
               <label className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Verification Status</label>
@@ -653,7 +667,7 @@ export default function CandidateDetailsPage() {
                 </span>
               </div>
             </div>
-
+{/* 
             <div className="bg-gray-50 rounded-lg p-4 hover:bg-gray-100 transition-colors">
               <label className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Test Link Expires</label>
               <p className="text-sm font-medium text-gray-900 mt-3">
@@ -668,7 +682,7 @@ export default function CandidateDetailsPage() {
                   'N/A'
                 }
               </p>
-            </div>
+            </div> */}
 
             <div className="bg-gray-50 rounded-lg p-4 hover:bg-gray-100 transition-colors">
               <label className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Test Link Sent</label>

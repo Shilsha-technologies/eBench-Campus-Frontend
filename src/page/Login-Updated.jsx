@@ -671,14 +671,14 @@ export default function CreateAccount() {
               </button>
 
               {/* ── Divider ── */}
-              <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: "clamp(10px, 2vw, 16px)" }}>
+              {/* <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: "clamp(10px, 2vw, 16px)" }}>
                 <div style={{ flex: 1, height: 1, background: "#E2EDF8" }} />
                 <span style={{ fontSize: "clamp(11px, 1.3vw, 12px)", color: "#94B8D8", whiteSpace: "nowrap" }}>or continue with</span>
                 <div style={{ flex: 1, height: 1, background: "#E2EDF8" }} />
-              </div>
+              </div> */}
 
               {/* ── Social buttons ── */}
-              <div style={{ display: "flex", gap: "clamp(8px, 1.5vw, 12px)" }}>
+              {/* <div style={{ display: "flex", gap: "clamp(8px, 1.5vw, 12px)" }}>
                 {["Google", "LinkedIn"].map((s) => (
                   <button
                     key={s}
@@ -710,7 +710,7 @@ export default function CreateAccount() {
                     {s}
                   </button>
                 ))}
-              </div>
+              </div> */}
             </form>
 
             {/* Geolocation Modal */}

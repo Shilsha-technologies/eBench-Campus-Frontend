@@ -123,6 +123,13 @@ export const userApi = api.injectEndpoints({
         body: data,
       }),
     }),
+    preTestVerification: builder.mutation({
+      query: (data) => ({
+        url: '/candidate/pre_test_verification',
+        method: 'POST',
+        body: data,
+      }),
+    }),
   }),
 });
 
@@ -143,5 +150,6 @@ export const {
   useRunCodingMutation,
   useLazyRunCodingStatusQuery,
   useUploadTestMutation,
-  useReportViolationMutation
+  useReportViolationMutation,
+  usePreTestVerificationMutation
 } = userApi;
