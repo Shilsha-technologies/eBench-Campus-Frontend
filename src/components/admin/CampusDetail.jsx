@@ -136,7 +136,10 @@ function OverviewTab({ vendor }) {
             </div>
           </div>
         </div>
+      </div>
 
+      {/* Right column */}
+      <div className="space-y-4 sm:space-y-6">
         <div className="bg-white border border-green-100/15 rounded-2xl overflow-hidden" style={{
           boxShadow: "0 8px 32px rgba(0,0,0,.08), 0 0 0 1px rgba(255,255,255,.5) inset"
         }}>
@@ -152,27 +155,6 @@ function OverviewTab({ vendor }) {
               <InfoRow label="Disabled" value={<Badge variant={vendor.is_disabled ? "danger" : "neutral"}>{vendor.is_disabled ? "Yes" : "No"}</Badge>} />
               <InfoRow label="Joined" value={formatDate(vendor.created_at)} />
               <InfoRow label="Last login" value={formatDate(vendor.last_login)} />
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Right column */}
-      <div className="space-y-4 sm:space-y-6">
-        <div className="bg-white border border-green-100/15 rounded-2xl overflow-hidden" style={{
-          boxShadow: "0 8px 32px rgba(0,0,0,.08), 0 0 0 1px rgba(255,255,255,.5) inset"
-        }}>
-          <div className="h-1.5 bg-gradient-to-r from-green-500 via-green-600 to-emerald-500 w-full"></div>
-          <div className="p-4 sm:p-5">
-            <h3 className="text-sm font-bold text-gray-800 mb-2">Departments</h3>
-            <div className="divide-y divide-gray-100">
-              {vendor.departmentStats?.map(([name, count, color]) => (
-                <div key={name} className="flex items-center gap-3 py-2.5 text-sm">
-                  <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ background: color }} />
-                  <span className="flex-1 text-gray-700 truncate">{name}</span>
-                  <span className="font-semibold text-gray-800 shrink-0">{count}</span>
-                </div>
-              ))}
             </div>
           </div>
         </div>
@@ -497,32 +479,32 @@ export default function VendorDetailPage() {
           <div className="h-1.5 bg-gradient-to-r from-green-500 via-green-600 to-emerald-500 w-full"></div>
 
           {/* Header row */}
-         <div className="flex flex-wrap items-center gap-3 sm:gap-4 px-4 sm:px-6 py-4 sm:py-5 border-b border-green-50">
-  {/* Avatar — always shrink-0 so it never collapses */}
-  <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-green-200 text-green-700 flex items-center justify-center text-lg sm:text-xl font-bold shrink-0">
-    {getInitials(vendor?.name)}
-  </div>
+          <div className="flex flex-wrap items-center gap-3 sm:gap-4 px-4 sm:px-6 py-4 sm:py-5 border-b border-green-50">
+            {/* Avatar — always shrink-0 so it never collapses */}
+            <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-green-200 text-green-700 flex items-center justify-center text-lg sm:text-xl font-bold shrink-0">
+              {getInitials(vendor?.name)}
+            </div>
 
-  {/* Name / subtitle — grows, wraps fully, no truncation */}
-  <div className="flex-1 min-w-0">
-    <h1
-      className="text-base sm:text-lg font-bold text-gray-900 break-words leading-snug"
-      title={vendor?.name}
-    >
-      {vendor?.name || "-"}
-    </h1>
-    <p className="text-xs sm:text-sm text-gray-500 mt-0.5 break-words">
-      {vendor.university} · {vendor.city}, {vendor.state}
-    </p>
-  </div>
+            {/* Name / subtitle — grows, wraps fully, no truncation */}
+            <div className="flex-1 min-w-0">
+              <h1
+                className="text-base sm:text-lg font-bold text-gray-900 break-words leading-snug"
+                title={vendor?.name}
+              >
+                {vendor?.name || "-"}
+              </h1>
+              <p className="text-xs sm:text-sm text-gray-500 mt-0.5 break-words">
+                {vendor.university} · {vendor.city}, {vendor.state}
+              </p>
+            </div>
 
-  {/* Badges — full-width row on mobile, inline on sm+ */}
-  <div className="flex items-center gap-2 flex-wrap w-full sm:w-auto">
-    {vendor.is_verified && <Badge variant="success">Verified</Badge>}
-    {vendor.is_subscribed && <Badge variant="info">Subscribed</Badge>}
-    {vendor.is_disabled && <Badge variant="danger">Disabled</Badge>}
-  </div>
-</div>
+            {/* Badges — full-width row on mobile, inline on sm+ */}
+            <div className="flex items-center gap-2 flex-wrap w-full sm:w-auto">
+              {vendor.is_verified && <Badge variant="success">Verified</Badge>}
+              {vendor.is_subscribed && <Badge variant="info">Subscribed</Badge>}
+              {vendor.is_disabled && <Badge variant="danger">Disabled</Badge>}
+            </div>
+          </div>
 
           {/* Stats grid — avoid broken divide borders on small screens */}
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-px bg-green-50">

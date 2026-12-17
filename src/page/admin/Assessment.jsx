@@ -147,14 +147,23 @@ const ConfirmDialog = ({ open, title, body, onConfirm, onCancel, loading = false
 
 // ─── Difficulty Edit Modal ────────────────────────────────────────────────────
 
-const DiffModal = ({ diff, levelNum, onSave, onClose, isSaving }) => {
+const DiffModal = ({ diff, levelNum, levelName, onSave, onClose, isSaving }) => {
+  const isNonTechnical = levelName === "Non-technical";
+
   const [d, setD] = useState({
     ...diff,
     time: diff?._id ? diff?.timeLimit : diff?.time,
-    mcq_count: diff?.mcqCount ?? 0,
-    coding_count: diff?.codingCount ?? 0,
-    scenario_count: diff?.scenarioCount ?? 0,
-    questions: (diff?.mcq_count ?? 0) + (diff?.coding_count ?? 0) + (diff?.scenario_count ?? 0),
+    // Technical fields
+    mcq_count: diff?.mcqCount ?? diff?.mcq_count ?? 0,
+    coding_count: diff?.codingCount ?? diff?.coding_count ?? 0,
+    scenario_count: diff?.scenarioCount ?? diff?.scenario_count ?? 0,
+    // Non-technical fields (check both camelCase and snake_case from API)
+    objective_count: diff?.objectiveCount ?? diff?.objective_count ?? 0,
+    aptitude_numerical_count: diff?.aptitudeNumericalCount ?? diff?.aptitude_numerical_count ?? 0,
+    logical_reasoning_count: diff?.logicalReasoningCount ?? diff?.logical_reasoning_count ?? 0,
+    scenario_case_count: diff?.scenarioCaseCount ?? diff?.scenario_case_count ?? 0,
+    descriptive_count: diff?.descriptiveCount ?? diff?.descriptive_count ?? 0,
+    // Common fields
     randomize: diff?._id ? diff?.randomizeQuestions : diff?.randomize,
     negativeMarking: diff?._id ? diff?.negativeMarking : diff?.negativeMarking,
     sectionTimer: diff?._id ? diff?.sectionTimer : diff?.sectionTimer,
@@ -163,12 +172,14 @@ const DiffModal = ({ diff, levelNum, onSave, onClose, isSaving }) => {
   const m = DIFF_META[d.label] || DIFF_META["Easy"];
   const set = (key, val) => setD(prev => ({ ...prev, [key]: val }));
 
-  const totalQ = (d.mcq_count ?? 0) + (d.coding_count ?? 0) + (d.scenario_count ?? 0);
+  const totalQ = isNonTechnical
+    ? (d.objective_count ?? 0) + (d.aptitude_numerical_count ?? 0) + (d.logical_reasoning_count ?? 0) + (d.scenario_case_count ?? 0) + (d.descriptive_count ?? 0)
+    : (d.mcq_count ?? 0) + (d.coding_count ?? 0) + (d.scenario_count ?? 0);
 
   console.log("d", d);
   console.log("dif", diff);
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4">
+    <div className="fixed inset-0 z-100 flex items-center justify-center p-3 sm:p-4">
       <div className="absolute inset-0 bg-slate-900/50 backdrop-blur-sm" onClick={onClose} />
       <div className="relative z-10 w-full max-w-xl bg-white rounded-3xl shadow-2xl flex flex-col max-h-[75vh] sm:max-h-[90vh]">
 
@@ -178,7 +189,7 @@ const DiffModal = ({ diff, levelNum, onSave, onClose, isSaving }) => {
             <div className={`w-3 h-3 rounded-full shrink-0 ${m.dot}`} />
             <div className="min-w-0">
               <h2 className="font-bold text-slate-900 text-sm sm:text-base truncate">{diff?._id ? 'Edit' : 'Add'} {d.label} Difficulty</h2>
-              <p className="text-xs text-slate-500 mt-0.5">Level {levelNum} — {LEVEL_ICONS[levelNum]} Configure assessment rules</p>
+              <p className="text-xs text-slate-500 mt-0.5">{levelName} — Configure assessment rules</p>
             </div>
           </div>
           <button onClick={onClose} className="w-8 h-8 flex items-center justify-center rounded-xl hover:bg-white/80 text-slate-400 transition-colors shrink-0">✕</button>
@@ -196,30 +207,44 @@ const DiffModal = ({ diff, levelNum, onSave, onClose, isSaving }) => {
               </select>
             </div>
           )}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
-            <SliderField label="MCQ Questions" min={0} max={60} step={1} value={d.mcq_count} onChange={v => set("mcq_count", v)} color="green" />
-            <SliderField label="Coding Questions" min={0} max={60} step={1} value={d.coding_count} onChange={v => set("coding_count", v)} color="blue" />
-            <SliderField label="Scenario Questions" min={0} max={60} step={1} value={d.scenario_count} onChange={v => set("scenario_count", v)} color="purple" />
-            <SliderField label="Time Limit" min={5} max={120} step={5} value={d.time} onChange={v => set("time", v)} unit=" min" color="sky" />
-          </div>
+
+          {isNonTechnical ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
+              <SliderField label="Objective Questions" min={0} max={60} step={1} value={d.objective_count} onChange={v => set("objective_count", v)} color="green" />
+              <SliderField label="Aptitude Numerical" min={0} max={60} step={1} value={d.aptitude_numerical_count} onChange={v => set("aptitude_numerical_count", v)} color="blue" />
+              <SliderField label="Logical Reasoning" min={0} max={60} step={1} value={d.logical_reasoning_count} onChange={v => set("logical_reasoning_count", v)} color="purple" />
+              <SliderField label="Scenario Case" min={0} max={60} step={1} value={d.scenario_case_count} onChange={v => set("scenario_case_count", v)} color="amber" />
+              <SliderField label="Descriptive" min={0} max={60} step={1} value={d.descriptive_count} onChange={v => set("descriptive_count", v)} color="rose" />
+              <SliderField label="Time Limit" min={5} max={120} step={5} value={d.time} onChange={v => set("time", v)} unit=" min" color="sky" />
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
+              <SliderField label="MCQ Questions" min={0} max={60} step={1} value={d.mcq_count} onChange={v => set("mcq_count", v)} color="green" />
+              <SliderField label="Coding Questions" min={0} max={60} step={1} value={d.coding_count} onChange={v => set("coding_count", v)} color="blue" />
+              <SliderField label="Scenario Questions" min={0} max={60} step={1} value={d.scenario_count} onChange={v => set("scenario_count", v)} color="purple" />
+              <SliderField label="Time Limit" min={5} max={120} step={5} value={d.time} onChange={v => set("time", v)} unit=" min" color="sky" />
+            </div>
+          )}
 
           <div className="bg-slate-50 rounded-2xl px-3 sm:px-4">
             <ToggleRow label="Randomize Questions" sub="Shuffle order for each candidate" checked={d.randomize} onChange={v => set("randomize", v)} />
             <ToggleRow label="Negative Marking" sub="−0.25 per wrong answer" checked={d.negativeMarking} onChange={v => set("negativeMarking", v)} />
             <ToggleRow label="Section-wise Timer" sub="Each topic gets its own countdown" checked={d.sectionTimer} onChange={v => set("sectionTimer", v)} />
-            <ToggleRow
-              label="Include Coding Round"
-              sub="Add a live coding problem at the end"
-              checked={d.codingRound}
-              onChange={v => set("codingRound", v)}
-            />
+            {!isNonTechnical && (
+              <ToggleRow
+                label="Include Coding Round"
+                sub="Add a live coding problem at the end"
+                checked={d.codingRound}
+                onChange={v => set("codingRound", v)}
+              />
+            )}
           </div>
 
           {/* Summary */}
           <div className={`rounded-2xl border border-gray-200 ${m.ring} ${m.bg} p-3 sm:p-4`}>
             <div className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-3">Summary</div>
             <div className="grid grid-cols-3 gap-2 sm:gap-3 text-center">
-              {[["Questions", totalQ], ["Duration", `${diff?.time ?? d.time}m`], ["Difficulty", d.label]].map(([k, v]) => (
+              {[["Questions", totalQ], ["Duration", `${diff?.time ?? diff?.timeLimit ?? d.time}m`], ["Difficulty", d.label]].map(([k, v]) => (
                 <div key={k} className="bg-white/70 rounded-xl py-2 px-2 sm:px-3">
                   <div className={`text-base sm:text-lg font-bold ${m.text}`}>{v}</div>
                   <div className="text-[10px] sm:text-xs text-slate-400">{k}</div>
@@ -252,25 +277,31 @@ const DiffModal = ({ diff, levelNum, onSave, onClose, isSaving }) => {
 // ─── Level Edit / Add Modal ───────────────────────────────────────────────────
 
 const LevelModal = ({ level, onSave, onClose, isNew, isSaving }) => {
-  const [l, setL] = useState({ ...level });
+  const [l, setL] = useState({
+    ...level,
+    estimated_duration: level?.estimated_duration ?? level?.duration ?? ""
+  });
   const set = (k, v) => setL(p => ({ ...p, [k]: v }));
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4">
+    <div className="fixed inset-0 z-100 flex items-center justify-center p-3 sm:p-4">
       <div className="absolute inset-0 bg-slate-900/50 backdrop-blur-sm" onClick={onClose} />
       <div className="relative z-10 w-full max-w-md bg-white rounded-3xl shadow-2xl max-h-[90vh] flex flex-col">
         <div className="flex items-center justify-between gap-3 px-4 sm:px-6 py-4 sm:py-5 border-b border-slate-100">
-          <h2 className="font-bold text-slate-900 truncate">{isNew ? "Add New Level" : "Edit Level"}</h2>
+          <h2 className="font-bold text-slate-900 truncate">{isNew ? "Add Assessment Level" : "Edit Assessment Level"}</h2>
           <button onClick={onClose} className="w-8 h-8 flex items-center justify-center rounded-xl hover:bg-slate-100 text-slate-400 shrink-0">✕</button>
         </div>
         <div className="p-4 sm:p-6 space-y-4 sm:space-y-5 overflow-y-auto flex-1">
-          <Field label="Level Name">
-            <input
+          <Field label="Assessment Type">
+            <select
               value={l.name}
               onChange={e => set("name", e.target.value)}
-              placeholder="e.g. Technical Screening"
               className="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-green-400 text-slate-700"
-            />
+            >
+              <option value="">Select type</option>
+              <option value="Technical">Technical</option>
+              <option value="Non-technical">Non-technical</option>
+            </select>
           </Field>
           <Field label="Description">
             <textarea
@@ -282,9 +313,9 @@ const LevelModal = ({ level, onSave, onClose, isNew, isSaving }) => {
           </Field>
           <Field label="Estimated Duration">
             <input
-              value={l.duration ?? ""}
-              onChange={e => set("duration", e.target.value)}
-              placeholder="e.g. 30–45 min"
+              value={l.estimated_duration ?? ""}
+              onChange={e => set("estimated_duration", e.target.value)}
+              placeholder="e.g. 30 mins"
               className="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-green-400 text-slate-700"
             />
           </Field>
@@ -299,7 +330,7 @@ const LevelModal = ({ level, onSave, onClose, isNew, isSaving }) => {
             className="w-full sm:w-auto px-6 py-2.5 rounded-xl text-sm text-white bg-green-600 hover:bg-green-700 font-semibold transition-colors shadow-md shadow-green-200 disabled:opacity-50 flex items-center justify-center gap-2"
           >
             {isSaving && <span className="animate-spin text-xs">⏳</span>}
-            {isNew ? "Create Level" : "Save"}
+            {isNew ? "Create Assessment" : "Save"}
           </button>
         </div>
       </div>
@@ -309,24 +340,35 @@ const LevelModal = ({ level, onSave, onClose, isNew, isSaving }) => {
 
 // ─── New Difficulty Modal (label picker → reuses DiffModal) ───────────────────
 
-const NewDiffModal = ({ levelNum, existing, onSave, onClose, isSaving }) => {
+const NewDiffModal = ({ levelNum, levelName, existing, onSave, onClose, isSaving }) => {
   const available = ["Easy", "Medium", "Hard"].filter(l => !existing.includes(l));
   const [label] = useState(available[0] || "Easy");
+  const isNonTechnical = levelName === "Non-technical";
+
   const blank = {
     label,
-    mcq_count: 6,
-    coding_count: 4,
-    scenario_count: 0,
     time: 20,
     randomize: false,
     negativeMarking: false,
     sectionTimer: false,
     codingRound: false,
+    ...(isNonTechnical ? {
+      objective_count: 2,
+      aptitude_numerical_count: 1,
+      logical_reasoning_count: 1,
+      scenario_case_count: 2,
+      descriptive_count: 1,
+    } : {
+      mcq_count: 6,
+      coding_count: 4,
+      scenario_count: 0,
+    }),
   };
   return (
     <DiffModal
       diff={blank}
       levelNum={levelNum}
+      levelName={levelName}
       onSave={onSave}
       onClose={onClose}
       isSaving={isSaving}
@@ -336,21 +378,20 @@ const NewDiffModal = ({ levelNum, existing, onSave, onClose, isSaving }) => {
 
 // ─── Level Card ───────────────────────────────────────────────────────────────
 
-const LevelCard = ({ level, expanded, onToggle, onEditLevel, onToggleLevel, onEditDiff, onDeleteDiff, onAddDiff, onToggleDiff, isLoading }) => {
+const LevelCard = ({ level, onEditLevel, onToggleLevel, onEditDiff, onDeleteDiff, onAddDiff, onToggleDiff, onViewDiff, isLoading }) => {
   const c = LEVEL_COLORS[level.num] || LEVEL_COLORS[2];
   const totalQ = level?.difficulties?.reduce((s, d) => s + (d.questions || 0), 0) ?? 0;
-  const maxTime = level?.difficulties?.reduce((m, d) => Math.max(m, d.timeLimit || 0), 0) ?? 0;
+  const maxTime = level?.difficulties?.reduce((m, d) => Math.max(m, (d.timeLimit ?? d.time_limit) || 0), 0) ?? 0;
   return (
-    <div className={`rounded-3xl border border-gray-200 shadow-md bg-white transition-all duration-300 ${expanded ? `${c.ring} shadow-lg` : "border-slate-100 hover:border-slate-200 hover:shadow-sm"}`}>
+    <div className={`rounded-3xl border border-gray-200 shadow-md bg-white ${c.ring} shadow-lg`}>
 
       {/* Header row */}
       <div
-        className={`flex flex-wrap sm:flex-nowrap items-start sm:items-center gap-3 sm:gap-4 p-3 sm:p-5 cursor-pointer select-none ${expanded ? c.bg : "bg-white"} rounded-3xl transition-colors duration-200`}
-        onClick={onToggle}
+        className={`flex flex-wrap sm:flex-nowrap items-start sm:items-center gap-3 sm:gap-4 p-3 sm:p-5 select-none ${c.bg} rounded-3xl`}
       >
         {/* Icon */}
         <div
-          className={`w-9 h-9 sm:w-12 sm:h-12 rounded-2xl flex items-center justify-center text-lg sm:text-2xl shrink-0 shadow-sm ${expanded ? c.icon + " shadow-md" : "bg-slate-100"}`}
+          className={`w-9 h-9 sm:w-12 sm:h-12 rounded-2xl flex items-center justify-center text-lg sm:text-2xl shrink-0 shadow-sm ${c.icon} shadow-md`}
         >
           {LEVEL_ICONS[level.num] || "📋"}
         </div>
@@ -363,12 +404,12 @@ const LevelCard = ({ level, expanded, onToggle, onEditLevel, onToggleLevel, onEd
             </h3>
             <Badge
               className={
-                level?.isActive
+                (level?.isActive ?? level?.is_active)
                   ? "bg-green-100 text-green-600"
                   : "bg-red-100 text-red-600"
               }
             >
-              {level?.isActive ? "Active" : "Inactive"}
+              {(level?.isActive ?? level?.is_active) ? "Active" : "Inactive"}
             </Badge>
           </div>
           <p className="text-xs sm:text-sm text-slate-400 mt-0.5 break-words leading-snug">
@@ -382,17 +423,17 @@ const LevelCard = ({ level, expanded, onToggle, onEditLevel, onToggleLevel, onEd
             <div className="font-bold text-green-800">{level?.difficulties?.length ?? 0}</div>
             <div className="text-xs text-slate-400">Difficulties</div>
           </div>
-          <div>
+          {/* <div>
             <div className="font-bold text-green-800">{totalQ}</div>
             <div className="text-xs text-slate-400">Total Qs</div>
-          </div>
-          <div>
+          </div> */}
+          {/* <div>
             <div className="font-bold text-green-800">{maxTime}m</div>
             <div className="text-xs text-slate-400">Max Time</div>
-          </div>
+          </div> */}
           <div>
             <div className="font-bold text-green-800">
-              {level.duration ?? level.total_duration ?? "—"}
+              {level.estimated_duration ?? level.duration ?? level.total_duration ?? "—"}
             </div>
             <div className="text-xs text-slate-400">Duration</div>
           </div>
@@ -401,7 +442,6 @@ const LevelCard = ({ level, expanded, onToggle, onEditLevel, onToggleLevel, onEd
         {/* Action buttons — full width on mobile, inline on sm+ */}
         <div
           className="flex items-center justify-end gap-2 shrink-0 w-full sm:w-auto sm:ml-auto pt-2 sm:pt-0 border-t sm:border-0 border-slate-100"
-          onClick={(e) => e.stopPropagation()}
         >
           <button
             onClick={onEditLevel}
@@ -413,7 +453,7 @@ const LevelCard = ({ level, expanded, onToggle, onEditLevel, onToggleLevel, onEd
             onClick={onToggleLevel}
             disabled={isLoading}
             className={`px-2 sm:px-3 h-8 cursor-pointer rounded-xl flex items-center justify-center transition-all
-        ${!level?.isActive
+        ${!(level?.isActive ?? level?.is_active)
                 ? "bg-green-100 text-green-600 border-green-300 hover:bg-green-200"
                 : "bg-red-100 text-red-600 border-red-300 hover:bg-red-200"
               }
@@ -425,10 +465,10 @@ const LevelCard = ({ level, expanded, onToggle, onEditLevel, onToggleLevel, onEd
               <>
                 {/* Short label on phone, full label on sm+ */}
                 <span className="text-xs font-medium sm:hidden">
-                  {level?.isActive ? "Deactivate" : "Activate"}
+                  {(level?.isActive ?? level?.is_active) ? "Deactivate" : "Activate"}
                 </span>
                 <span className="text-xs font-medium hidden sm:inline">
-                  {level?.isActive ? "Deactivate" : "Activate"}
+                  {(level?.isActive ?? level?.is_active) ? "Deactivate" : "Activate"}
                 </span>
               </>
             )}
@@ -436,9 +476,8 @@ const LevelCard = ({ level, expanded, onToggle, onEditLevel, onToggleLevel, onEd
         </div>
       </div>
 
-      {/* Expanded difficulties table */}
-      {expanded && (
-        <div className="px-3 sm:px-5 pb-3 sm:pb-5 space-y-3 sm:space-y-4">
+      {/* Difficulties table */}
+      <div className="px-3 sm:px-5 pb-3 sm:pb-5 space-y-3 sm:space-y-4">
           <div className="flex items-center justify-between gap-2 mt-3 sm:mt-4 mb-2 sm:mb-3 flex-wrap">
             <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Difficulty Configurations</span>
             <button
@@ -468,8 +507,10 @@ const LevelCard = ({ level, expanded, onToggle, onEditLevel, onToggleLevel, onEd
                     <DiffRow
                       key={diff._id ?? diff.id}
                       diff={diff}
+                      levelName={level.name}
                       onEditDiff={() => onEditDiff(diff)}
-                      onToggle={() => onToggleDiff(level._id, diff._id ?? diff.id, diff.isActive)}
+                      onToggle={() => onToggleDiff(level._id, diff._id ?? diff.id, diff.isActive ?? diff.is_active)}
+                      onViewDiff={() => onViewDiff(diff, level.name)}
                     />
                   ))}
                 </tbody>
@@ -477,14 +518,151 @@ const LevelCard = ({ level, expanded, onToggle, onEditLevel, onToggleLevel, onEd
             </div>
           )}
         </div>
-      )}
+    </div>
+  );
+};
+
+// ─── View Difficulty Modal ─────────────────────────────────────────────────────
+
+const ViewDiffModal = ({ diff, levelName, onClose }) => {
+  const m = DIFF_META[diff.label] || DIFF_META["Easy"];
+  const isNonTechnical = levelName === "Non-technical";
+
+  return (
+    <div className="fixed inset-0 z-100 flex items-center justify-center p-3 sm:p-4">
+      <div className="absolute inset-0 bg-slate-900/50 backdrop-blur-sm" onClick={onClose} />
+      <div className="relative z-10 w-full max-w-lg bg-white rounded-3xl shadow-2xl max-h-[90vh] flex flex-col">
+        {/* Header */}
+        <div className={`flex items-start sm:items-center justify-between gap-3 px-4 sm:px-6 py-4 sm:py-5 border-b border-slate-100 rounded-t-3xl ${m.bg}`}>
+          <div className="flex items-center gap-3 min-w-0">
+            <div className={`w-3 h-3 rounded-full shrink-0 ${m.dot}`} />
+            <div className="min-w-0">
+              <h2 className="font-bold text-slate-900 text-sm sm:text-base truncate">{diff.label} Difficulty Details</h2>
+              <p className="text-xs text-slate-500 mt-0.5">{levelName} Assessment</p>
+            </div>
+          </div>
+          <button onClick={onClose} className="w-8 h-8 flex items-center justify-center rounded-xl hover:bg-white/80 text-slate-400 transition-colors shrink-0">✕</button>
+        </div>
+
+        {/* Body */}
+        <div className="overflow-y-auto p-4 sm:p-6 space-y-4 sm:space-y-5 flex-1">
+         
+
+          {/* Question Breakdown */}
+          <div className="py-3  border-slate-100">
+            <h3 className="text-sm font-semibold text-slate-700 mb-3">Question Breakdown</h3>
+            {isNonTechnical ? (
+              <div className="grid grid-cols-2 gap-3">
+                <div className="bg-slate-50 rounded-xl p-3">
+                  <div className="text-xs text-slate-500 mb-1">Objective</div>
+                  <div className="text-lg font-bold text-slate-700">{diff.objectiveCount ?? diff.objective_count ?? 0}</div>
+                </div>
+                <div className="bg-slate-50 rounded-xl p-3">
+                  <div className="text-xs text-slate-500 mb-1">Aptitude Numerical</div>
+                  <div className="text-lg font-bold text-slate-700">{diff.aptitudeNumericalCount ?? diff.aptitude_numerical_count ?? 0}</div>
+                </div>
+                <div className="bg-slate-50 rounded-xl p-3">
+                  <div className="text-xs text-slate-500 mb-1">Logical Reasoning</div>
+                  <div className="text-lg font-bold text-slate-700">{diff.logicalReasoningCount ?? diff.logical_reasoning_count ?? 0}</div>
+                </div>
+                <div className="bg-slate-50 rounded-xl p-3">
+                  <div className="text-xs text-slate-500 mb-1">Scenario Case</div>
+                  <div className="text-lg font-bold text-slate-700">{diff.scenarioCaseCount ?? diff.scenario_case_count ?? 0}</div>
+                </div>
+                <div className="bg-slate-50 rounded-xl p-3 col-span-2">
+                  <div className="text-xs text-slate-500 mb-1">Descriptive</div>
+                  <div className="text-lg font-bold text-slate-700">{diff.descriptiveCount ?? diff.descriptive_count ?? 0}</div>
+                </div>
+              </div>
+            ) : (
+              <div className="grid grid-cols-2 gap-3">
+                <div className="bg-slate-50 rounded-xl p-3">
+                  <div className="text-xs text-slate-500 mb-1">MCQ</div>
+                  <div className="text-lg font-bold text-slate-700">{diff.mcqCount ?? diff.mcq_count ?? 0}</div>
+                </div>
+                <div className="bg-slate-50 rounded-xl p-3">
+                  <div className="text-xs text-slate-500 mb-1">Coding</div>
+                  <div className="text-lg font-bold text-slate-700">{diff.codingCount ?? diff.coding_count ?? 0}</div>
+                </div>
+                <div className="bg-slate-50 rounded-xl p-3 col-span-2">
+                  <div className="text-xs text-slate-500 mb-1">Scenario</div>
+                  <div className="text-lg font-bold text-slate-700">{diff.scenarioCount ?? diff.scenario_count ?? 0}</div>
+                </div>
+              </div>
+            )}
+          </div>
+           {/* Status */}
+          <div className="flex items-center justify-between py-3 border-b border-slate-100">
+            <span className="text-sm text-slate-500">Status</span>
+            <Badge className={(diff?.isActive ?? diff?.is_active) ? "bg-green-100 text-green-600" : "bg-red-100 text-red-600"}>
+              {(diff?.isActive ?? diff?.is_active) ? 'Active' : 'Inactive'}
+            </Badge>
+          </div>
+
+          {/* Time Limit */}
+          <div className="flex items-center justify-between py-3 border-b border-slate-100">
+            <span className="text-sm text-slate-500">Time Limit</span>
+            <span className="text-sm font-semibold text-slate-700">{diff.timeLimit ?? diff.time_limit} min</span>
+          </div>
+
+          {/* Total Questions */}
+          <div className="flex items-center justify-between py-3 border-b border-slate-100">
+            <span className="text-sm text-slate-500">Total Questions</span>
+            <span className="text-sm font-semibold text-slate-700">{diff?.questions}</span>
+          </div>
+
+          {/* Settings */}
+          <div className="py-3">
+            <h3 className="text-sm font-semibold text-slate-700 mb-3">Settings</h3>
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="text-sm text-slate-500">Randomize Questions</span>
+                <span className={`text-xs font-semibold ${(diff?.randomizeQuestions || diff?.randomize_questions) ? "text-green-600" : "text-slate-400"}`}>
+                  {(diff?.randomizeQuestions || diff?.randomize_questions) ? "Enabled" : "Disabled"}
+                </span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-sm text-slate-500">Negative Marking</span>
+                <span className={`text-xs font-semibold ${(diff?.negativeMarking || diff?.negative_marking) ? "text-rose-600" : "text-slate-400"}`}>
+                  {(diff?.negativeMarking || diff?.negative_marking) ? "Enabled" : "Disabled"}
+                </span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-sm text-slate-500">Section-wise Timer</span>
+                <span className={`text-xs font-semibold ${(diff?.sectionTimer || diff?.section_timer) ? "text-green-600" : "text-slate-400"}`}>
+                  {(diff?.sectionTimer || diff?.section_timer) ? "Enabled" : "Disabled"}
+                </span>
+              </div>
+              {!isNonTechnical && (
+                <div className="flex items-center justify-between">
+                  <span className="text-sm text-slate-500">Coding Round</span>
+                  <span className={`text-xs font-semibold ${(diff?.codingRound || diff?.coding_round) ? "text-green-600" : "text-slate-400"}`}>
+                    {(diff?.codingRound || diff?.coding_round) ? "Enabled" : "Disabled"}
+                  </span>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* Footer */}
+        <div className="px-4 sm:px-6 py-3 sm:py-4 border-t border-slate-100">
+          <button
+            onClick={onClose}
+            className="w-full sm:w-auto px-6 py-2.5 rounded-xl text-sm text-slate-500 bg-slate-100 hover:bg-slate-200 font-medium transition-colors"
+          >
+            Close
+          </button>
+        </div>
+      </div>
     </div>
   );
 };
 
 // ─── Main Component ───────────────────────────────────────────────────────────
-const DiffRow = ({ diff, onEditDiff, onToggle }) => {
+const DiffRow = ({ diff, levelName, onEditDiff, onToggle, onViewDiff }) => {
   const m = DIFF_META[diff.label];
+  const isNonTechnical = levelName === "Non-technical";
   console.log("dii", diff, m)
   return (
     <tr className="group hover:bg-slate-50/60 transition-colors duration-150 border-b border-slate-100 last:border-0">
@@ -498,7 +676,7 @@ const DiffRow = ({ diff, onEditDiff, onToggle }) => {
 
       {/* Status */}
       <td className="py-3 px-3 sm:px-4 align-middle text-sm font-semibold text-slate-700 tabular-nums">
-        <Badge className={diff?.isActive ? "bg-green-100 text-green-600" : "bg-red-100 text-red-600"}>{diff?.isActive ? 'Active' : 'Inactive'}</Badge>
+        <Badge className={(diff?.isActive ?? diff?.is_active) ? "bg-green-100 text-green-600" : "bg-red-100 text-red-600"}>{(diff?.isActive ?? diff?.is_active) ? 'Active' : 'Inactive'}</Badge>
       </td>
       {/* Questions */}
       <td className="py-3 px-3 sm:px-4 align-middle text-sm font-semibold text-slate-700 tabular-nums whitespace-nowrap">
@@ -506,17 +684,17 @@ const DiffRow = ({ diff, onEditDiff, onToggle }) => {
       </td>
       {/* Time Limit */}
       <td className="py-3 px-3 sm:px-4 align-middle text-sm font-semibold text-slate-700 tabular-nums whitespace-nowrap">
-        {diff.timeLimit} min
+        {diff.timeLimit ?? diff.time_limit} min
       </td>
 
       {/* Rules & Flags */}
       <td className="py-3 px-3 sm:px-4 align-middle">
         <div className="flex flex-wrap gap-1.5">
-          {diff?.randomizeQuestions && <Badge className="bg-emerald-50 text-emerald-700 ring-1 ring-emerald-600/10">Randomize</Badge>}
-          {diff?.negativeMarking && <Badge className="bg-rose-50 text-rose-700 ring-1 ring-rose-600/10">−ve Mark</Badge>}
-          {diff?.sectionTimer && <Badge className="bg-sky-50 text-sky-700 ring-1 ring-sky-600/10">Sec. Timer</Badge>}
-          {diff?.codingRound && <Badge className="bg-green-50 text-green-700 ring-1 ring-green-600/10">Coding</Badge>}
-          {!diff?.randomizeQuestions && !diff?.negativeMarking && !diff?.sectionTimer && !diff?.codingRound && (
+          {(diff?.randomizeQuestions || diff?.randomize_questions) && <Badge className="bg-emerald-50 text-emerald-700 ring-1 ring-emerald-600/10">Randomize</Badge>}
+          {(diff?.negativeMarking || diff?.negative_marking) && <Badge className="bg-rose-50 text-rose-700 ring-1 ring-rose-600/10">−ve Mark</Badge>}
+          {(diff?.sectionTimer || diff?.section_timer) && <Badge className="bg-sky-50 text-sky-700 ring-1 ring-sky-600/10">Sec. Timer</Badge>}
+          {!isNonTechnical && (diff?.codingRound || diff?.coding_round) && <Badge className="bg-green-50 text-green-700 ring-1 ring-green-600/10">Coding</Badge>}
+          {!(diff?.randomizeQuestions || diff?.randomize_questions) && !(diff?.negativeMarking || diff?.negative_marking) && !(diff?.sectionTimer || diff?.section_timer) && (isNonTechnical || !(diff?.codingRound || diff?.coding_round)) && (
             <span className="text-xs text-slate-400 font-normal italic">Default settings</span>
           )}
         </div>
@@ -526,6 +704,12 @@ const DiffRow = ({ diff, onEditDiff, onToggle }) => {
       <td className="py-3 px-3 sm:px-4 align-middle text-right">
         <div className="flex items-center justify-end gap-2 opacity-100 transition-opacity duration-150">
           <button
+            onClick={onViewDiff}
+            className="px-3 py-1.5 text-xs cursor-pointer font-semibold rounded-xl bg-slate-50 text-slate-600 hover:bg-slate-100 transition-colors whitespace-nowrap"
+          >
+            View
+          </button>
+          <button
             onClick={onEditDiff}
             className="px-3 py-1.5 text-xs cursor-pointer font-semibold rounded-xl bg-green-50 text-green-600 hover:bg-green-100 transition-colors whitespace-nowrap"
           >
@@ -533,9 +717,9 @@ const DiffRow = ({ diff, onEditDiff, onToggle }) => {
           </button>
           <button
             onClick={onToggle}
-            className={`px-3 py-1.5 text-xs cursor-pointer font-semibold rounded-xl ${diff.isActive ? "bg-rose-50 text-rose-500 hover:bg-rose-100" : "bg-green-50 text-green-600 hover:bg-green-100"} transition-colors whitespace-nowrap`}
+            className={`px-3 py-1.5 text-xs cursor-pointer font-semibold rounded-xl ${(diff.isActive ?? diff.is_active) ? "bg-rose-50 text-rose-500 hover:bg-rose-100" : "bg-green-50 text-green-600 hover:bg-green-100"} transition-colors whitespace-nowrap`}
           >
-            {diff.isActive ? "Deactivate" : "Activate"}
+            {(diff.isActive ?? diff.is_active) ? "Deactivate" : "Activate"}
           </button>
         </div>
       </td>
@@ -546,11 +730,11 @@ const DiffRow = ({ diff, onEditDiff, onToggle }) => {
 
 
 export default function AssessmentManagement() {
-  const [expanded, setExpanded] = useState(null);
   const [editLevelModal, setEditLevelModal] = useState(null);
   const [newLevelModal, setNewLevelModal] = useState(false);
   const [editDiffModal, setEditDiffModal] = useState(null);
   const [addDiffModal, setAddDiffModal] = useState(null);
+  const [viewDiffModal, setViewDiffModal] = useState(null);
   const [confirmDel, setConfirmDel] = useState(null);
 
   const { data: apiData, error: fetchError, isLoading: isFetchingLevels, refetch } = useGetTestConfigQuery();
@@ -577,35 +761,36 @@ export default function AssessmentManagement() {
       await addLevel({
         name: data.name,
         description: data.description,
-        duration: data.duration,
+        estimated_duration: data.estimated_duration,
       }).unwrap();
-      toast.success("Level created successfully.");
+      toast.success("Assessment level created successfully.");
       setNewLevelModal(false);
       refetch();
     } catch (err) {
-      toast.error(err?.data?.message || "Failed to create level");
+      toast.error(err?.data?.message || "Failed to create assessment level");
     }
   };
 
   const handleSaveEditLevel = async (data) => {
     try {
       await editLevel({ levelId: data._id, data }).unwrap();
-      toast.success("Level updated.");
+      toast.success("Assessment level updated.");
       setEditLevelModal(null);
       refetch();
     } catch (err) {
-      toast.error(err?.data?.message || "Failed to update level");
+      toast.error(err?.data?.message || "Failed to update assessment level");
     }
   };
 
   const handleToggleLevel = async (level) => {
     setTogglingLevelId(level._id);
     try {
-      await toggleLevelStatus({ levelId: level._id, is_active: !level.isActive }).unwrap();
-      toast.success(`Level ${level.isActive ? 'deactivated' : 'activated'} successfully.`);
+      const isActive = level.isActive ?? level.is_active;
+      await toggleLevelStatus({ levelId: level._id, is_active: !isActive }).unwrap();
+      toast.success(`Assessment level ${isActive ? 'deactivated' : 'activated'} successfully.`);
       refetch();
     } catch (err) {
-      toast.error(err?.data?.message || 'Failed to toggle level status');
+      toast.error(err?.data?.message || 'Failed to toggle assessment level status');
     } finally {
       setTogglingLevelId(null);
     }
@@ -624,13 +809,12 @@ export default function AssessmentManagement() {
   const handleConfirmDeleteLevel = async () => {
     try {
       await deleteLevel({ levelId: confirmDel.levelId }).unwrap();
-      toast.success("Level deleted.");
-      if (expanded === confirmDel.levelId) setExpanded(null);
+      toast.success("Assessment level deleted.");
       setConfirmDel(null);
       refetch();
     } catch (err) {
       console.log(err, 'error')
-      toast.error(err?.data?.detail || "Failed to delete level");
+      toast.error(err?.data?.detail || "Failed to delete assessment level");
     }
   };
 
@@ -638,20 +822,32 @@ export default function AssessmentManagement() {
 
   const handleSaveNewDiff = async (data) => {
     try {
-      const total = (data.mcq_count ?? 0) + (data.coding_count ?? 0) + (data.scenario_count ?? 0);
+      const isNonTechnical = addDiffModal.name === "Non-technical";
+      const total = isNonTechnical
+        ? (data.objective_count ?? 0) + (data.aptitude_numerical_count ?? 0) + (data.logical_reasoning_count ?? 0) + (data.scenario_case_count ?? 0) + (data.descriptive_count ?? 0)
+        : (data.mcq_count ?? 0) + (data.coding_count ?? 0) + (data.scenario_count ?? 0);
+
       await addDiff({
         levelId: addDiffModal._id,
         data: {
           label: data.label,
-          questions: (data.mcq_count ?? 0) + (data.coding_count ?? 0) + (data.scenario_count ?? 0),
-          mcq_count: data.mcq_count,
-          coding_count: data.coding_count,
-          scenario_count: data.scenario_count,
+          questions: total,
           time_limit: data.time,
           randomize_questions: data.randomize,
           negative_marking: data.negativeMarking,
           section_timer: data.sectionTimer,
-          coding_round: data.codingRound,
+          ...(isNonTechnical ? {
+            objective_count: data.objective_count,
+            aptitude_numerical_count: data.aptitude_numerical_count,
+            logical_reasoning_count: data.logical_reasoning_count,
+            scenario_case_count: data.scenario_case_count,
+            descriptive_count: data.descriptive_count,
+          } : {
+            mcq_count: data.mcq_count,
+            coding_count: data.coding_count,
+            scenario_count: data.scenario_count,
+            coding_round: data.codingRound,
+          }),
         },
       }).unwrap();
       toast.success("Difficulty added.");
@@ -664,21 +860,34 @@ export default function AssessmentManagement() {
 
   const handleSaveEditDiff = async (data) => {
     try {
+      const isNonTechnical = editDiffModal.levelName === "Non-technical";
+      const total = isNonTechnical
+        ? (data.objective_count ?? 0) + (data.aptitude_numerical_count ?? 0) + (data.logical_reasoning_count ?? 0) + (data.scenario_case_count ?? 0) + (data.descriptive_count ?? 0)
+        : (data.mcq_count ?? 0) + (data.coding_count ?? 0) + (data.scenario_count ?? 0);
+
       await editDiff({
         levelId: editDiffModal.levelId,
         diffId: data._id ?? data.id,
         data: {
           label: data.label,
-          questions: (data.mcq_count ?? 0) + (data.coding_count ?? 0) + (data.scenario_count ?? 0),
-          mcq_count: data.mcq_count,
-          coding_count: data.coding_count,
-          scenario_count: data.scenario_count,
+          questions: total,
           time_limit: data.time,
           topics: data.topics,
           randomize_questions: data.randomize,
           negative_marking: data.negativeMarking,
           section_timer: data.sectionTimer,
-          coding_round: data.codingRound,
+          ...(isNonTechnical ? {
+            objective_count: data.objective_count,
+            aptitude_numerical_count: data.aptitude_numerical_count,
+            logical_reasoning_count: data.logical_reasoning_count,
+            scenario_case_count: data.scenario_case_count,
+            descriptive_count: data.descriptive_count,
+          } : {
+            mcq_count: data.mcq_count,
+            coding_count: data.coding_count,
+            scenario_count: data.scenario_count,
+            coding_round: data.codingRound,
+          }),
         },
       }).unwrap();
       toast.success("Difficulty updated.");
@@ -732,7 +941,7 @@ export default function AssessmentManagement() {
             <div className="hidden sm:flex items-center gap-4 text-sm">
               <div className="text-center"><span className="font-bold text-slate-800">{levels.length}</span> <span className="text-slate-400 text-xs">Levels</span></div>
               <div className="w-px h-4 bg-slate-200" />
-              <div className="text-center"><span className="font-bold text-slate-800">{levels.filter(l => l.isActive).length}</span> <span className="text-slate-400 text-xs">Active</span></div>
+              <div className="text-center"><span className="font-bold text-slate-800">{levels.filter(l => l.isActive ?? l.is_active).length}</span> <span className="text-slate-400 text-xs">Active</span></div>
             </div>
 
             <button
@@ -741,7 +950,7 @@ export default function AssessmentManagement() {
               className={`flex items-center justify-center cursor-pointer gap-2 bg-green-600 hover:bg-green-700 active:scale-95 text-white text-sm font-semibold px-4 py-2.5 rounded-2xl shadow-md shadow-green-200 transition-all duration-200 w-full sm:w-auto ${isAddingLevel ? "opacity-50 cursor-not-allowed" : ""}`}
             >
               {isAddingLevel ? <span className="animate-spin text-base leading-none">⏳</span> : <span className="text-base leading-none">+</span>}
-              Add Level
+              Add Assessment
             </button>
           </div>
         </div>
@@ -763,9 +972,9 @@ export default function AssessmentManagement() {
           <div className="py-16 sm:py-20 text-center px-3">
             <div className="text-4xl sm:text-5xl mb-4">📋</div>
             <div className="font-semibold text-slate-600 mb-2">No assessment levels yet</div>
-            <div className="text-sm text-slate-400 mb-6">Create your first level to start configuring assessments.</div>
+            <div className="text-sm text-slate-400 mb-6">Create your first assessment level to start configuring assessments.</div>
             <button onClick={() => setNewLevelModal(true)} className="bg-green-600 text-white text-sm font-semibold px-6 py-3 rounded-2xl hover:bg-green-700 transition-colors shadow-md shadow-green-200">
-              + Add First Level
+              + Add First Assessment
             </button>
           </div>
         )}
@@ -773,14 +982,14 @@ export default function AssessmentManagement() {
         {/* Level cards */}
         {!isFetchingLevels && levels.map(level => (
           <LevelCard
+            key={level._id}
             level={level}
-            expanded={expanded === level._id}
-            onToggle={() => setExpanded(prev => prev === level._id ? null : level._id)}
             onEditLevel={() => setEditLevelModal(level)}
             onToggleLevel={() => handleToggleLevel(level)}
             isLoading={togglingLevelId === level._id}
             onToggleDiff={handleToggleDifficulty}
-            onEditDiff={(diff) => setEditDiffModal({ levelId: level._id, levelNum: level.num, diff })}
+            onEditDiff={(diff) => setEditDiffModal({ levelId: level._id, levelNum: level.num, levelName: level.name, diff })}
+            onViewDiff={(diff, levelName) => setViewDiffModal({ diff, levelName })}
             onAddDiff={() => {
               const existingLabels = level.difficulties?.map(d => d.label) || [];
               const available = ["Easy", "Medium", "Hard"].filter(x => !existingLabels.includes(x));
@@ -820,6 +1029,7 @@ export default function AssessmentManagement() {
       {addDiffModal && (
         <NewDiffModal
           levelNum={addDiffModal.num}
+          levelName={addDiffModal.name}
           existing={addDiffModal.difficulties?.map(d => d.label) || []}
           onSave={handleSaveNewDiff}
           onClose={() => setAddDiffModal(null)}
@@ -831,19 +1041,28 @@ export default function AssessmentManagement() {
         <DiffModal
           diff={editDiffModal.diff}
           levelNum={editDiffModal.levelNum}
+          levelName={editDiffModal.levelName}
           onSave={handleSaveEditDiff}
           onClose={() => setEditDiffModal(null)}
           isSaving={isEditingDiff}
         />
       )}
 
+      {viewDiffModal && (
+        <ViewDiffModal
+          diff={viewDiffModal.diff}
+          levelName={viewDiffModal.levelName}
+          onClose={() => setViewDiffModal(null)}
+        />
+      )}
+
       {/* Confirm delete dialog */}
       <ConfirmDialog
         open={!!confirmDel}
-        title={confirmDel?.type === "level" ? "Delete Level?" : "Delete Difficulty?"}
+        title={confirmDel?.type === "level" ? "Delete Assessment Level?" : "Delete Difficulty?"}
         body={
           confirmDel?.type === "level"
-            ? "This will permanently remove the level and all its difficulty configurations."
+            ? "This will permanently remove the assessment level and all its difficulty configurations."
             : "This will permanently remove this difficulty configuration."
         }
         onConfirm={handleConfirm}

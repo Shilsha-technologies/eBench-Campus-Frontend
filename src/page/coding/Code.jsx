@@ -20,6 +20,22 @@ const technicalSkills = [
   { value: "sql", label: "SQL" }
 ];
 
+// ─── Non-technical Skills list ───────────────────────────────────────────────
+const nonTechnicalSkills = [
+  { value: "communication", label: "Communication" },
+  { value: "leadership", label: "Leadership" },
+  { value: "teamwork", label: "Teamwork" },
+  { value: "problem_solving", label: "Problem Solving" },
+  { value: "critical_thinking", label: "Critical Thinking" },
+  { value: "time_management", label: "Time Management" },
+  { value: "adaptability", label: "Adaptability" },
+  { value: "creativity", label: "Creativity" },
+  { value: "decision_making", label: "Decision Making" },
+  { value: "emotional_intelligence", label: "Emotional Intelligence" },
+  { value: "conflict_resolution", label: "Conflict Resolution" },
+  { value: "presentation", label: "Presentation" }
+];
+
 // ─── Label helpers ────────────────────────────────────────────────────────────
 const LABEL_STYLES = {
   easy: { bg: "bg-green-50", text: "text-green-700", border: "border-green-200", dot: "bg-green-500" },
@@ -175,8 +191,11 @@ export default function LevelDifficultyPopup({ isOpen, onClose, onConfirm, isLoa
     isError: diffsError,
   } = role === "sub_vendor" ? useGetDifficultiesByLevelBySubvendorQuery(selectedLevelId, { skip: !selectedLevelId }) : useGetDifficultiesByLevelQuery(selectedLevelId, { skip: !selectedLevelId });
 
-  // Reset selected difficulty when level changes
-  useEffect(() => { setSelectedDiffId(null); }, [selectedLevelId]);
+  // Reset selected difficulty and skills when level changes
+  useEffect(() => {
+    setSelectedDiffId(null);
+    setSelectedSkills([]);
+  }, [selectedLevelId]);
 
   // ── Open / close animation ──────────────────────────────────────────────────
   useEffect(() => {
@@ -221,7 +240,7 @@ export default function LevelDifficultyPopup({ isOpen, onClose, onConfirm, isLoa
   }
   const isValid =
     !!selectedDiff &&
-    (selectedLevelId === "LEVEL_001" ||
+    (selectedLevel?.name === "Communication Score Analysis" ||
       (selectedSkills && selectedSkills.length > 0));
 
   // ── Render ──────────────────────────────────────────────────────────────────
@@ -304,8 +323,10 @@ export default function LevelDifficultyPopup({ isOpen, onClose, onConfirm, isLoa
             <span>Levels</span>
             <ChevronRight size={12} />
             <span className="text-violet-600 font-medium">{selectedLevel.name}</span>
-            {selectedLevelId !== "LEVEL_001" && <ChevronRight size={12} />}
-            {selectedLevelId !== "LEVEL_001" && <span>Difficulties</span>}
+            {selectedLevel?.name !== "Communication Score Analysis" && <ChevronRight size={12} />}
+            {selectedLevel?.name !== "Communication Score Analysis" && <span>Skills</span>}
+            <ChevronRight size={12} />
+            <span>Difficulties</span>
           </div>
         )}
 
@@ -320,17 +341,17 @@ export default function LevelDifficultyPopup({ isOpen, onClose, onConfirm, isLoa
           ) : (
             <div>
               {
-                selectedLevelId !== "LEVEL_001" &&
+                selectedLevel && selectedLevel?.name !== "Communication Score Analysis" &&
                 <div className="mb-4">
                   <label className="block text-xs font-semibold text-gray-500 mb-1.5 uppercase tracking-wider">
-                    Select Technical Skills
+                    Select Skills
                   </label>
                   <Select
                     isMulti
-                    options={technicalSkills}
+                    options={selectedLevel?.name === "Technical" ? technicalSkills : nonTechnicalSkills}
                     value={selectedSkills}
                     onChange={setSelectedSkills}
-                    placeholder="Choose skills (e.g. Java, C++, NodeJS...)"
+                    placeholder={selectedLevel?.name === "Technical" ? "Choose skills (e.g. Java, C++, NodeJS...)" : "Choose skills (e.g. Communication, Leadership, Teamwork...)"}
                     className="text-sm"
                     classNamePrefix="react-select"
                     isClearable
@@ -388,7 +409,7 @@ export default function LevelDifficultyPopup({ isOpen, onClose, onConfirm, isLoa
               <span>
                 Selected:{" "}
                 <span className="font-medium text-gray-800">
-                  {selectedLevel?.name} · {selectedDiff.difficulty_name}{selectedSkills && selectedSkills.length > 0 ? ` · ${selectedSkills.map(s => s.label).join(", ")}` : ""}
+                  {selectedLevel?.name} · {selectedDiff.difficulty_name}{selectedLevel?.name !== "Communication Score Analysis" && selectedSkills && selectedSkills.length > 0 ? ` · ${selectedSkills.map(s => s.label).join(", ")}` : ""}
                 </span>
               </span>
             ) : (

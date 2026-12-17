@@ -529,7 +529,7 @@ const RoleManagement = () => {
 
         {/* TABLE */}
         <div className="bg-white rounded-lg shadow overflow-x-auto">
-          <table className="min-w-[900px] divide-y divide-gray-300">
+          <table className="min-w-[900px] w-full divide-y divide-gray-300">
               <thead className="bg-gray-100">
                 <tr>
                   <th className="px-3 sm:px-6 py-3 text-left text-xs sm:text-sm font-medium text-gray-500 whitespace-nowrap">

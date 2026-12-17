@@ -400,7 +400,7 @@ function SecondaryButton({ className = '', ...props }) {
   return (
     <button
       {...props}
-      className={`px-5 py-3 rounded-xl bg-white text-slate-700 text-sm font-semibold border border-slate-300 transition-colors hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:opacity-50 disabled:cursor-not-allowed ${className}`}
+      className={`px-5 py-3 rounded-xl bg-white text-slate-700 text-sm font-semibold border border-slate-300 transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:opacity-50 disabled:cursor-not-allowed ${className}`}
     />
   );
 }
@@ -1039,7 +1039,7 @@ export default function RecordInterviewPage() {
             <span className="text-xs text-slate-500">Gray text is still being processed</span>
           </div>
 
-          <div className="mt-3 flex-1 min-h-[220px] lg:min-h-[320px] max-h-[60vh] overflow-auto rounded-xl bg-slate-50 p-4 text-base leading-relaxed text-slate-800">
+          <div className="mt-3 flex-1 min-h-[220px] lg:min-h-80 max-h-[60vh] overflow-auto rounded-xl bg-slate-50 p-4 text-base leading-relaxed text-slate-800">
             {transcript || interim ? (
               <p className="whitespace-pre-wrap">{transcript}<span className="text-slate-400"> {interim}</span></p>
             ) : (

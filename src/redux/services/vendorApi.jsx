@@ -33,7 +33,7 @@ export const vendorApi = api.injectEndpoints({
           from_date: fromDate,
           to_date: toDate,
           sort_by: sortBy,
-          sort_order: sortOrder,
+          sort_order: sortOrder,     
           owner_filter,
           page,
           limit: pageSize,

@@ -29,18 +29,18 @@ const T = {
    NAVIGATION ITEMS
 ════════════════════════════════════════════ */
 const superAdminNavItems = [
-  {
-    id: "dashboard",
-    label: "System Overview",
-    icon: LayoutDashboard,
-    description: "System health and metrics"
-  },
-  {
-    id: "users",
-    label: "Student Management",
-    icon: Users,
-    description: "Manage campus accounts"
-  },
+  // {
+  //   id: "dashboard",
+  //   label: "System Overview",
+  //   icon: LayoutDashboard,
+  //   description: "System health and metrics"
+  // },
+  // {
+  //   id: "users",
+  //   label: "Student Management",
+  //   icon: Users,
+  //   description: "Manage campus accounts"
+  // },
   {
     id: "campuses",
     label: "Campus Management",
@@ -148,7 +148,7 @@ const SuperAdminSidebar = ({ active, onNav, collapsed, onToggle, isMobile }) => 
     zIndex: 10
   }} className="sidebar-container">
     {/* Logo */}
-    <div className=" border-b-[1px] border-gray-300" style={{
+    <div className=" border-b border-gray-300" style={{
       height: 60,
       display: "flex",
       alignItems: "center",
@@ -461,7 +461,7 @@ const SuperAdminTopNav = ({ active, onMobileMenu, onLogout, isMobile }) => {
 
       <div style={{ display: "flex", alignItems: "center", gap: 8, flexShrink: 0 }}>
         {/* Search — desktop only */}
-        {!isMobile && (
+        {/* {!isMobile && (
           <div style={{ position: "relative" }}>
             <Search size={13} style={{
               position: "absolute",
@@ -496,10 +496,10 @@ const SuperAdminTopNav = ({ active, onMobileMenu, onLogout, isMobile }) => {
               }}
             />
           </div>
-        )}
+        )} */}
 
         {/* Notification bell — desktop only */}
-        {!isMobile && (
+        {/* {!isMobile && (
           <button style={{
             position: "relative",
             padding: 8,
@@ -522,7 +522,7 @@ const SuperAdminTopNav = ({ active, onMobileMenu, onLogout, isMobile }) => {
               boxShadow: "0 0 8px rgba(239,68,68,.6)"
             }} />
           </button>
-        )}
+        )} */}
 
         {/* Logout — icon on phone, icon+text on desktop */}
         <button

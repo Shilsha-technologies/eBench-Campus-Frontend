@@ -104,7 +104,7 @@ export default function AdminLogin() {
         return () => clearTimeout(t);
     }, []);
 
-    console.log("rtkError", rtkError);
+    // console.log("rtkError", rtkError);
     // Derive the error message to display:
     // Priority → localError → RTK server error
     const displayError =
@@ -144,14 +144,13 @@ export default function AdminLogin() {
                 );
             }
 
-
             setSuccess(true);
             if (result?.error) {
                 toast.error(result?.error?.data?.detail ?? "Invalid email or password")
                 return null;
             }
 
-            setTimeout(() => navigate("/superadmin/dashboard"), 1200);
+            setTimeout(() => navigate("/superadmin/campuses"), 1200);
             // debugger;
 
         } catch (err) {
@@ -321,7 +320,7 @@ export default function AdminLogin() {
                                 </div>
 
                                 {/* Remember me */}
-                                <div style={{ display: "flex", alignItems: "center", gap: 9, margin: "16px 0 22px" }}>
+                                {/* <div style={{ display: "flex", alignItems: "center", gap: 9, margin: "16px 0 22px" }}>
                                     <div onClick={() => setRemember(!remember)} style={{
                                         width: 17, height: 17, borderRadius: 5, flexShrink: 0, cursor: "pointer",
                                         border: `1.5px solid ${remember ? "#6366f1" : "#cbd5e1"}`,
@@ -338,7 +337,7 @@ export default function AdminLogin() {
                                     <span onClick={() => setRemember(!remember)} style={{ color: "#64748b", fontSize: 13, cursor: "pointer", userSelect: "none" }}>
                                         Keep me signed in for 30 days
                                     </span>
-                                </div>
+                                </div> */}
 
                                 {/* Submit */}
                                 <button
@@ -346,6 +345,7 @@ export default function AdminLogin() {
                                     disabled={isLoading || success}
                                     className="submit-btn"
                                     style={{
+                                        marginTop:20,
                                         width: "100%", display: "flex", alignItems: "center", justifyContent: "center", gap: 8,
                                         background: isLoading || success ? "rgba(99,102,241,.5)" : "linear-gradient(135deg, #426190 0%, #5799db 100%)",
                                         border: "none", borderRadius: 12, padding: "13px 20px",
@@ -369,7 +369,7 @@ export default function AdminLogin() {
                                 <Shield size={12} color="#94a3b8" />
                                 <p style={{ textAlign: "center", color: "#94a3b8", fontSize: 12 }}>
                                     Enterprise-grade security ·{" "}
-                                    <a href="#" onClick={e => e.preventDefault()} style={{ color: "#6366f1", textDecoration: "none", fontWeight: 500 }}>Privacy Policy</a>
+                                    {/* <a href="#" onClick={e => e.preventDefault()} style={{ color: "#6366f1", textDecoration: "none", fontWeight: 500 }}>Privacy Policy</a> */}
                                 </p>
                             </div>
 
@@ -386,7 +386,7 @@ export default function AdminLogin() {
                 {/* Brand footer */}
                 <div className={mounted ? "u5" : ""} style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 18, opacity: mounted ? undefined : 0 }}>
                     <div style={{ width: 4, height: 4, borderRadius: "50%", background: "rgba(99,102,241,.5)" }} />
-                    <span style={{ color: "rgba(148,163,184,.2)", fontSize: 11, letterSpacing: "0.1em", textTransform: "uppercase" }}>eBench.campu — Enterprise HRMS &amp; ATS</span>
+                    <span style={{ color: "rgba(148,163,184,.2)", fontSize: 11, letterSpacing: "0.1em", textTransform: "uppercase" }}>eBench.campu</span>
                     <div style={{ width: 4, height: 4, borderRadius: "50%", background: "rgba(99,102,241,.5)" }} />
                 </div>
 
