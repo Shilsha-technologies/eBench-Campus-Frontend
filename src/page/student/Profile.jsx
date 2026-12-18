@@ -1,185 +1,638 @@
 import { useState } from "react";
+import Card from "../../components/student/shared/Card";
+import Button from "../../components/student/shared/Button";
+import ProgressBar from "../../components/student/shared/ProgressBar";
+import Icon from "../../components/student/shared/Icon";
+import toast from "react-hot-toast";
 
-// Icons (inline SVG)
-const Icon = ({ name, cls = "w-5 h-5" }) => {
-  const icons = {
-    profile: <svg className={cls} fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>,
-    close: <svg className={cls} fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>,
-    check: <svg className={cls} fill="none" stroke="currentColor" strokeWidth={2.5} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7"/></svg>,
-    upload: <svg className={cls} fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>,
-  };
-  return icons[name] || null;
-};
+export default function StudentProfile() {
+  const [isEditing, setIsEditing] = useState(false);
+  const [formData, setFormData] = useState({
+    // Personal Information
+    firstName: "Aryan",
+    lastName: "Mehta",
+    dateOfBirth: "2002-05-15",
+    gender: "Male",
+    profilePhoto: null,
 
-// Card component
-function Card({ children, className = "" }) {
-  return <div className={`bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm ${className}`}>{children}</div>;
-}
-
-// Form Input component
-function FormInput({ label, type = "text", value, onChange, disabled, children, required }) {
-  return (
-    <div>
-      <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wide mb-1.5">
-        {label}{required && <span className="text-red-500 ml-1">*</span>}
-      </label>
-      {type === "select" ? (
-        <select value={value} onChange={onChange} disabled={disabled}
-          className="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500/40 disabled:opacity-50 disabled:cursor-not-allowed">
-          {children}
-        </select>
-      ) : (
-        <input type={type} value={value} onChange={onChange} disabled={disabled}
-          className="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500/40 disabled:opacity-50 disabled:cursor-not-allowed" />
-      )}
-    </div>
-  );
-}
-
-export default function ProfilePage() {
-  // Mock student data - in real app this would come from context/API
-  const [form, setForm] = useState({
-    name: "Aryan Mehta",
+    // Contact Information
     email: "aryan.mehta@gmail.com",
     phone: "+91 9876543210",
-    gender: "Male",
-    college: "IIT Bombay",
+    address: "123, Street Name, City",
+    city: "Mumbai",
+    state: "Maharashtra",
+    pincode: "400001",
+
+    // Academic Information
+    studentId: "STU2024001",
+    college: "Bombay College of Engineering",
+    department: "Computer Science",
     degree: "B.Tech",
-    branch: "Computer Science",
-    year: "3rd Year",
-    skills: ["React", "Node.js", "Python", "DSA"],
-    skillInput: "",
+    specialization: "Software Engineering",
+    currentYear: "3rd Year",
+    graduationYear: "2027",
+    cgpa: "8.5",
+
+    // Skills
+    technicalSkills: ["React", "Node.js", "Python", "JavaScript", "SQL"],
+    softSkills: ["Communication", "Teamwork", "Problem Solving", "Leadership"],
+
+    // Resume
     resume: null,
   });
 
-  const [saving, setSaving] = useState(false);
+  const [newSkill, setNewSkill] = useState("");
+  const [newSoftSkill, setNewSoftSkill] = useState("");
 
-  const profileFields = [form.phone, form.college, form.degree, form.branch, form.year, form.skills.length > 0, form.resume];
-  const profilePct = Math.round((profileFields.filter(Boolean).length / profileFields.length) * 100);
+  const handleInputChange = (e) => {
+    const { name, value } = e.target;
+    setFormData((prev) => ({ ...prev, [name]: value }));
+  };
 
-  const update = (key, val) => setForm(f => ({ ...f, [key]: val }));
-  const addSkill = () => {
-    if (form.skillInput.trim() && !form.skills.includes(form.skillInput.trim())) {
-      update("skills", [...form.skills, form.skillInput.trim()]);
-      update("skillInput", "");
+  const handleAddTechnicalSkill = () => {
+    if (newSkill.trim() && !formData.technicalSkills.includes(newSkill.trim())) {
+      setFormData((prev) => ({
+        ...prev,
+        technicalSkills: [...prev.technicalSkills, newSkill.trim()],
+      }));
+      setNewSkill("");
     }
   };
-  const removeSkill = (s) => update("skills", form.skills.filter(x => x !== s));
 
-  const handleSave = () => {
-    setSaving(true);
-    setTimeout(() => {
-      setSaving(false);
-    }, 1000);
+  const handleRemoveTechnicalSkill = (skill) => {
+    setFormData((prev) => ({
+      ...prev,
+      technicalSkills: prev.technicalSkills.filter((s) => s !== skill),
+    }));
   };
 
+  const handleAddSoftSkill = () => {
+    if (newSoftSkill.trim() && !formData.softSkills.includes(newSoftSkill.trim())) {
+      setFormData((prev) => ({
+        ...prev,
+        softSkills: [...prev.softSkills, newSoftSkill.trim()],
+      }));
+      setNewSoftSkill("");
+    }
+  };
+
+  const handleRemoveSoftSkill = (skill) => {
+    setFormData((prev) => ({
+      ...prev,
+      softSkills: prev.softSkills.filter((s) => s !== skill),
+    }));
+  };
+
+  const handleResumeUpload = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      setFormData((prev) => ({ ...prev, resume: file.name }));
+      toast.success("Resume uploaded successfully");
+    }
+  };
+
+  const handleSave = () => {
+    setIsEditing(false);
+    toast.success("Profile updated successfully");
+  };
+
+  const handleCancel = () => {
+    setIsEditing(false);
+  };
+
+  const calculateProfileCompletion = () => {
+    let filled = 0;
+    let total = 0;
+
+    // Personal info (5 fields)
+    total += 5;
+    if (formData.firstName) filled++;
+    if (formData.lastName) filled++;
+    if (formData.dateOfBirth) filled++;
+    if (formData.gender) filled++;
+    if (formData.profilePhoto) filled++;
+
+    // Contact info (4 fields)
+    total += 4;
+    if (formData.email) filled++;
+    if (formData.phone) filled++;
+    if (formData.city) filled++;
+    if (formData.state) filled++;
+
+    // Academic info (5 fields)
+    total += 5;
+    if (formData.college) filled++;
+    if (formData.department) filled++;
+    if (formData.degree) filled++;
+    if (formData.currentYear) filled++;
+    if (formData.graduationYear) filled++;
+
+    // Skills (2 categories)
+    total += 2;
+    if (formData.technicalSkills.length > 0) filled++;
+    if (formData.softSkills.length > 0) filled++;
+
+    // Resume
+    total += 1;
+    if (formData.resume) filled++;
+
+    return Math.round((filled / total) * 100);
+  };
+
+  const profileCompletion = calculateProfileCompletion();
+
   return (
-    <div className="max-w space-y-5">
-      <div>
-        <h2 className="text-xl font-bold text-slate-800 dark:text-slate-100">My Profile</h2>
-        <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">Keep your profile updated to maximize hiring chances.</p>
+    <div className="space-y-6">
+      {/* Header */}
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-bold text-slate-900">My Profile</h1>
+          <p className="text-slate-500 mt-1">
+            Manage your personal information and academic details
+          </p>
+        </div>
+        {!isEditing ? (
+          <Button variant="primary" onClick={() => setIsEditing(true)}>
+            <Icon name="edit" className="w-4 h-4" />
+            Edit Profile
+          </Button>
+        ) : (
+          <div className="flex gap-2">
+            <Button variant="secondary" onClick={handleCancel}>
+              Cancel
+            </Button>
+            <Button variant="primary" onClick={handleSave}>
+              Save Changes
+            </Button>
+          </div>
+        )}
       </div>
 
-      {/* Profile Completeness */}
-      <Card className="p-4">
-        <div className="flex items-center justify-between mb-2">
-          <p className="text-sm font-semibold text-slate-700 dark:text-slate-200">Profile Completeness</p>
-          <span className={`text-sm font-bold ${profilePct >= 80 ? "text-emerald-600" : profilePct >= 50 ? "text-amber-500" : "text-red-500"}`}>{profilePct}%</span>
-        </div>
-        <div className="w-full h-2.5 bg-slate-100 dark:bg-slate-700 rounded-full overflow-hidden">
-          <div style={{ width: `${profilePct}%` }}
-            className={`h-full rounded-full transition-all duration-500 ${profilePct >= 80 ? "bg-emerald-500" : profilePct >= 50 ? "bg-amber-400" : "bg-red-400"}`} />
-        </div>
-        {profilePct < 100 && <p className="text-xs text-slate-400 mt-1.5">Complete all fields to reach 100% and improve your visibility to employers.</p>}
-      </Card>
-
-      <Card className="p-6 space-y-5">
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-          <FormInput label="Full Name" value={form.name} onChange={e => update("name", e.target.value)} required />
-          <FormInput label="Email (readonly)" value={form.email} onChange={() => {}} disabled />
-          <FormInput label="Phone" type="tel" value={form.phone} onChange={e => update("phone", e.target.value)} />
-          <FormInput label="Gender" type="select" value={form.gender} onChange={e => update("gender", e.target.value)}>
-            <option>Male</option><option>Female</option><option>Other</option><option>Prefer not to say</option>
-          </FormInput>
-          <div className="sm:col-span-2">
-            <FormInput label="College Name" value={form.college} onChange={e => update("college", e.target.value)} />
+      {/* Profile Completion */}
+      <Card className="p-5">
+        <div className="flex items-center justify-between mb-3">
+          <div className="flex items-center gap-3">
+            <div className="w-12 h-12 rounded-full bg-gradient-to-br from-indigo-500 to-blue-500 flex items-center justify-center text-white text-lg font-bold">
+              {formData.firstName[0]}
+              {formData.lastName[0]}
+            </div>
+            <div>
+              <p className="font-semibold text-slate-900">
+                {formData.firstName} {formData.lastName}
+              </p>
+              <p className="text-sm text-slate-500">{formData.studentId}</p>
+            </div>
           </div>
-          <FormInput label="Degree" type="select" value={form.degree} onChange={e => update("degree", e.target.value)}>
-            <option>B.Tech</option><option>B.Sc</option><option>BCA</option><option>MCA</option><option>M.Tech</option><option>MBA</option>
-          </FormInput>
-          <FormInput label="Branch / Stream" value={form.branch} onChange={e => update("branch", e.target.value)} />
-          <FormInput label="Year of Study" type="select" value={form.year} onChange={e => update("year", e.target.value)}>
-            <option>1st Year</option><option>2nd Year</option><option>3rd Year</option><option>4th Year</option><option>Alumni</option>
-          </FormInput>
-        </div>
-
-        {/* Skills */}
-        <div>
-          <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wide mb-1.5">Skills</label>
-          <div className="flex gap-2 mb-2 flex-wrap">
-            {form.skills.map(s => (
-              <span key={s} className="flex items-center gap-1 px-3 py-1 bg-violet-100 dark:bg-violet-900/30 text-violet-700 dark:text-violet-400 rounded-full text-xs font-semibold">
-                {s}
-                <button onClick={() => removeSkill(s)} className="hover:text-red-500"><Icon name="close" cls="w-3 h-3" /></button>
-              </span>
-            ))}
-          </div>
-          <div className="flex gap-2">
-            <input 
-              placeholder="Add a skill..." 
-              value={form.skillInput} 
-              onChange={e => update("skillInput", e.target.value)}
-              onKeyDown={e => e.key === "Enter" && addSkill()}
-              className="flex-1 px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500/40" 
-            />
-            <button 
-              onClick={addSkill} 
-              className="px-4 py-2.5 bg-violet-100 dark:bg-violet-900/30 text-violet-700 dark:text-violet-400 rounded-xl font-semibold text-sm hover:bg-violet-200 transition-colors"
-            >
-              Add
-            </button>
-          </div>
-        </div>
-
-        {/* Resume Upload */}
-        <div>
-          <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wide mb-1.5">Resume</label>
-          <label className={`flex flex-col items-center justify-center w-full h-24 border-2 border-dashed rounded-xl cursor-pointer transition-colors ${
-            form.resume 
-              ? "border-emerald-300 bg-emerald-50 dark:bg-emerald-900/20" 
-              : "border-slate-200 dark:border-slate-600 hover:border-violet-400 hover:bg-violet-50 dark:hover:bg-violet-900/10"
-          }`}>
-            <input 
-              type="file" 
-              className="hidden" 
-              onChange={e => { if (e.target.files[0]) update("resume", e.target.files[0].name); }} 
-              accept=".pdf,.doc,.docx" 
-            />
-            <Icon name="upload" cls={`w-6 h-6 mb-1 ${form.resume ? "text-emerald-500" : "text-slate-400"}`} />
-            <p className="text-xs text-slate-500 dark:text-slate-400">
-              {form.resume ? `✓ ${form.resume}` : "Click to upload PDF or DOC"}
+          <div className="text-right">
+            <p className="text-2xl font-bold text-indigo-600">
+              {profileCompletion}%
             </p>
-          </label>
+            <p className="text-sm text-slate-500">Profile Complete</p>
+          </div>
+        </div>
+        <ProgressBar value={profileCompletion} color="indigo" showLabel />
+      </Card>
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* Left Column - Personal & Contact */}
+        <div className="lg:col-span-2 space-y-6">
+          {/* Personal Information */}
+          <Card className="p-5">
+            <h3 className="font-semibold text-slate-900 mb-4">
+              Personal Information
+            </h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1">
+                  First Name
+                </label>
+                {isEditing ? (
+                  <input
+                    type="text"
+                    name="firstName"
+                    value={formData.firstName}
+                    onChange={handleInputChange}
+                    className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:border-indigo-500"
+                  />
+                ) : (
+                  <p className="text-slate-900">{formData.firstName}</p>
+                )}
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1">
+                  Last Name
+                </label>
+                {isEditing ? (
+                  <input
+                    type="text"
+                    name="lastName"
+                    value={formData.lastName}
+                    onChange={handleInputChange}
+                    className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:border-indigo-500"
+                  />
+                ) : (
+                  <p className="text-slate-900">{formData.lastName}</p>
+                )}
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1">
+                  Date of Birth
+                </label>
+                {isEditing ? (
+                  <input
+                    type="date"
+                    name="dateOfBirth"
+                    value={formData.dateOfBirth}
+                    onChange={handleInputChange}
+                    className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:border-indigo-500"
+                  />
+                ) : (
+                  <p className="text-slate-900">{formData.dateOfBirth}</p>
+                )}
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1">
+                  Gender
+                </label>
+                {isEditing ? (
+                  <select
+                    name="gender"
+                    value={formData.gender}
+                    onChange={handleInputChange}
+                    className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:border-indigo-500"
+                  >
+                    <option value="Male">Male</option>
+                    <option value="Female">Female</option>
+                    <option value="Other">Other</option>
+                  </select>
+                ) : (
+                  <p className="text-slate-900">{formData.gender}</p>
+                )}
+              </div>
+            </div>
+          </Card>
+
+          {/* Contact Information */}
+          <Card className="p-5">
+            <h3 className="font-semibold text-slate-900 mb-4">
+              Contact Information
+            </h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1">
+                  Email
+                </label>
+                {isEditing ? (
+                  <input
+                    type="email"
+                    name="email"
+                    value={formData.email}
+                    onChange={handleInputChange}
+                    className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:border-indigo-500"
+                  />
+                ) : (
+                  <p className="text-slate-900">{formData.email}</p>
+                )}
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1">
+                  Phone
+                </label>
+                {isEditing ? (
+                  <input
+                    type="tel"
+                    name="phone"
+                    value={formData.phone}
+                    onChange={handleInputChange}
+                    className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:border-indigo-500"
+                  />
+                ) : (
+                  <p className="text-slate-900">{formData.phone}</p>
+                )}
+              </div>
+              <div className="md:col-span-2">
+                <label className="block text-sm font-medium text-slate-700 mb-1">
+                  Address
+                </label>
+                {isEditing ? (
+                  <input
+                    type="text"
+                    name="address"
+                    value={formData.address}
+                    onChange={handleInputChange}
+                    className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:border-indigo-500"
+                  />
+                ) : (
+                  <p className="text-slate-900">{formData.address}</p>
+                )}
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1">
+                  City
+                </label>
+                {isEditing ? (
+                  <input
+                    type="text"
+                    name="city"
+                    value={formData.city}
+                    onChange={handleInputChange}
+                    className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:border-indigo-500"
+                  />
+                ) : (
+                  <p className="text-slate-900">{formData.city}</p>
+                )}
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1">
+                  State
+                </label>
+                {isEditing ? (
+                  <input
+                    type="text"
+                    name="state"
+                    value={formData.state}
+                    onChange={handleInputChange}
+                    className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:border-indigo-500"
+                  />
+                ) : (
+                  <p className="text-slate-900">{formData.state}</p>
+                )}
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1">
+                  Pincode
+                </label>
+                {isEditing ? (
+                  <input
+                    type="text"
+                    name="pincode"
+                    value={formData.pincode}
+                    onChange={handleInputChange}
+                    className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:border-indigo-500"
+                  />
+                ) : (
+                  <p className="text-slate-900">{formData.pincode}</p>
+                )}
+              </div>
+            </div>
+          </Card>
+
+          {/* Academic Information */}
+          <Card className="p-5">
+            <h3 className="font-semibold text-slate-900 mb-4">
+              Academic Information
+            </h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1">
+                  Student ID
+                </label>
+                <p className="text-slate-900">{formData.studentId}</p>
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1">
+                  College
+                </label>
+                {isEditing ? (
+                  <input
+                    type="text"
+                    name="college"
+                    value={formData.college}
+                    onChange={handleInputChange}
+                    className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:border-indigo-500"
+                  />
+                ) : (
+                  <p className="text-slate-900">{formData.college}</p>
+                )}
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1">
+                  Department
+                </label>
+                {isEditing ? (
+                  <input
+                    type="text"
+                    name="department"
+                    value={formData.department}
+                    onChange={handleInputChange}
+                    className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:border-indigo-500"
+                  />
+                ) : (
+                  <p className="text-slate-900">{formData.department}</p>
+                )}
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1">
+                  Degree
+                </label>
+                {isEditing ? (
+                  <input
+                    type="text"
+                    name="degree"
+                    value={formData.degree}
+                    onChange={handleInputChange}
+                    className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:border-indigo-500"
+                  />
+                ) : (
+                  <p className="text-slate-900">{formData.degree}</p>
+                )}
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1">
+                  Specialization
+                </label>
+                {isEditing ? (
+                  <input
+                    type="text"
+                    name="specialization"
+                    value={formData.specialization}
+                    onChange={handleInputChange}
+                    className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:border-indigo-500"
+                  />
+                ) : (
+                  <p className="text-slate-900">{formData.specialization}</p>
+                )}
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1">
+                  Current Year
+                </label>
+                {isEditing ? (
+                  <select
+                    name="currentYear"
+                    value={formData.currentYear}
+                    onChange={handleInputChange}
+                    className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:border-indigo-500"
+                  >
+                    <option value="1st Year">1st Year</option>
+                    <option value="2nd Year">2nd Year</option>
+                    <option value="3rd Year">3rd Year</option>
+                    <option value="4th Year">4th Year</option>
+                  </select>
+                ) : (
+                  <p className="text-slate-900">{formData.currentYear}</p>
+                )}
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1">
+                  Graduation Year
+                </label>
+                {isEditing ? (
+                  <input
+                    type="text"
+                    name="graduationYear"
+                    value={formData.graduationYear}
+                    onChange={handleInputChange}
+                    className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:border-indigo-500"
+                  />
+                ) : (
+                  <p className="text-slate-900">{formData.graduationYear}</p>
+                )}
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1">
+                  CGPA
+                </label>
+                {isEditing ? (
+                  <input
+                    type="text"
+                    name="cgpa"
+                    value={formData.cgpa}
+                    onChange={handleInputChange}
+                    className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:border-indigo-500"
+                  />
+                ) : (
+                  <p className="text-slate-900">{formData.cgpa}</p>
+                )}
+              </div>
+            </div>
+          </Card>
         </div>
 
-        <button 
-          onClick={handleSave} 
-          disabled={saving}
-          className="px-20 py-3 bg-violet-600 hover:bg-violet-700 disabled:opacity-60 text-white font-semibold rounded-xl transition-all flex items-center justify-center gap-2 text-sm"
-        >
-          {saving ? (
-            <>
-              <svg className="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
-                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/>
-                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"/>
-              </svg>
-              Saving...
-            </>
-          ) : (
-            <><Icon name="check" cls="w-4 h-4" />Save Profile</>
-          )}
-        </button>
-      </Card>
+        {/* Right Column - Skills & Resume */}
+        <div className="space-y-6">
+          {/* Technical Skills */}
+          <Card className="p-5">
+            <h3 className="font-semibold text-slate-900 mb-4">Technical Skills</h3>
+            <div className="flex flex-wrap gap-2 mb-3">
+              {formData.technicalSkills.map((skill) => (
+                <span
+                  key={skill}
+                  className="inline-flex items-center gap-1 px-3 py-1 bg-indigo-100 text-indigo-700 rounded-full text-sm"
+                >
+                  {skill}
+                  {isEditing && (
+                    <button
+                      onClick={() => handleRemoveTechnicalSkill(skill)}
+                      className="hover:text-indigo-900"
+                    >
+                      <Icon name="close" className="w-3 h-3" />
+                    </button>
+                  )}
+                </span>
+              ))}
+            </div>
+            {isEditing && (
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  value={newSkill}
+                  onChange={(e) => setNewSkill(e.target.value)}
+                  onKeyPress={(e) => e.key === "Enter" && handleAddTechnicalSkill()}
+                  placeholder="Add skill"
+                  className="flex-1 px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:border-indigo-500"
+                />
+                <Button size="sm" onClick={handleAddTechnicalSkill}>
+                  <Icon name="plus" className="w-4 h-4" />
+                </Button>
+              </div>
+            )}
+          </Card>
+
+          {/* Soft Skills */}
+          <Card className="p-5">
+            <h3 className="font-semibold text-slate-900 mb-4">Soft Skills</h3>
+            <div className="flex flex-wrap gap-2 mb-3">
+              {formData.softSkills.map((skill) => (
+                <span
+                  key={skill}
+                  className="inline-flex items-center gap-1 px-3 py-1 bg-emerald-100 text-emerald-700 rounded-full text-sm"
+                >
+                  {skill}
+                  {isEditing && (
+                    <button
+                      onClick={() => handleRemoveSoftSkill(skill)}
+                      className="hover:text-emerald-900"
+                    >
+                      <Icon name="close" className="w-3 h-3" />
+                    </button>
+                  )}
+                </span>
+              ))}
+            </div>
+            {isEditing && (
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  value={newSoftSkill}
+                  onChange={(e) => setNewSoftSkill(e.target.value)}
+                  onKeyPress={(e) => e.key === "Enter" && handleAddSoftSkill()}
+                  placeholder="Add skill"
+                  className="flex-1 px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:border-indigo-500"
+                />
+                <Button size="sm" onClick={handleAddSoftSkill}>
+                  <Icon name="plus" className="w-4 h-4" />
+                </Button>
+              </div>
+            )}
+          </Card>
+
+          {/* Resume Upload */}
+          <Card className="p-5">
+            <h3 className="font-semibold text-slate-900 mb-4">Resume</h3>
+            {formData.resume ? (
+              <div className="flex items-center gap-3 p-3 bg-slate-50 rounded-lg">
+                <Icon name="file" className="w-8 h-8 text-indigo-500" />
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-medium text-slate-900 truncate">
+                    {formData.resume}
+                  </p>
+                  <p className="text-xs text-slate-500">Uploaded</p>
+                </div>
+                {isEditing && (
+                  <Button variant="ghost" size="sm">
+                    <Icon name="edit" className="w-4 h-4" />
+                  </Button>
+                )}
+              </div>
+            ) : (
+              <div className="border-2 border-dashed border-slate-300 rounded-lg p-6 text-center">
+                <Icon name="upload" className="w-10 h-10 text-slate-400 mx-auto mb-2" />
+                <p className="text-sm text-slate-600 mb-2">
+                  Upload your resume (PDF, DOCX)
+                </p>
+                {isEditing && (
+                  <>
+                    <input
+                      type="file"
+                      id="resume-upload"
+                      accept=".pdf,.doc,.docx"
+                      onChange={handleResumeUpload}
+                      className="hidden"
+                    />
+                    <label
+                      htmlFor="resume-upload"
+                      className="inline-block px-4 py-2 bg-indigo-600 text-white text-sm rounded-lg cursor-pointer hover:bg-indigo-700"
+                    >
+                      Choose File
+                    </label>
+                  </>
+                )}
+              </div>
+            )}
+          </Card>
+        </div>
+      </div>
     </div>
   );
 }

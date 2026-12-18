@@ -160,7 +160,7 @@ export default function EmployeeDashboard() {
         {/* ── HEADER ──────────────────────────────────────────── */}
         <div className="anim bg-white rounded-2xl sm:rounded-3xl shadow-lg border border-[#B5D4F4] overflow-hidden">
           <div className="bg-linear-to-r from-[#042C53] to-[#185FA5] px-4 sm:px-6 lg:px-8 py-5 sm:py-6">
-            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 sm:gap-5">
+            <div className="flex flex-row items-start sm:items-center justify-between gap-4 sm:gap-5">
               {/* Left: Greeting + Employee Info */}
               <div className="flex items-start sm:items-center gap-3 sm:gap-4 min-w-0 w-full sm:w-auto">
                 <Avatar initials={employee.avatar || "N/A"} size="lg" />

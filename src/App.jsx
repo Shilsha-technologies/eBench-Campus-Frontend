@@ -127,18 +127,26 @@ const ProfileSection = lazy(() => import('./page/subVendor/SubVendorProfile'))
 ========================= */
 const StudentDashboardLayout = lazy(() => import('./components/student/DashboardLayout'));
 const StudentDashboard = lazy(() => import('./page/student/Dashboard'));
+const StudentProfile = lazy(() => import('./page/student/Profile'));
+const StudentAssessments = lazy(() => import('./page/student/Assessments'));
+const StudentTraining = lazy(() => import('./page/student/Training'));
+const StudentAssignments = lazy(() => import('./page/student/Assignments'));
+const StudentInternship = lazy(() => import('./page/student/Internship'));
+const StudentWorkLogs = lazy(() => import('./page/student/WorkLogs'));
+const StudentCertificates = lazy(() => import('./page/student/Certificates'));
+const StudentProgress = lazy(() => import('./page/student/Progress'));
+const StudentPrivacy = lazy(() => import('./page/student/Privacy'));
+const StudentNotifications = lazy(() => import('./page/student/Notifications'));
+const StudentSettings = lazy(() => import('./page/student/Settings'));
+// Legacy pages - kept for backward compatibility
 const StudentRequestTest = lazy(() => import('./page/student/RequestTest'));
 const StudentTestHistory = lazy(() => import('./page/student/TestHistory'));
 const StudentResults = lazy(() => import('./page/student/Results'));
 const StudentCredits = lazy(() => import('./page/student/Credits'));
-const StudentProfile = lazy(() => import('./page/student/Profile'));
 /* =========================
    App Component
 ========================= */ //110011
 function App() {
-
-
-
 
 
   useEffect(() => {
@@ -362,11 +370,22 @@ function App() {
                     }
                   >
                     <Route path="dashboard" element={<StudentDashboard />} />
+                    <Route path="profile" element={<StudentProfile />} />
+                    <Route path="assessments" element={<StudentAssessments />} />
+                    <Route path="training" element={<StudentTraining />} />
+                    <Route path="assignments" element={<StudentAssignments />} />
+                    <Route path="internship" element={<StudentInternship />} />
+                    <Route path="worklogs" element={<StudentWorkLogs />} />
+                    <Route path="certificates" element={<StudentCertificates />} />
+                    <Route path="progress" element={<StudentProgress />} />
+                    <Route path="privacy" element={<StudentPrivacy />} />
+                    <Route path="notifications" element={<StudentNotifications />} />
+                    <Route path="settings" element={<StudentSettings />} />
+                    {/* Legacy routes - kept for backward compatibility */}
                     <Route path="request" element={<StudentRequestTest />} />
                     <Route path="history" element={<StudentTestHistory />} />
                     <Route path="results" element={<StudentResults />} />
                     <Route path="credits" element={<StudentCredits />} />
-                    <Route path="profile" element={<StudentProfile />} />
                   </Route>
                 </Routes>
               </AuthProvider>
