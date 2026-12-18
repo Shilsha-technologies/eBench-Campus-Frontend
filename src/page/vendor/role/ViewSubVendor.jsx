@@ -25,7 +25,7 @@ const EmployeeView = () => {
 
     const handleToggleCandidateStatus = async (candidateId, currentStatus) => {
         // TODO: Implement API call to toggle candidate status
-        console.log(`Toggle candidate ${candidateId} status to ${!currentStatus}`);
+        // console.log(`Toggle candidate ${candidateId} status to ${!currentStatus}`);
     };
 
     return (

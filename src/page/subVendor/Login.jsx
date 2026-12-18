@@ -35,7 +35,6 @@ export default function CampusLogin() {
   const onSubmit = async (data) => {
     try {
       const result = await employeeLogin(data).unwrap();
-      console.log("eres", result);
       // debugger;
       if (result?.status && result?.first_login) {
         setTimeout(() => {
@@ -57,7 +56,6 @@ export default function CampusLogin() {
         }, 500)
       }
     } catch (err) {
-      console.log("err", err);
       toast.error(err?.data?.detail ?? "Internal Server Error")
     }
 

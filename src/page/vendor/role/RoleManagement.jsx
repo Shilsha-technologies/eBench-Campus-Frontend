@@ -307,7 +307,6 @@ const RoleManagement = () => {
       pocGender,
       pocAddress,
     };
-    console.log(submissionData);
 
     const formdata = new FormData()
     formdata.append('state', stateName)
@@ -476,7 +475,6 @@ const RoleManagement = () => {
       if (err?.data) {
         toast.error(err?.data?.detail ?? "Internal Server Error")
       }
-      console.log(err)
     }
 
   }

@@ -17,6 +17,7 @@ export const userApi = api.injectEndpoints({
         url: '/candidate/verify_otp',
         method: 'POST',
         body: data,
+        credentials: "include",
       }),
     }),
     cookiesGenerate: builder.query({
@@ -95,10 +96,11 @@ export const userApi = api.injectEndpoints({
       }),
     }),
     submitTest: builder.mutation({
-      query: () => ({
+      query: (data) => ({
         url: `/candidate/test/submit`,
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        body: data,
       }),
     }),
     runCodingStatus: builder.query({

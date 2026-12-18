@@ -111,6 +111,23 @@ function DifficultyCard({ diff, selected, onClick, animDelay }) {
         {diff.scenarioCount !== undefined && (
           <StatPill icon={FileText} value={diff.scenarioCount} label="Scenario" />
         )}
+
+        {/* Non-technical counts */}
+        {diff.objectiveCount !== undefined && (
+          <StatPill icon={Tag} value={diff.objectiveCount} label="Objective" />
+        )}
+        {diff.aptitudeNumericalCount !== undefined && (
+          <StatPill icon={BookOpen} value={diff.aptitudeNumericalCount} label="Aptitude" />
+        )}
+        {diff.logicalReasoningCount !== undefined && (
+          <StatPill icon={Layers} value={diff.logicalReasoningCount} label="Logical" />
+        )}
+        {diff.scenarioCaseCount !== undefined && (
+          <StatPill icon={FileText} value={diff.scenarioCaseCount} label="Scenario" />
+        )}
+        {diff.descriptiveCount !== undefined && (
+          <StatPill icon={FileText} value={diff.descriptiveCount} label="Descriptive" />
+        )}
       </div>
     </button>
   );
@@ -307,10 +324,10 @@ export default function LevelDifficultyPopup({ isOpen, onClose, onConfirm, isLoa
                       : "bg-white text-gray-600 border-gray-200 hover:border-violet-300 hover:text-violet-600"}`}
                 >
                   {lvl.name}
-                  <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-semibold
+                  {/* <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-semibold
                     ${selectedLevelId === lvl._id ? "bg-violet-500 text-white" : "bg-gray-100 text-gray-500"}`}>
                     {lvl.duration}m
-                  </span>
+                  </span> */}
                 </button>
               ))}
             </div>

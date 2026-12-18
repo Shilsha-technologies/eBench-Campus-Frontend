@@ -69,7 +69,6 @@ export default function ResultsPage() {
     toDate,
     statusFilter,
   });
-  console.log("ddod", data);
 
   const candidates = data?.candidates?.map(result => {
     const scorePercentage = Number(result.final_score * 100);

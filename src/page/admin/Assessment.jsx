@@ -176,8 +176,7 @@ const DiffModal = ({ diff, levelNum, levelName, onSave, onClose, isSaving }) => 
     ? (d.objective_count ?? 0) + (d.aptitude_numerical_count ?? 0) + (d.logical_reasoning_count ?? 0) + (d.scenario_case_count ?? 0) + (d.descriptive_count ?? 0)
     : (d.mcq_count ?? 0) + (d.coding_count ?? 0) + (d.scenario_count ?? 0);
 
-  console.log("d", d);
-  console.log("dif", diff);
+  
   return (
     <div className="fixed inset-0 z-100 flex items-center justify-center p-3 sm:p-4">
       <div className="absolute inset-0 bg-slate-900/50 backdrop-blur-sm" onClick={onClose} />
@@ -663,7 +662,6 @@ const ViewDiffModal = ({ diff, levelName, onClose }) => {
 const DiffRow = ({ diff, levelName, onEditDiff, onToggle, onViewDiff }) => {
   const m = DIFF_META[diff.label];
   const isNonTechnical = levelName === "Non-technical";
-  console.log("dii", diff, m)
   return (
     <tr className="group hover:bg-slate-50/60 transition-colors duration-150 border-b border-slate-100 last:border-0">
       {/* Difficulty */}
@@ -813,7 +811,6 @@ export default function AssessmentManagement() {
       setConfirmDel(null);
       refetch();
     } catch (err) {
-      console.log(err, 'error')
       toast.error(err?.data?.detail || "Failed to delete assessment level");
     }
   };

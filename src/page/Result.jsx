@@ -127,7 +127,7 @@ export default function ProfilePage() {
                 setBeginLoader(false)
             }, 2000)
         }
-        if (candidateData?.level_id == "LEVEL_002") {
+        if (candidateData?.level_id == "LEVEL_002" || candidateData?.level_id=="LEVEL_003") {
             setTimeout(() => {
                 navigate("/code-test");
                 setBeginLoader(false)

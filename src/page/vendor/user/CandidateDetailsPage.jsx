@@ -351,7 +351,7 @@ export default function CandidateDetailsPage() {
                       <div className="text-left sm:text-right">
                         <div className="text-xs sm:text-sm text-gray-500">Score</div>
                         <div className={`text-base sm:text-lg font-bold`}>
-                          {test?.level_id == "LEVEL_002" ? test?.overall_score_percentage : test?.final_score ?? 0}%
+                          {(test?.level_id == "LEVEL_002" || test?.level_id=="LEVEL_003") ? test?.overall_score_percentage : test?.final_score ?? 0}%
                         </div>
                       </div>
 

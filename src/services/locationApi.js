@@ -6,6 +6,7 @@ import { API_CONFIG, API_ENDPOINTS } from '../config/api';
  * @param {string} countryCode - ISO country code (e.g., 'IN' for India)
  * @returns {Promise<Array>} Array of states
  */
+
 export const getStatesByCountry = async (countryCode = 'IN') => {
   try {
     const response = await fetch(API_ENDPOINTS.STATES(countryCode), {
@@ -14,7 +15,7 @@ export const getStatesByCountry = async (countryCode = 'IN') => {
 
     if (response.ok) {
       const states = await response.json();
-      console.log(`Found ${states.length} states in ${countryCode}`);
+      // console.log(`Found ${states.length} states in ${countryCode}`);
       return states.map(state => ({
         name: state.name,
         iso2: state.iso2,
@@ -47,17 +48,17 @@ export const getCitiesByState = async (countryCode = 'IN', stateCode) => {
 
     if (response.ok) {
       const cities = await response.json();
-      console.log(`Found ${cities.length} cities in ${stateCode}, ${countryCode}`);
+      // console.log(`Found ${cities.length} cities in ${stateCode}, ${countryCode}`);
       return cities.map(city => ({
         name: city.name,
         id: city.id
       }));
     } else {
-      console.error('State not found or no cities available');
+      // console.error('State not found or no cities available');
       return [];
     }
   } catch (error) {
-    console.error('Error fetching cities:', error);
+    // console.error('Error fetching cities:', error);
     return [];
   }
 };

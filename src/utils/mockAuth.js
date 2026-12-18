@@ -13,7 +13,6 @@ export const mockStudentData = {
   last_login: new Date().toISOString(),
   remaining_credits: 5
 };
-
 // Mock login function for testing
 export const mockStudentLogin = async (credentials) => {
   // Simulate API delay
@@ -64,16 +63,16 @@ export const bypassAuthForTesting = () => {
 
 // Quick test function
 export const quickStudentTest = () => {
-  console.log("🧪 Setting up mock student login for testing...");
+  // console.log("🧪 Setting up mock student login for testing...");
   
   if (bypassAuthForTesting()) {
-    console.log("✅ Mock student auth setup complete");
-    console.log("📧 Email: student@gmail.com");
-    console.log("🔑 Password: password123");
-    console.log("🎯 Navigate to: /student/dashboard");
+    // console.log("✅ Mock student auth setup complete");
+    // console.log("📧 Email: student@gmail.com");
+    // console.log("🔑 Password: password123");
+    // console.log("🎯 Navigate to: /student/dashboard");
     return true;
   }
   
-  console.log("❌ Mock auth only works in development mode");
+  // console.log("❌ Mock auth only works in development mode");
   return false;
 };

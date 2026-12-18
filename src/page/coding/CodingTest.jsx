@@ -36,7 +36,6 @@ if __name__ == "__main__":
 }
 
 const input = require('fs').readFileSync('/dev/stdin', 'utf8');
-console.log(solve(input));
 `,
     java: `import java.util.*;
 
@@ -70,6 +69,14 @@ function resolveTemplate(q, lang) {
 }
 
 export function buildSectionsFromApiResponse(apiData = {}, durations = {}) {
+    const flow = apiData?.candidate?.flow || "technical";
+    const isNonTechnical = flow === "non_technical";
+
+    if (isNonTechnical) {
+        return buildNonTechnicalSections(apiData, durations);
+    }
+
+    // Technical flow (existing logic)
     const {
         mcq_questions = [],
         scenario_questions = [],
@@ -138,9 +145,117 @@ export function buildSectionsFromApiResponse(apiData = {}, durations = {}) {
     return sections;
 }
 
+function buildNonTechnicalSections(apiData = {}, durations = {}) {
+    const {
+        objective_questions = [],
+        aptitude_numerical_questions = [],
+        logical_reasoning_questions = [],
+        scenario_case_questions = [],
+        descriptive_questions = [],
+    } = apiData;
+
+    const sections = [];
+    const timeAllocation = apiData?.time_allocation || {};
+
+    if (objective_questions.length > 0) {
+        sections.push({
+            id: "objective",
+            name: "Objective",
+            type: "objective",
+            color: "#3b82f6",
+            minutes: durations.objective ?? timeAllocation.objective_minutes ?? timeAllocation.total_minutes ?? 20,
+            questions: objective_questions.map((q) => ({
+                id: q.id,
+                questionType: q.question_type,
+                topic: q.topic,
+                text: q.question,
+                context: q.context,
+                options: q.options
+                    ? (Array.isArray(q.options)
+                        ? q.options.map((opt, i) => ({ label: String.fromCharCode(65 + i), text: opt }))
+                        : Object.entries(q.options).map(([key, text]) => ({ label: key, text })))
+                    : [],
+                isRanking: q.question_type === "ranking",
+            })),
+        });
+    }
+
+    if (aptitude_numerical_questions.length > 0) {
+        sections.push({
+            id: "aptitude",
+            name: "Aptitude",
+            type: "aptitude",
+            color: "#10b981",
+            minutes: durations.aptitude ?? timeAllocation.aptitude_numerical_minutes ?? timeAllocation.total_minutes ?? 20,
+            questions: aptitude_numerical_questions.map((q) => ({
+                id: q.id,
+                questionType: q.question_type,
+                topic: q.topic,
+                text: q.question,
+                context: q.context,
+                options: q.options ? Object.entries(q.options).map(([key, text]) => ({ label: key, text })) : [],
+            })),
+        });
+    }
+
+    if (logical_reasoning_questions.length > 0) {
+        sections.push({
+            id: "logical",
+            name: "Logical Reasoning",
+            type: "logical",
+            color: "#8b5cf6",
+            minutes: durations.logical ?? timeAllocation.logical_reasoning_minutes ?? timeAllocation.total_minutes ?? 20,
+            questions: logical_reasoning_questions.map((q) => ({
+                id: q.id,
+                questionType: q.question_type,
+                topic: q.topic,
+                text: q.question,
+                context: q.context,
+                options: q.options ? Object.entries(q.options).map(([key, text]) => ({ label: key, text })) : [],
+            })),
+        });
+    }
+
+    if (scenario_case_questions.length > 0) {
+        sections.push({
+            id: "scenario_case",
+            name: "Business Case",
+            type: "scenario_case",
+            color: "#f59e0b",
+            minutes: durations.scenario_case ?? timeAllocation.scenario_case_minutes ?? timeAllocation.total_minutes ?? 20,
+            questions: scenario_case_questions.map((q) => ({
+                id: q.id,
+                questionType: q.question_type,
+                topic: q.topic,
+                text: q.question,
+                context: q.context,
+            })),
+        });
+    }
+
+    if (descriptive_questions.length > 0) {
+        sections.push({
+            id: "descriptive",
+            name: "Descriptive",
+            type: "descriptive",
+            color: "#ec4899",
+            minutes: durations.descriptive ?? timeAllocation.descriptive_minutes ?? timeAllocation.total_minutes ?? 20,
+            questions: descriptive_questions.map((q) => ({
+                id: q.id,
+                questionType: q.question_type,
+                topic: q.topic,
+                text: q.question,
+                context: q.context,
+            })),
+        });
+    }
+
+    return sections;
+}
+
 // ─── Build initial exam state ─────────────────────────────────────────────────
 
-function buildInitialState(sections) {
+function buildInitialState(sections, isNonTechnical = false) {
     const saved = (() => {
         try {
             const raw = localStorage.getItem(STORAGE_KEY);
@@ -172,11 +287,15 @@ export default function ExamPortal({
 }) {
     const { data: apiResponse, isLoading, error } = useStartTestQuery();
     const effectiveData = apiResponse;
-    const apiDurations = {
-        mcq: effectiveData?.time_allocation?.mcq_minutes,
-        scenario: effectiveData?.time_allocation?.scenario_minutes,
-        coding: effectiveData?.time_allocation?.coding_minutes,
-    };
+    const flow = effectiveData?.candidate?.flow || "technical";
+    const isNonTechnical = flow === "non_technical";
+    const apiDurations = isNonTechnical
+        ? { total: effectiveData?.time_allocation?.total_minutes }
+        : {
+            mcq: effectiveData?.time_allocation?.mcq_minutes,
+            scenario: effectiveData?.time_allocation?.scenario_minutes,
+            coding: effectiveData?.time_allocation?.coding_minutes,
+        };
     const mergedDurations = { ...apiDurations, ...durations };
     const sections = useMemo(
         () => buildSectionsFromApiResponse(effectiveData, mergedDurations),
@@ -204,8 +323,8 @@ export default function ExamPortal({
     useEffect(() => {
         if (!sections) return;
         if (state && state.sectionTime?.length === sections.length) return;
-        setState(buildInitialState(sections));
-    }, [sections]);
+        setState(buildInitialState(sections, isNonTechnical));
+    }, [sections, isNonTechnical]);
 
     const {
         currentSection = 0,
@@ -274,7 +393,7 @@ export default function ExamPortal({
         }, 1000);
 
         return () => clearInterval(interval);
-    }, [state?.currentSection, state?.sectionStatus[state?.currentSection]]);
+    }, [state?.currentSection, state?.sectionStatus[state?.currentSection], sections]);
 
     // ── Actions ──────────────────────────────────────────────────────────────
 
@@ -339,8 +458,11 @@ export default function ExamPortal({
     const totalAnswered = () => {
         let t = 0;
         sections?.forEach((s) => {
-            if (s.type !== "code") t += Object.keys(state?.answers[s.id] || {}).length;
-            else t += Object.keys(state?.code || {}).length;
+            if (s.type === "code") {
+                t += Object.keys(state?.code || {}).length;
+            } else {
+                t += Object.keys(state?.answers[s.id] || {}).length;
+            }
         });
         return t;
     };
@@ -424,7 +546,7 @@ export default function ExamPortal({
         });
         setModal(null);
         setSidebarOpen(false);
-    }, [sections, persist, currentSection]);
+    }, [sections, persist]);
 
     if (isLoading) return <PageLoader />;
 
@@ -533,7 +655,7 @@ export default function ExamPortal({
 
                     <div className="flex-1 overflow-y-auto p-2">
                         {sections.map((s, si) => {
-                            const isActive = si === state?.currentSection && state?.sectionStatus[si] === "active";
+                            const isActive = si === state?.currentSection;
                             const isDone = state?.sectionStatus[si] === "done";
                             const isLocked = state?.sectionStatus[si] === "locked";
                             return (
@@ -542,8 +664,8 @@ export default function ExamPortal({
                                         onClick={() => clickSection(si)}
                                         className="px-2.5 py-2 flex items-center gap-2 text-xs"
                                         style={{
-                                            cursor: isActive ? "default" : "pointer",
-                                            background: isActive ? T.accentDim : isDone ? (darkMode ? "#0a2010" : "#f0fdf4") : "transparent",
+                                            cursor: isLocked ? "default" : "pointer",
+                                            background: isActive ? T.accentDim : isDone ? (state?.darkMode ? "#0a2010" : "#f0fdf4") : "transparent",
                                             opacity: isLocked ? 0.5 : 1,
                                         }}
                                     >
@@ -552,20 +674,22 @@ export default function ExamPortal({
                                         <span
                                             className="text-[10px] px-1.5 py-0.5 rounded"
                                             style={{
-                                                background: isActive ? accent : isDone ? (darkMode ? "#0a3020" : "#dcfce7") : T.border,
+                                                background: isActive ? accent : isDone ? (state?.darkMode ? "#0a3020" : "#dcfce7") : T.border,
                                                 color: isActive ? "#fff" : isDone ? "#22c55e" : T.text3,
                                             }}
                                         >
-                                            {isActive ? "Active" : isDone ? "Done" : "🔒"}
+                                            {isActive ? "Active" : isDone ? "Done" : isLocked ? "🔒" : "🔒"}
                                         </span>
                                     </div>
 
                                     {isActive && (
-                                        <div className="px-2.5 pb-2 grid grid-cols-6 gap-1">
+                                        <div className="px-2.5 pb-2 pt-1 grid grid-cols-6 gap-1">
                                             {s.questions.map((pi, qi) => {
-                                                const isAns = s.type !== "code"
+                                                const isAns = s.type !== "code" && s.type !== "scenario_case" && s.type !== "descriptive"
                                                     ? state?.answers[s.id]?.[pi?.id] !== undefined
-                                                    : state?.code[qi] !== undefined;
+                                                    : (s.type === "code"
+                                                        ? state?.code[qi] !== undefined
+                                                        : state?.answers[s.id]?.[pi?.id] !== undefined);
                                                 const isCur = qi === state?.currentQ;
                                                 return (
                                                     <div
@@ -664,6 +788,51 @@ export default function ExamPortal({
                                 {sec?.type === "code" && (
                                     <CodeQuestion sec={sec} currentQ={currentQ} code={code} onChange={handleCodeChange} T={T} lastSaved={lastSaved} />
                                 )}
+                                {sec?.type === "objective" && (
+                                    <ObjectiveQuestion sec={sec} currentQ={currentQ} answers={answers} onSelect={selectOption} T={T} accent={accent} />
+                                )}
+                                {sec?.type === "aptitude" && (
+                                    <AptitudeQuestion sec={sec} currentQ={currentQ} answers={answers} onSelect={selectOption} T={T} accent={accent} />
+                                )}
+                                {sec?.type === "logical" && (
+                                    <LogicalQuestion sec={sec} currentQ={currentQ} answers={answers} onSelect={selectOption} T={T} accent={accent} />
+                                )}
+                                {sec?.type === "scenario_case" && (
+                                    <ScenarioCaseQuestion
+                                        sec={sec}
+                                        currentQ={currentQ}
+                                        answers={answers}
+                                        onAnswer={(q, text) => {
+                                            setState((prev) => ({
+                                                ...prev,
+                                                answers: {
+                                                    ...prev.answers,
+                                                    [sec.id]: { ...(prev.answers[sec.id] || {}), [q.id]: text },
+                                                },
+                                            }));
+                                        }}
+                                        T={T}
+                                        accent={accent}
+                                    />
+                                )}
+                                {sec?.type === "descriptive" && (
+                                    <DescriptiveQuestion
+                                        sec={sec}
+                                        currentQ={currentQ}
+                                        answers={answers}
+                                        onAnswer={(q, text) => {
+                                            setState((prev) => ({
+                                                ...prev,
+                                                answers: {
+                                                    ...prev.answers,
+                                                    [sec.id]: { ...(prev.answers[sec.id] || {}), [q.id]: text },
+                                                },
+                                            }));
+                                        }}
+                                        T={T}
+                                        accent={accent}
+                                    />
+                                )}
                             </div>
 
                             {/* Footer */}
@@ -718,31 +887,45 @@ export default function ExamPortal({
                         setIsSubmitting(true);
                         persist(state);
                         try {
-                            const mcqPayload = {
-                                answers: Object.entries(answers.mcq || {}).map(([qid, selected]) => ({
-                                    question_id: qid,
-                                    selected_option: selected,
-                                })),
-                            };
-                            const scenarioPayload = {
-                                answers: Object.entries(answers.scenario || {}).map(([qid, text]) => ({
-                                    question_id: qid,
-                                    candidate_answer: text,
-                                })),
-                            };
-                            const codingPayload = {
-                                submissions: Object.entries(code).map(([idx, val]) => ({
-                                    question_id: val.question_id || sections.find((s) => s.id === "coding")?.questions[idx]?.id,
-                                    language: val.language,
-                                    submitted_code: val.sources?.[val.language] || "",
-                                })),
-                            };
-                            await Promise.all([
-                                submitMcq(mcqPayload).unwrap(),
-                                submitScenario(scenarioPayload).unwrap(),
-                                submitCoding(codingPayload).unwrap(),
-                            ]);
-                            await finalSubmit().unwrap();
+                            if (isNonTechnical) {
+                                // Non-technical flow: single submit API with all answers
+                                const nonTechAnswers = {};
+                                // Collect all answers from all sections
+                                sections.forEach((section) => {
+                                    const sectionAnswers = answers[section.id] || {};
+                                    Object.entries(sectionAnswers).forEach(([qid, value]) => {
+                                        nonTechAnswers[qid] = value;
+                                    });
+                                });
+                                await finalSubmit({ answers: nonTechAnswers }).unwrap();
+                            } else {
+                                // Technical flow: multiple API calls
+                                const mcqPayload = {
+                                    answers: Object.entries(answers.mcq || {}).map(([qid, selected]) => ({
+                                        question_id: qid,
+                                        selected_option: selected,
+                                    })),
+                                };
+                                const scenarioPayload = {
+                                    answers: Object.entries(answers.scenario || {}).map(([qid, text]) => ({
+                                        question_id: qid,
+                                        candidate_answer: text,
+                                    })),
+                                };
+                                const codingPayload = {
+                                    submissions: Object.entries(code).map(([idx, val]) => ({
+                                        question_id: val.question_id || sections.find((s) => s.id === "coding")?.questions[idx]?.id,
+                                        language: val.language,
+                                        submitted_code: val.sources?.[val.language] || "",
+                                    })),
+                                };
+                                await Promise.all([
+                                    submitMcq(mcqPayload).unwrap(),
+                                    submitScenario(scenarioPayload).unwrap(),
+                                    submitCoding(codingPayload).unwrap(),
+                                ]);
+                                await finalSubmit().unwrap();
+                            }
                             showToast("✅ Test submitted successfully", "success");
                             setModal("submitted");
                             setTimeout(() => {
@@ -836,7 +1019,7 @@ const MCQQuestion = React.memo(function MCQQuestion({ sec, currentQ, answers, on
                     <button
                         key={i}
                         onClick={() => onSelect({ opt, q })}
-                        className="w-full rounded-lg px-3.5 py-2.5 text-left flex items-center gap-2.5 text-[13px] break-words"
+                        className="w-full rounded-lg px-3.5 py-2.5 text-left flex items-center gap-2.5 text-[13px] wrap-break-word"
                         style={{
                             background: selected === opt?.label ? T.accentDim : T.cardBg,
                             border: `1px solid ${selected === opt?.label ? accent : T.border}`,
@@ -938,7 +1121,7 @@ const CodeQuestion = React.memo(function CodeQuestion({ sec, currentQ, code, onC
             }
             throw new Error("Timed out waiting for result");
         } catch (err) {
-            console.error("Run failed:", err);
+            // console.error("Run failed:", err);
             onChange("results", q.testCases.map((tc) => ({
                 input: tc.input,
                 expected_output: tc.expected_output,
@@ -1246,6 +1429,423 @@ const ScenarioQuestion = React.memo(function ScenarioQuestion({ sec, currentQ, a
                     </button>
                 </div>
             </div>
+
+            <div
+                className="rounded-xl p-3.5 mb-4 text-sm leading-relaxed"
+                style={{ background: T.cardBg, border: `1px solid ${T.border}`, color: T.text1 }}
+            >
+                {q.text}
+            </div>
+
+            <textarea
+                value={answer}
+                onChange={(e) => onAnswer(q, e.target.value)}
+                placeholder="Type your answer here..."
+                rows={6}
+                className="w-full resize-y p-2.5 rounded-md text-sm leading-normal"
+                style={{ border: `1px solid ${T.border}`, background: T.cardBg, color: T.text1 }}
+            />
+        </>
+    );
+});
+
+// ─── Non-Technical Question Components ───────────────────────────────────────
+
+const ObjectiveQuestion = React.memo(function ObjectiveQuestion({ sec, currentQ, answers, onSelect, T, accent }) {
+    const q = sec.questions[currentQ];
+    if (!q) return null;
+    const selected = answers[sec.id]?.[q.id];
+    const isRanking = q.isRanking;
+
+    return (
+        <>
+            <div className="flex justify-between mb-3">
+                <div className="text-xs" style={{ color: T.text2 }}>
+                    Question <span style={{ color: accent, fontWeight: 500 }}>{currentQ + 1}</span> / {sec.questions.length}
+                </div>
+                <div className="flex items-center gap-2">
+                    {q.topic && (
+                        <div className="text-[10px] px-2 py-0.5 rounded-full" style={{ background: "#1e3a6e", color: accent }}>
+                            {q.topic}
+                        </div>
+                    )}
+                    <div className="text-[10px] px-2 py-0.5 rounded-full" style={{ background: "#1e3a6e", color: accent }}>
+                        {isRanking ? "Ranking" : "Objective"}
+                    </div>
+                </div>
+            </div>
+
+            {q.context && (
+                <div
+                    className="rounded-xl p-3 mb-3 text-xs leading-relaxed"
+                    style={{ background: "#0f1a2e", border: `1px solid ${T.border}`, color: T.text2 }}
+                >
+                    {q.context}
+                </div>
+            )}
+
+            <div
+                className="rounded-xl p-3.5 mb-4 text-sm leading-relaxed"
+                style={{ background: T.cardBg, border: `1px solid ${T.border}`, color: T.text1 }}
+            >
+                {q.text}
+            </div>
+
+            {isRanking ? (
+                <div className="text-xs mb-3" style={{ color: T.text2 }}>
+                    Drag to reorder options from top to bottom (most preferred to least)
+                </div>
+            ) : null}
+
+            <div className="flex flex-col gap-2">
+                {q.options.map((opt, i) => (
+                    <button
+                        key={i}
+                        onClick={() => onSelect({ opt, q })}
+                        className="w-full rounded-lg px-3.5 py-2.5 text-left flex items-center gap-2.5 text-[13px] wrap-break-word"
+                        style={{
+                            background: selected === opt?.label ? T.accentDim : T.cardBg,
+                            border: `1px solid ${selected === opt?.label ? accent : T.border}`,
+                            color: T.text1,
+                            cursor: "pointer",
+                        }}
+                    >
+                        <div
+                            className="w-6 h-6 rounded-md shrink-0 flex items-center justify-center text-[11px] font-medium"
+                            style={{
+                                background: selected === opt?.label ? accent : "transparent",
+                                border: `1px solid ${selected === opt?.label ? accent : T.border}`,
+                                color: selected === opt?.label ? "#fff" : T.text2,
+                            }}
+                        >
+                            {opt?.label}
+                        </div>
+                        {opt?.text}
+                    </button>
+                ))}
+            </div>
+        </>
+    );
+});
+
+const AptitudeQuestion = React.memo(function AptitudeQuestion({ sec, currentQ, answers, onSelect, T, accent }) {
+    const q = sec.questions[currentQ];
+    if (!q) return null;
+    const selected = answers[sec.id]?.[q.id];
+
+    return (
+        <>
+            <div className="flex justify-between mb-3">
+                <div className="text-xs" style={{ color: T.text2 }}>
+                    Question <span style={{ color: "#10b981", fontWeight: 500 }}>{currentQ + 1}</span> / {sec.questions.length}
+                </div>
+                <div className="flex items-center gap-2">
+                    {q.topic && (
+                        <div className="text-[10px] px-2 py-0.5 rounded-full" style={{ background: "#0a2e1e", color: "#10b981" }}>
+                            {q.topic}
+                        </div>
+                    )}
+                    <div className="text-[10px] px-2 py-0.5 rounded-full" style={{ background: "#0a2e1e", color: "#10b981" }}>
+                        {q.questionType}
+                    </div>
+                </div>
+            </div>
+
+            {q.context && (
+                <div
+                    className="rounded-xl p-3 mb-3 text-xs leading-relaxed"
+                    style={{ background: "#0f1a2e", border: `1px solid ${T.border}`, color: T.text2 }}
+                >
+                    {q.context}
+                </div>
+            )}
+
+            <div
+                className="rounded-xl p-3.5 mb-4 text-sm leading-relaxed"
+                style={{ background: T.cardBg, border: `1px solid ${T.border}`, color: T.text1 }}
+            >
+                {q.text}
+            </div>
+
+            <div className="flex flex-col gap-2">
+                {q.options.map((opt, i) => (
+                    <button
+                        key={i}
+                        onClick={() => onSelect({ opt, q })}
+                        className="w-full rounded-lg px-3.5 py-2.5 text-left flex items-center gap-2.5 text-[13px] wrap-break-word"
+                        style={{
+                            background: selected === opt?.label ? "#0a2e1e" : T.cardBg,
+                            border: `1px solid ${selected === opt?.label ? "#10b981" : T.border}`,
+                            color: T.text1,
+                            cursor: "pointer",
+                        }}
+                    >
+                        <div
+                            className="w-6 h-6 rounded-md shrink-0 flex items-center justify-center text-[11px] font-medium"
+                            style={{
+                                background: selected === opt?.label ? "#10b981" : "transparent",
+                                border: `1px solid ${selected === opt?.label ? "#10b981" : T.border}`,
+                                color: selected === opt?.label ? "#fff" : T.text2,
+                            }}
+                        >
+                            {opt?.label}
+                        </div>
+                        {opt?.text}
+                    </button>
+                ))}
+            </div>
+        </>
+    );
+});
+
+const LogicalQuestion = React.memo(function LogicalQuestion({ sec, currentQ, answers, onSelect, T, accent }) {
+    const q = sec.questions[currentQ];
+    if (!q) return null;
+    const selected = answers[sec.id]?.[q.id];
+
+    return (
+        <>
+            <div className="flex justify-between mb-3">
+                <div className="text-xs" style={{ color: T.text2 }}>
+                    Question <span style={{ color: "#8b5cf6", fontWeight: 500 }}>{currentQ + 1}</span> / {sec.questions.length}
+                </div>
+                <div className="flex items-center gap-2">
+                    {q.topic && (
+                        <div className="text-[10px] px-2 py-0.5 rounded-full" style={{ background: "#2d1b69", color: "#a78bfa" }}>
+                            {q.topic}
+                        </div>
+                    )}
+                    <div className="text-[10px] px-2 py-0.5 rounded-full" style={{ background: "#2d1b69", color: "#a78bfa" }}>
+                        {q.questionType}
+                    </div>
+                </div>
+            </div>
+
+            {q.context && (
+                <div
+                    className="rounded-xl p-3 mb-3 text-xs leading-relaxed"
+                    style={{ background: "#0f1a2e", border: `1px solid ${T.border}`, color: T.text2 }}
+                >
+                    {q.context}
+                </div>
+            )}
+
+            <div
+                className="rounded-xl p-3.5 mb-4 text-sm leading-relaxed"
+                style={{ background: T.cardBg, border: `1px solid ${T.border}`, color: T.text1 }}
+            >
+                {q.text}
+            </div>
+
+            <div className="flex flex-col gap-2">
+                {q.options.map((opt, i) => (
+                    <button
+                        key={i}
+                        onClick={() => onSelect({ opt, q })}
+                        className="w-full rounded-lg px-3.5 py-2.5 text-left flex items-center gap-2.5 text-[13px] wrap-break-word"
+                        style={{
+                            background: selected === opt?.label ? "#2d1b69" : T.cardBg,
+                            border: `1px solid ${selected === opt?.label ? "#8b5cf6" : T.border}`,
+                            color: T.text1,
+                            cursor: "pointer",
+                        }}
+                    >
+                        <div
+                            className="w-6 h-6 rounded-md shrink-0 flex items-center justify-center text-[11px] font-medium"
+                            style={{
+                                background: selected === opt?.label ? "#8b5cf6" : "transparent",
+                                border: `1px solid ${selected === opt?.label ? "#8b5cf6" : T.border}`,
+                                color: selected === opt?.label ? "#fff" : T.text2,
+                            }}
+                        >
+                            {opt?.label}
+                        </div>
+                        {opt?.text}
+                    </button>
+                ))}
+            </div>
+        </>
+    );
+});
+
+const ScenarioCaseQuestion = React.memo(function ScenarioCaseQuestion({ sec, currentQ, answers, onAnswer, T, accent }) {
+    const [isSpeaking, setIsSpeaking] = React.useState(false);
+    const q = sec.questions[currentQ];
+    if (!q) return null;
+    const answer = answers[sec.id]?.[q.id] ?? "";
+
+    React.useEffect(() => {
+        return () => {
+            if (window.speechSynthesis) {
+                window.speechSynthesis.cancel();
+            }
+        };
+    }, [currentQ]);
+
+    const speakQuestion = () => {
+        if (!window.speechSynthesis) {
+            alert("Text-to-speech is not supported in your browser.");
+            return;
+        }
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(q.text);
+        utterance.lang = 'en-US';
+        utterance.rate = 0.9;
+        utterance.pitch = 1;
+        utterance.onstart = () => setIsSpeaking(true);
+        utterance.onend = () => setIsSpeaking(false);
+        utterance.onerror = () => setIsSpeaking(false);
+        window.speechSynthesis.speak(utterance);
+    };
+
+    const stopSpeaking = () => {
+        window.speechSynthesis.cancel();
+        setIsSpeaking(false);
+    };
+
+    return (
+        <>
+            <div className="flex justify-between mb-3">
+                <div className="text-xs" style={{ color: T.text2 }}>
+                    Question <span style={{ color: "#f59e0b", fontWeight: 500 }}>{currentQ + 1}</span> / {sec.questions.length}
+                </div>
+                <div className="flex items-center gap-2">
+                    {q.topic && (
+                        <div className="text-[10px] px-2 py-0.5 rounded-full" style={{ background: "#3a2000", color: "#f59e0b" }}>
+                            {q.topic}
+                        </div>
+                    )}
+                    <div className="text-[10px] px-2 py-0.5 rounded-full" style={{ background: "#3a2000", color: "#f59e0b" }}>
+                        Business Case
+                    </div>
+                    <button
+                        onClick={isSpeaking ? stopSpeaking : speakQuestion}
+                        className="p-1.5 rounded-md border transition-all duration-200 hover:opacity-80"
+                        style={{ borderColor: T.border, background: T.cardBg, color: T.text1 }}
+                        title={isSpeaking ? "Stop reading" : "Read question aloud"}
+                    >
+                        {isSpeaking ? (
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                <rect x="6" y="4" width="4" height="16"></rect>
+                                <rect x="14" y="4" width="4" height="16"></rect>
+                            </svg>
+                        ) : (
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                                <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                            </svg>
+                        )}
+                    </button>
+                </div>
+            </div>
+
+            {q.context && (
+                <div
+                    className="rounded-xl p-3 mb-3 text-xs leading-relaxed"
+                    style={{ background: "#0f1a2e", border: `1px solid ${T.border}`, color: T.text2 }}
+                >
+                    {q.context}
+                </div>
+            )}
+
+            <div
+                className="rounded-xl p-3.5 mb-4 text-sm leading-relaxed"
+                style={{ background: T.cardBg, border: `1px solid ${T.border}`, color: T.text1 }}
+            >
+                {q.text}
+            </div>
+
+            <textarea
+                value={answer}
+                onChange={(e) => onAnswer(q, e.target.value)}
+                placeholder="Type your answer here..."
+                rows={8}
+                className="w-full resize-y p-2.5 rounded-md text-sm leading-normal"
+                style={{ border: `1px solid ${T.border}`, background: T.cardBg, color: T.text1 }}
+            />
+        </>
+    );
+});
+
+const DescriptiveQuestion = React.memo(function DescriptiveQuestion({ sec, currentQ, answers, onAnswer, T, accent }) {
+    const [isSpeaking, setIsSpeaking] = React.useState(false);
+    const q = sec.questions[currentQ];
+    if (!q) return null;
+    const answer = answers[sec.id]?.[q.id] ?? "";
+
+    React.useEffect(() => {
+        return () => {
+            if (window.speechSynthesis) {
+                window.speechSynthesis.cancel();
+            }
+        };
+    }, [currentQ]);
+
+    const speakQuestion = () => {
+        if (!window.speechSynthesis) {
+            alert("Text-to-speech is not supported in your browser.");
+            return;
+        }
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(q.text);
+        utterance.lang = 'en-US';
+        utterance.rate = 0.9;
+        utterance.pitch = 1;
+        utterance.onstart = () => setIsSpeaking(true);
+        utterance.onend = () => setIsSpeaking(false);
+        utterance.onerror = () => setIsSpeaking(false);
+        window.speechSynthesis.speak(utterance);
+    };
+
+    const stopSpeaking = () => {
+        window.speechSynthesis.cancel();
+        setIsSpeaking(false);
+    };
+
+    return (
+        <>
+            <div className="flex justify-between mb-3">
+                <div className="text-xs" style={{ color: T.text2 }}>
+                    Question <span style={{ color: "#ec4899", fontWeight: 500 }}>{currentQ + 1}</span> / {sec.questions.length}
+                </div>
+                <div className="flex items-center gap-2">
+                    {q.topic && (
+                        <div className="text-[10px] px-2 py-0.5 rounded-full" style={{ background: "#3a0a1e", color: "#ec4899" }}>
+                            {q.topic}
+                        </div>
+                    )}
+                    <div className="text-[10px] px-2 py-0.5 rounded-full" style={{ background: "#3a0a1e", color: "#ec4899" }}>
+                        {q.questionType}
+                    </div>
+                    <button
+                        onClick={isSpeaking ? stopSpeaking : speakQuestion}
+                        className="p-1.5 rounded-md border transition-all duration-200 hover:opacity-80"
+                        style={{ borderColor: T.border, background: T.cardBg, color: T.text1 }}
+                        title={isSpeaking ? "Stop reading" : "Read question aloud"}
+                    >
+                        {isSpeaking ? (
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                <rect x="6" y="4" width="4" height="16"></rect>
+                                <rect x="14" y="4" width="4" height="16"></rect>
+                            </svg>
+                        ) : (
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                                <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                            </svg>
+                        )}
+                    </button>
+                </div>
+            </div>
+
+            {q.context && (
+                <div
+                    className="rounded-xl p-3 mb-3 text-xs leading-relaxed"
+                    style={{ background: "#0f1a2e", border: `1px solid ${T.border}`, color: T.text2 }}
+                >
+                    {q.context}
+                </div>
+            )}
 
             <div
                 className="rounded-xl p-3.5 mb-4 text-sm leading-relaxed"

@@ -839,6 +839,162 @@ function TechnicalCard({ level }) {
   );
 }
 
+// ---------------- Non-Technical Attempt Card ----------------
+function NonTechnicalAttemptCard({ test, index, defaultOpen }) {
+  const [open, setOpen] = useState(!!defaultOpen);
+  const d = test.details || {};
+  const pct = d.overall_score_percentage ?? 0;
+  const band = scoreBand(pct);
+  const flagged = d?.tab_switch_count > 0 || d.auto_submitted;
+
+  return (
+    <div className="relative pl-4 sm:pl-6">
+      {/* rail */}
+      <div
+        className="absolute left-0 top-2 bottom-2 w-[3px] rounded-full"
+        style={{ backgroundColor: band.color }}
+      />
+
+      <div className="overflow-hidden rounded-xl border border-[#E2E5EA] bg-white">
+        <button
+          onClick={() => setOpen(!open)}
+          className="flex w-full flex-col gap-3 px-4 sm:px-5 py-4 text-left sm:flex-row sm:items-center sm:gap-4"
+        >
+          <div className="min-w-0 flex-1">
+            <div className="text-[13px] sm:text-[14px] font-medium text-[#151A24]">
+              {d.role_label || "Non-technical test"}{" "}
+              <span className="font-normal text-[#8A93A3]">
+                · {d.difficulty || "—"}
+              </span>
+            </div>
+            <div className="mt-0.5 flex items-center gap-1.5 text-[11px] sm:text-[12px] text-[#8A93A3]">
+              <Clock size={12} />
+              {test.created_at
+                ? new Date(test.created_at).toLocaleString(undefined, {
+                    dateStyle: "medium",
+                    timeStyle: "short",
+                  })
+                : "—"}
+            </div>
+          </div>
+
+          <div className="flex items-center justify-between gap-3 sm:ml-auto sm:justify-end sm:gap-4">
+            <div className="flex items-center gap-2 sm:gap-3">
+              {flagged && (
+                <span
+                  title="Possible integrity flag"
+                  className="flex items-center gap-1 rounded-full px-2 py-1 text-[11px] font-medium"
+                  style={{ backgroundColor: "#FBEAE6", color: "#C4432B" }}
+                >
+                  <AlertTriangle size={12} />
+                  Review
+                </span>
+              )}
+
+              <span
+                className="rounded-full px-2.5 py-1 text-[11px] font-medium"
+                style={{ backgroundColor: band.bg, color: band.color }}
+              >
+                {band.label}
+              </span>
+            </div>
+
+            <div className="flex items-center gap-3 sm:gap-4">
+              <div className="text-right">
+                <div
+                  className="text-[16px] sm:text-[18px] font-semibold leading-none tabular-nums"
+                  style={{ fontFamily: "'IBM Plex Mono', monospace", color: band.color }}
+                >
+                  {pct}%
+                </div>
+                <div className="mt-1 text-[11px] text-[#8A93A3]">
+                  {test.score}/{test.total_score} pts
+                </div>
+              </div>
+
+              <ChevronDown
+                size={16}
+                className={`shrink-0 text-[#8A93A3] transition-transform ${
+                  open ? "rotate-180" : ""
+                }`}
+              />
+            </div>
+          </div>
+        </button>
+
+        {open && (
+          <div className="space-y-5 border-t border-[#E2E5EA] px-4 sm:px-5 py-4 sm:py-5">
+            <div className="space-y-2.5">
+              <StatBar label="Objective" passed={d.attempted_objective} total={d.total_objective} />
+              <StatBar label="Aptitude" passed={d.attempted_aptitude_numerical} total={d.total_aptitude_numerical} />
+              <StatBar label="Logical Reasoning" passed={d.attempted_logical_reasoning} total={d.total_logical_reasoning} />
+              <StatBar label="Business Case" passed={d.attempted_scenario_case} total={d.total_scenario_case} />
+              <StatBar label="Descriptive" passed={d.attempted_descriptive} total={d.total_descriptive} />
+            </div>
+
+            <div className="flex flex-wrap gap-2">
+              <Pill icon={<Eye size={12} />} label={`${d.tab_switch_count ?? 0} tab switches`} warn={d.tab_switch_count > 0} />
+              <Pill
+                icon={<MonitorX size={12} />}
+                label={`${d.fullscreen_exit_count ?? 0} fullscreen exits`}
+                warn={d.fullscreen_exit_count > 0}
+              />
+              <Pill
+                icon={<CheckCircle2 size={12} />}
+                label={d.auto_submitted ? "Auto-submitted" : "Submitted manually"}
+                warn={d.auto_submitted}
+              />
+            </div>
+
+            {d.ai_feedback && !d.ai_feedback.error && (
+              <FeedbackTabs feedback={d.ai_feedback} />
+            )}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ---------------- Non-Technical Test History ----------------
+export function NonTechnicalTestHistory({ level }) {
+  if (!level) return null;
+
+  if (level.status === "not_attempted" || !level.tests?.length) {
+    return (
+      <div className="rounded-xl border border-dashed border-[#E2E5EA] bg-[#F5F6F8] px-5 py-6 text-center">
+        <div className="text-[13px] text-[#8A93A3]">
+          {level.message || "No non-technical test attempted yet."}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="w-full bg-[#F5F6F8] p-3 sm:p-4 md:p-6 rounded-xl">
+      <div className="mb-4 flex flex-wrap items-baseline justify-between gap-1">
+        <h2 className="text-[14px] sm:text-[15px] font-semibold text-[#151A24]">
+          Non-technical test history
+        </h2>
+        <span className="text-[12px] text-[#8A93A3]">
+          {level.test_count} attempt{level.test_count !== 1 ? "s" : ""}
+        </span>
+      </div>
+
+      <div className="space-y-4">
+        {level.tests.map((test, i) => (
+          <NonTechnicalAttemptCard
+            key={test.result_id ?? i}
+            test={test}
+            index={i}
+            defaultOpen={i === level.tests.length - 1}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+
 // ---------------- Candidate header ----------------
 function CandidateHeader({ data }) {
   const fullName = `${data?.first_name} ${data?.last_name}`.trim();
@@ -908,6 +1064,19 @@ export default function CandidateResultDisplay() {
     )
   }
 
+  // Group results by flow (technical vs non-technical)
+  const getTestsByFlow = () => {
+    const technicalLevel = data?.LEVEL_002;
+    const nonTechnicalLevel = data?.LEVEL_003;
+
+    return {
+      technical: technicalLevel?.flow === "technical" ? technicalLevel : null,
+      nonTechnical: nonTechnicalLevel?.flow === "non_technical" ? nonTechnicalLevel : null,
+    };
+  };
+
+  const { technical, nonTechnical } = getTestsByFlow();
+
   return (
     <div className="min-h-screen bg-slate-50 px-3 sm:px-4 py-6 sm:py-8">
       <div className="mx-auto w-full max-w-7xl">
@@ -922,7 +1091,8 @@ export default function CandidateResultDisplay() {
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
           {data?.LEVEL_001 && <TestHistoryPanel data={data?.LEVEL_001} />}
-          {data?.LEVEL_002 && <Level2TestHistory level={data?.LEVEL_002} />}
+          {technical && <Level2TestHistory level={technical} />}
+          {nonTechnical && <NonTechnicalTestHistory level={nonTechnical} />}
         </div>
       </div>
     </div>

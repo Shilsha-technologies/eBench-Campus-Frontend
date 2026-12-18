@@ -1227,11 +1227,9 @@ export default function CandidatesPage() {
 
 
   const toggleSelectAll = () => {
-    console.log("toggleSelectAll", isAllSelected, filteredData);
     setSelectedIds(isAllSelected ? [] : filteredData?.filter((c) => c?.testSent === false && c?.cooldown_active === false).map(c => c.id));
   };
   // ────────────────────────────────────────────────────────────
-  console.log("lop", selectedIds)
 
 
   const { data: countryData, isLoading: countryLoading } = useGetCountryDataQuery();
@@ -1280,7 +1278,6 @@ export default function CandidatesPage() {
     }
   }
 
-  console.log("importStatusData", importStatusData)
 
 
 
@@ -1293,7 +1290,6 @@ export default function CandidatesPage() {
   useEffect(() => {
     let timer;
     if (isPolling && importId) {
-      console.log("isPolling",isPolling,importId,importStatusData);
       if (importStatusData?.status && importStatusData.status !== "pending") {
         // Finished
 
@@ -1419,7 +1415,6 @@ export default function CandidatesPage() {
     }
   }
 
-  console.log("deactive-model", deleteUserDetails);
 
   const openAdd = () => {
     setEditCandidate(null);
@@ -1490,12 +1485,6 @@ export default function CandidatesPage() {
                   id={`not-clickable-${row.id}`}
                   checked={selectedIds.includes(row.id)}
                   onChange={() => {
-                    console.log("☑️ Checkbox changed:", {
-                      id: row.id,
-                      row,
-                      currentlySelected: selectedIds.includes(row.id),
-                    });
-
                     toggleSelectOne(row.id);
                   }}
                   disabled={row?.cooldown_active || !row?.is_active}
@@ -1567,8 +1556,6 @@ export default function CandidatesPage() {
       key: "status",
       label: "Status",
       render: (v, row) => {
-        console.log("jojo", v, row);
-
         return (
           <Badge variant={v === "active" ? "green" : "red"}>
             {v === "active" ? "Active" : "Inactive"}
