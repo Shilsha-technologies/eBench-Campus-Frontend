@@ -10,6 +10,7 @@ import Icon from "../../components/student/shared/Icon";
 
 export default function StudentDashboard() {
   const [loading, setLoading] = useState(true);
+  const [selectedReport, setSelectedReport] = useState(null);
   const navigate = useNavigate();
 
   // Mock student data
@@ -65,7 +66,7 @@ export default function StudentDashboard() {
     { label: "Internship Completed", status: "upcoming", date: "Pending" },
   ];
 
-  // Assessment Overview
+  // Assessment Overview (with report data)
   const assessments = [
     {
       id: 1,
@@ -75,6 +76,20 @@ export default function StudentDashboard() {
       status: "Completed",
       score: 85,
       date: "Feb 20, 2026",
+      report: {
+        overall: 85,
+        result: "Pass",
+        sections: [
+          { name: "Verbal Communication", score: 88 },
+          { name: "Written Communication", score: 82 },
+          { name: "Listening Skills", score: 90 },
+          { name: "Presentation Skills", score: 80 },
+        ],
+        strengths: ["Clear articulation", "Strong listening", "Good vocabulary"],
+        improvements: ["Presentation confidence", "Structuring long answers"],
+        feedback:
+          "Excellent communication skills. Focus on structuring longer responses and building presentation confidence.",
+      },
     },
     {
       id: 2,
@@ -84,6 +99,20 @@ export default function StudentDashboard() {
       status: "Completed",
       score: 78,
       date: "Mar 5, 2026",
+      report: {
+        overall: 78,
+        result: "Pass",
+        sections: [
+          { name: "Data Structures", score: 82 },
+          { name: "Algorithms", score: 75 },
+          { name: "DBMS", score: 80 },
+          { name: "Operating Systems", score: 74 },
+        ],
+        strengths: ["Data Structures", "DBMS"],
+        improvements: ["Algorithms optimization", "Operating Systems concepts"],
+        feedback:
+          "Good technical foundation. Strengthen algorithm optimization and OS fundamentals to improve further.",
+      },
     },
     {
       id: 3,
@@ -93,6 +122,20 @@ export default function StudentDashboard() {
       status: "Completed",
       score: 82,
       date: "Mar 8, 2026",
+      report: {
+        overall: 82,
+        result: "Pass",
+        sections: [
+          { name: "Aptitude", score: 85 },
+          { name: "Logical Reasoning", score: 80 },
+          { name: "Problem Solving", score: 83 },
+          { name: "Situational Judgement", score: 79 },
+        ],
+        strengths: ["Aptitude", "Problem Solving"],
+        improvements: ["Situational Judgement", "Time management"],
+        feedback:
+          "Strong aptitude and reasoning. Practice situational judgement scenarios for better scores.",
+      },
     },
     {
       id: 4,
@@ -102,6 +145,7 @@ export default function StudentDashboard() {
       status: "Pending",
       score: null,
       date: "Scheduled: Apr 15, 2026",
+      report: null,
     },
   ];
 
@@ -194,6 +238,8 @@ export default function StudentDashboard() {
     if (hour < 17) return "Good afternoon";
     return "Good evening";
   };
+
+  const completedAssessments = assessments.filter((a) => a.report);
 
   return (
     <div className="space-y-6">
@@ -301,6 +347,29 @@ export default function StudentDashboard() {
                     <Badge status={assessment.status} />
                   </div>
                 </div>
+
+                {/* Report action */}
+                {assessment.report && (
+                  <div className="mt-3 flex items-center gap-2">
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      onClick={() => setSelectedReport(assessment)}
+                    >
+                      <Icon name="report" className="w-4 h-4 mr-1" />
+                      View Report
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() =>
+                        navigate(`/student/assessments/${assessment.id}/report`)
+                      }
+                    >
+                      Open Full Report
+                    </Button>
+                  </div>
+                )}
               </div>
             ))}
           </div>
@@ -325,6 +394,109 @@ export default function StudentDashboard() {
             ))}
           </div>
         </Card>
+      </div>
+
+      {/* ===== Assessment Report Section ===== */}
+      <div>
+        <h2 className="text-lg font-semibold text-slate-900 mb-4">
+          Assessment Reports
+        </h2>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          {completedAssessments.map((assessment) => (
+            <Card key={assessment.id} className="p-5">
+              <div className="flex items-start justify-between gap-4 mb-4">
+                <div>
+                  <p className="font-semibold text-slate-900">
+                    {assessment.title}
+                  </p>
+                  <p className="text-sm text-slate-500 mt-1">
+                    {assessment.level} · {assessment.date}
+                  </p>
+                </div>
+                <div className="text-right">
+                  <p
+                    className={`text-2xl font-bold ${
+                      assessment.report.overall >= 60
+                        ? "text-emerald-600"
+                        : "text-red-500"
+                    }`}
+                  >
+                    {assessment.report.overall}%
+                  </p>
+                  <Badge status={assessment.report.result} />
+                </div>
+              </div>
+
+              {/* Section-wise breakdown */}
+              <div className="space-y-3 mb-4">
+                {assessment.report.sections.map((section, idx) => (
+                  <div key={idx}>
+                    <div className="flex items-center justify-between text-sm mb-1">
+                      <span className="text-slate-700">{section.name}</span>
+                      <span className="font-medium text-slate-900">
+                        {section.score}%
+                      </span>
+                    </div>
+                    <ProgressBar
+                      value={section.score}
+                      color={section.score >= 60 ? "emerald" : "red"}
+                      size="sm"
+                    />
+                  </div>
+                ))}
+              </div>
+
+              {/* Strengths & Improvements */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+                <div>
+                  <p className="text-xs font-semibold text-emerald-600 uppercase tracking-wide mb-2">
+                    Strengths
+                  </p>
+                  <ul className="space-y-1">
+                    {assessment.report.strengths.map((s, i) => (
+                      <li key={i} className="flex items-start gap-2 text-sm text-slate-700">
+                        <Icon name="check" className="w-4 h-4 text-emerald-500 mt-0.5" />
+                        {s}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <div>
+                  <p className="text-xs font-semibold text-amber-600 uppercase tracking-wide mb-2">
+                    Areas to Improve
+                  </p>
+                  <ul className="space-y-1">
+                    {assessment.report.improvements.map((s, i) => (
+                      <li key={i} className="flex items-start gap-2 text-sm text-slate-700">
+                        <Icon name="warning" className="w-4 h-4 text-amber-500 mt-0.5" />
+                        {s}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+
+              {/* Feedback */}
+              <div className="bg-slate-50 rounded-lg p-3 mb-4">
+                <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1">
+                  Feedback
+                </p>
+                <p className="text-sm text-slate-700">{assessment.report.feedback}</p>
+              </div>
+
+              <Button
+                variant="primary"
+                size="sm"
+                className="w-full"
+                onClick={() =>
+                  navigate(`/student/assessments/${assessment.id}/report`)
+                }
+              >
+                View Detailed Report
+              </Button>
+            </Card>
+          ))}
+        </div>
       </div>
 
       {/* Training & Internship Grid */}
