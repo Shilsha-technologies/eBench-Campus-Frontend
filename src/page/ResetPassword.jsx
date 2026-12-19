@@ -6,6 +6,7 @@ import logo from "../assets/ebench_logo.png";
 import { useLocation, useNavigate } from "react-router-dom";
 import Header from "./Header";
 import { useAdminResetPasswordMutation, useResetPasswordMutation } from "../redux/services/authApi";
+import { useResetStudentPasswordMutation } from "../redux/services/studentApi";
 
 /* ── Password strength calculator ── */
 function getStrength(password) {
@@ -32,9 +33,11 @@ const ResetPassword = () => {
   const location    = useLocation();
   const email       = new URLSearchParams(location.search).get("email");
   const isAdmin     = location.pathname.includes("admin");
+  const isStudent    = location.state?.isStudent || localStorage.getItem('reset_password_module') === 'student';
 
   const [resetPassword,      { isLoading }]               = useResetPasswordMutation();
   const [adminResetPassword, { isLoading: adminLoading }] = useAdminResetPasswordMutation();
+  const [resetStudentPassword, { isLoading: studentLoading }] = useResetStudentPasswordMutation();
 
   const [showNew,     setShowNew]     = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
@@ -49,7 +52,7 @@ const ResetPassword = () => {
   const newPassword = watch("newPassword", "");
   const confirmVal  = watch("confirmPassword", "");
   const strength    = getStrength(newPassword);
-  const isBusy      = isLoading || adminLoading;
+  const isBusy      = isLoading || adminLoading || studentLoading;
 
   /* ── Vendor submit ── */
   const onVendorSubmit = async ({ newPassword, confirmPassword }) => {
@@ -67,6 +70,24 @@ const ResetPassword = () => {
       }, 1000);
     } catch (error) {
       toast.error(error?.data?.message || "Something went wrong!");
+    }
+  };
+
+  /* ── Student submit ── */
+  const onStudentSubmit = async ({ newPassword, confirmPassword }) => {
+    const data = {
+      email:            location?.state?.email || email,
+      new_password:     newPassword,
+      confirm_password: confirmPassword,
+    };
+    try {
+      await resetStudentPassword(data).unwrap();
+      setTimeout(() => {
+        toast.success("Password reset successfully!");
+        navigate("/login");
+      }, 1000);
+    } catch (error) {
+      toast.error(error?.data?.detail || "Something went wrong!");
     }
   };
 
@@ -179,7 +200,7 @@ const ResetPassword = () => {
           </p>
 
           <form
-            onSubmit={handleSubmit(isAdmin ? onAdminSubmit : onVendorSubmit)}
+            onSubmit={handleSubmit(isAdmin ? onAdminSubmit : isStudent ? onStudentSubmit : onVendorSubmit)}
             style={{ display: "flex", flexDirection: "column", gap: 20 }}
             noValidate
           >

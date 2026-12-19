@@ -15,6 +15,7 @@ import { Logo } from "../components/landing/Navbar";
 import { FormField, inputClass } from "../libs/Divider";
 
 import { useSignupMutation } from "../redux/services/authApi";
+import { useStudentSignupMutation } from "../redux/services/studentApi";
 
 import { useGetCountryDataQuery } from "../redux/services/externalApi";
 
@@ -29,6 +30,7 @@ function SignupPage({ nav }) {
     const [showConfirmPass, setShowConfirmPass] = useState(false);
 
     const [signup, { isLoading }] = useSignupMutation();
+    const [studentSignup, { isLoading: studentSignupLoading }] = useStudentSignupMutation();
 
     const { data: countryList } = useGetCountryDataQuery();
 
@@ -135,11 +137,16 @@ function SignupPage({ nav }) {
         };
 
         try {
+            let result;
+            if (data.module === "student") {
+                result = await studentSignup(payload).unwrap();
+            } else {
+                result = await signup(payload).unwrap();
+            }
 
-            const result = await signup(payload).unwrap();
-
-            if (result?.status) {
-
+            if (result?.status || result?.email) {
+                // Store module type for OTP verification
+                localStorage.setItem('pending_signup_module', data.module);
                 toast.success("Signup successfully!");
 
                 setTimeout(() => {

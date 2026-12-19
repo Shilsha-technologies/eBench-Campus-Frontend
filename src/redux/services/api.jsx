@@ -12,7 +12,6 @@ const baseQueryWith401Handling = async (args, api, extraOptions) => {
   const currentPath = window.location.pathname.replace(import.meta.env.BASE_URL.replace(/\/$/, ''), '') || '/';
   if ((result?.error?.status === 401 || result?.error?.status === 403) && (currentPath !== "/login" && currentPath !== '/admin-login' && currentPath !== '/employee/login' && currentPath !== '/record')) {
     // toast.error("Your session has expired. Please sign in again.")
-    debugger;
     if (localStorage.getItem('role') == "sub_vendor") {
       localValue = "sub_vendor"
     }
@@ -36,7 +35,7 @@ const baseQueryWith401Handling = async (args, api, extraOptions) => {
 export const api = createApi({
   reducerPath: 'api',
   baseQuery: baseQueryWith401Handling,
-  tagTypes: ['Auth', 'User', 'Admin', 'Vendor'],
+  tagTypes: ['Auth', 'User', 'Admin', 'Vendor', 'Student', 'StudentProfile', 'StudentConsents', 'StudentDetails', 'StudentDashboard', 'StudentJourney', 'TestRequestHistory', 'StudentAssessments', 'StudentTraining', 'StudentInternships', 'StudentCertificates', 'StudentTimeline'],
   endpoints: () => ({}), // endpoints will be injected
 });
 

@@ -5,10 +5,13 @@ import Header from "./Header";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-hot-toast";
 import { useForgotPasswordMutation } from "../redux/services/authApi";
+import { useRequestStudentPasswordResetMutation } from "../redux/services/studentApi";
 
 export default function VendorForgotPassword() {
   const [email, setEmail] = useState("");
+  const [module, setModule] = useState("vendor");
   const [forgotPassword, { isLoading }] = useForgotPasswordMutation();
+  const [requestStudentPasswordReset, { isLoading: studentResetLoading }] = useRequestStudentPasswordResetMutation();
   const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
@@ -17,8 +20,14 @@ export default function VendorForgotPassword() {
       return toast.error("Email is required!");
     }
     try {
-      const result = await forgotPassword({ email }).unwrap();
+      let result;
+      if (module === "student") {
+        result = await requestStudentPasswordReset({ email }).unwrap();
+      } else {
+        result = await forgotPassword({ email }).unwrap();
+      }
       toast.success(result?.message || "Reset link sent!");
+      localStorage.setItem('reset_password_module', module);
       setTimeout(() => {
         navigate(`/otp-verify?email=${email}`, { state: { data: true } });
       }, 1500);
@@ -140,9 +149,49 @@ export default function VendorForgotPassword() {
             <h2 style={{ fontSize: 22, fontWeight: 800, color: "#0F2744", textAlign: "center", marginBottom: 8, letterSpacing: "-0.4px" }}>
               Forgot Password?
             </h2>
-            <p style={{ fontSize: 14, color: "#6B84A0", textAlign: "center", marginBottom: 28, lineHeight: 1.6 }}>
+            <p style={{ fontSize: 14, color: "#6B84A0", textAlign: "center", marginBottom: 16, lineHeight: 1.6 }}>
               An OTP has been sent to your registered email address.
             </p>
+
+            {/* Module selector */}
+            <div style={{ display: "flex", gap: 12, marginBottom: 12 }}>
+              <button
+                type="button"
+                onClick={() => setModule("vendor")}
+                style={{
+                  flex: 1,
+                  padding: "10px",
+                  borderRadius: 10,
+                  border: module === "vendor" ? "2px solid #2B7FFF" : "1.5px solid #D9E9F8",
+                  background: module === "vendor" ? "#EAF3FF" : "#FAFCFF",
+                  color: module === "vendor" ? "#2B7FFF" : "#6B84A0",
+                  fontSize: 14,
+                  fontWeight: 600,
+                  cursor: "pointer",
+                  transition: "all 0.2s",
+                }}
+              >
+                Vendor/Campus
+              </button>
+              <button
+                type="button"
+                onClick={() => setModule("student")}
+                style={{
+                  flex: 1,
+                  padding: "10px",
+                  borderRadius: 10,
+                  border: module === "student" ? "2px solid #2B7FFF" : "1.5px solid #D9E9F8",
+                  background: module === "student" ? "#EAF3FF" : "#FAFCFF",
+                  color: module === "student" ? "#2B7FFF" : "#6B84A0",
+                  fontSize: 14,
+                  fontWeight: 600,
+                  cursor: "pointer",
+                  transition: "all 0.2s",
+                }}
+              >
+                Student
+              </button>
+            </div>
 
             <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: 18 }}>
 
@@ -191,20 +240,20 @@ export default function VendorForgotPassword() {
               {/* Submit button */}
               <button
                 type="submit"
-                disabled={isLoading}
+                disabled={isLoading || studentResetLoading}
                 style={{
                   width: "100%",
                   padding: "13px 0",
-                  background: isLoading
+                  background: (isLoading || studentResetLoading)
                     ? "linear-gradient(135deg, #93C5FD, #7DD3FC)"
                     : "linear-gradient(135deg, #2B7FFF, #0FA8E0)",
                   border: "none",
-                  cursor: isLoading ? "not-allowed" : "pointer",
+                  cursor: (isLoading || studentResetLoading) ? "not-allowed" : "pointer",
                   color: "white",
                   fontSize: 15,
                   fontWeight: 700,
                   borderRadius: 12,
-                  boxShadow: isLoading ? "none" : "0 6px 24px rgba(43,127,255,0.4)",
+                  boxShadow: (isLoading || studentResetLoading) ? "none" : "0 6px 24px rgba(43,127,255,0.4)",
                   transition: "transform 0.2s, box-shadow 0.2s, background 0.2s",
                   display: "flex",
                   alignItems: "center",
@@ -213,17 +262,17 @@ export default function VendorForgotPassword() {
                   fontFamily: "inherit",
                 }}
                 onMouseEnter={e => {
-                  if (!isLoading) {
+                  if (!isLoading && !studentResetLoading) {
                     e.currentTarget.style.transform = "translateY(-1px)";
                     e.currentTarget.style.boxShadow = "0 10px 30px rgba(43,127,255,0.5)";
                   }
                 }}
                 onMouseLeave={e => {
                   e.currentTarget.style.transform = "";
-                  e.currentTarget.style.boxShadow = isLoading ? "none" : "0 6px 24px rgba(43,127,255,0.4)";
+                  e.currentTarget.style.boxShadow = (isLoading || studentResetLoading) ? "none" : "0 6px 24px rgba(43,127,255,0.4)";
                 }}
               >
-                {isLoading ? (
+                {(isLoading || studentResetLoading) ? (
                   <>
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" style={{ animation: "spin 1s linear infinite" }}>
                       <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"

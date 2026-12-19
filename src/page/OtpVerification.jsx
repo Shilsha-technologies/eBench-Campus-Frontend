@@ -8,6 +8,11 @@ import {
   useAdminResetAccessCodeMutation,
   useAdminResendOtpMutation,
 } from "../redux/services/authApi";
+import {
+  useVerifyStudentOtpMutation,
+  useResendStudentOtpMutation,
+  useVerifyStudentPasswordResetOtpMutation,
+} from "../redux/services/studentApi";
 import { useLocation, useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import logo from "../assets/ebench_logo.png";
@@ -23,6 +28,9 @@ const OtpVerification = () => {
   const [resendOtp, { isLoading: otpResendLoading }] = useResendOtpMutation();
   const [adminVerifyOtp, { isLoading: adminverifyLoading }] = useAdminResetAccessCodeMutation();
   const [adminResendCode, { isLoading: adminLoading }] = useAdminResendOtpMutation();
+  const [verifyStudentOtp, { isLoading: studentVerifying }] = useVerifyStudentOtpMutation();
+  const [resendStudentOtp, { isLoading: studentResendLoading }] = useResendStudentOtpMutation();
+  const [verifyStudentPasswordResetOtp, { isLoading: studentPasswordResetVerifying }] = useVerifyStudentPasswordResetOtpMutation();
   const navigate = useNavigate();
   const email = new URLSearchParams(location.search).get("email");
   const dispatch = useDispatch();
@@ -64,22 +72,41 @@ const OtpVerification = () => {
     if (finalOtp.length !== 6) return toast.error("Please enter all 6 digits.");
     try {
       if (location?.state?.data) {
-        const result = await resetCode({ email, otp: finalOtp }).unwrap();
+        // Password reset flow
+        const resetModule = localStorage.getItem('reset_password_module');
+        let result;
+        
+        if (resetModule === 'student') {
+          result = await verifyStudentPasswordResetOtp({ email, otp: finalOtp }).unwrap();
+        } else {
+          result = await resetCode({ email, otp: finalOtp }).unwrap();
+        }
+        
         if (result?.status) {
           toast.success("OTP Verified Successfully!");
+          localStorage.removeItem('reset_password_module');
           setTimeout(() => navigate("/reset-password", {
-            state: { email: result?.email, reset_token: result?.reset_token },
+            state: { email: result?.email },
           }), 800);
         }
       } else {
-        const result = await verifyOtp({ email, otp: finalOtp }).unwrap();
-        if (result?.status) {
+        // Signup verification flow
+        const isStudent = localStorage.getItem('pending_signup_module') === 'student';
+        let result;
+        
+        if (isStudent) {
+          result = await verifyStudentOtp({ email, otp: finalOtp }).unwrap();
+        } else {
+          result = await verifyOtp({ email, otp: finalOtp }).unwrap();
+        }
+        
+        if (result?.status || result?.status_code === 200) {
           dispatch(setCredentials({
             token: result?.access_token,
             module: result?.module,
             user: result?.module == "student" ? result?.module : result.role,
             detail: {
-              name: result?.name, email: result?.email, id: result?.vendor_id,
+              name: result?.name, email: result?.email, id: result?.student_id || result?.vendor_id,
               planName: result?.plan_name,
               status: result?.is_subscribed,
               profile_complete_percentage: result?.profile_complete_percentage || 0,
@@ -88,6 +115,7 @@ const OtpVerification = () => {
             },
           }));
           toast.success("OTP Verified Successfully!");
+          localStorage.removeItem('pending_signup_module');
           setTimeout(() => {
             if (result?.module === "student") {
               navigate("/student/dashboard");
@@ -121,10 +149,16 @@ const OtpVerification = () => {
   // ── Resend Handlers ──
   async function resendOtpHandler() {
     if (!email) return toast.error("Email is required...");
-    const form = new FormData();
-    form.append("email", email);
+    const isStudent = localStorage.getItem('pending_signup_module') === 'student';
     try {
-      const result = await resendOtp(form).unwrap();
+      let result;
+      if (isStudent) {
+        result = await resendStudentOtp({ email }).unwrap();
+      } else {
+        const form = new FormData();
+        form.append("email", email);
+        result = await resendOtp(form).unwrap();
+      }
       if (result?.status) {
         toast.success("OTP sent successfully. Check your mail.");
         setResendTimer(60);

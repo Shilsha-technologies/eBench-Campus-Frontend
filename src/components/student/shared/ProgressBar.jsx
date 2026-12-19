@@ -1,34 +1,27 @@
-export default function ProgressBar({ value, max = 100, color = "indigo", size = "md", showLabel = false }) {
-  const percentage = Math.min(Math.max((value / max) * 100, 0), 100);
+const COLORS = {
+  brand: "bg-[#2B7FFF]",
+  emerald: "bg-emerald-500",
+  amber: "bg-amber-500",
+  rose: "bg-rose-500",
+  slate: "bg-slate-400",
+};
+const SIZES = { sm: "h-1.5", md: "h-2", lg: "h-3" };
 
-  const colors = {
-    indigo: "bg-indigo-600",
-    emerald: "bg-emerald-600",
-    amber: "bg-amber-500",
-    red: "bg-red-500",
-    blue: "bg-blue-600",
-  };
-
-  const sizes = {
-    sm: "h-1.5",
-    md: "h-2",
-    lg: "h-3",
-  };
-
+export default function ProgressBar({ value = 0, max = 100, color = "brand", size = "md", label }) {
+  const pct = Math.round(Math.min(Math.max((Number(value) / max) * 100, 0), 100)) || 0;
   return (
-    <div className="w-full">
-      {showLabel && (
-        <div className="flex justify-between text-xs text-slate-600 mb-1">
-          <span>Progress</span>
-          <span className="font-medium">{percentage}%</span>
-        </div>
-      )}
-      <div className={`w-full bg-slate-200 rounded-full overflow-hidden ${sizes[size]}`}>
-        <div
-          className={`${colors[color]} transition-all duration-500 ease-out ${sizes[size]}`}
-          style={{ width: `${percentage}%` }}
-        />
-      </div>
+    <div
+      className={`w-full bg-[#E8F0FA] rounded-full overflow-hidden ${SIZES[size]}`}
+      role="progressbar"
+      aria-valuenow={pct}
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-label={label}
+    >
+      <div
+        className={`${COLORS[color] || COLORS.brand} ${SIZES[size]} rounded-full transition-[width] duration-500 ease-out`}
+        style={{ width: `${pct}%` }}
+      />
     </div>
   );
 }
