@@ -3,7 +3,8 @@ import { Outlet, useNavigate, useLocation } from "react-router-dom";
 import {
   LayoutDashboard, Users, Building2, Shield, Activity,
   Crown, Key, UserCheck, Server, Cloud, Database, Lock, Menu, X, User,
-  ChevronRight, ChevronLeft, Search, Bell, LogOut, Eye
+  ChevronRight, ChevronLeft, Search, Bell, LogOut, Eye,
+  BookOpen, Layers, UserPlus, TrendingUp, Briefcase
 } from "lucide-react";
 
 /* ════════════════════════════════════════════
@@ -35,12 +36,12 @@ const superAdminNavItems = [
   //   icon: LayoutDashboard,
   //   description: "System health and metrics"
   // },
-  // {
-  //   id: "users",
-  //   label: "Student Management",
-  //   icon: Users,
-  //   description: "Manage campus accounts"
-  // },
+  {
+    id: "users",
+    label: "Student Management",
+    icon: Users,
+    description: "Manage campus accounts"
+  },
   {
     id: "campuses",
     label: "Campus Management",
@@ -59,6 +60,54 @@ const superAdminNavItems = [
     label: "Assessment Management",
     icon: Server,
     description: "manage assessment test"
+  },
+  {
+    id: "training-dashboard",
+    label: "Training Dashboard",
+    icon: LayoutDashboard,
+    description: "Training operations overview"
+  },
+  {
+    id: "training-staff",
+    label: "Training Staff",
+    icon: UserPlus,
+    description: "Manage trainers & mentors"
+  },
+  {
+    id: "training-programs",
+    label: "Training Programs",
+    icon: BookOpen,
+    description: "Create training programs"
+  },
+  {
+    id: "training-batches",
+    label: "Training Batches",
+    icon: Layers,
+    description: "Manage training batches"
+  },
+  {
+    id: "training-enrollment",
+    label: "Student Enrollment",
+    icon: Users,
+    description: "Enroll students to batches"
+  },
+  {
+    id: "training-recommendations",
+    label: "Training Recommendations",
+    icon: TrendingUp,
+    description: "TNA & suggestions"
+  },
+  {
+    id: "training-mentor",
+    label: "Mentor Assignments",
+    icon: Briefcase,
+    description: "Assign mentors to students"
+  },
+  {
+    id: "training-activity",
+    label: "Training Activity",
+    icon: Activity,
+    description: "Activity log"
   },
   // {
   //   id: "database",
@@ -79,6 +128,7 @@ const superAdminNavItems = [
     description: "Profile details"
   },
 ];
+
 
 /* ════════════════════════════════════════════
    ANIMATED BACKGROUND (Light Theme)

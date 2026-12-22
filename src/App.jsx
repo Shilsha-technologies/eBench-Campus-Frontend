@@ -55,6 +55,34 @@ const StudentManagement = lazy(() =>
   import("./components/admin/StudentManagement")
 );
 
+/* =========================
+   Lazy Loaded Training Pages
+========================= */
+const TrainingDashboard = lazy(() =>
+  import("./page/admin/training/TrainingDashboard")
+);
+const StaffManagement = lazy(() =>
+  import("./page/admin/training/StaffManagement")
+);
+const ProgramsManagement = lazy(() =>
+  import("./page/admin/training/ProgramsManagement")
+);
+const BatchesManagement = lazy(() =>
+  import("./page/admin/training/BatchesManagement")
+);
+const StudentEnrollment = lazy(() =>
+  import("./page/admin/training/StudentEnrollment")
+);
+const TrainingRecommendations = lazy(() =>
+  import("./page/admin/training/TrainingRecommendations")
+);
+const MentorAssignment = lazy(() =>
+  import("./page/admin/training/MentorAssignment")
+);
+const ActivityLog = lazy(() =>
+  import("./page/admin/training/ActivityLog")
+);
+
 const AdminSetting = lazy(() =>
   import("./components/admin/AdminSetting")
 );
@@ -122,6 +150,29 @@ const ViewSubVendorDetails = lazy(() => import('./page/vendor/role/ViewSubVendor
 const DashboardSubVendorLayout = lazy(() => import('./components/subvendor/DashboardLayout/DashboardLayout'))
 const ProfileSection = lazy(() => import('./page/subVendor/SubVendorProfile'))
 
+/* =========================
+   Lazy Loaded Mentor Pages
+========================= */
+const MentorLogin = lazy(() => import('./page/mentor/Login'));
+const MentorDashboard = lazy(() => import('./page/mentor/MentorDashboard'));
+const MentorInterns = lazy(() => import('./page/mentor/MentorInterns'));
+
+/* =========================
+   Lazy Loaded Trainer Pages
+========================= */
+const TrainerLogin = lazy(() => import('./page/trainer/Login'));
+const TrainerDashboard = lazy(() => import('./page/trainer/TrainerDashboard'));
+const TrainerBatches = lazy(() => import('./page/trainer/TrainerBatches'));
+const TrainerSessions = lazy(() => import('./page/trainer/TrainerSessions'));
+const TrainerMaterials = lazy(() => import('./page/trainer/TrainerMaterials'));
+const TrainerAssignments = lazy(() => import('./page/trainer/TrainerAssignments'));
+
+/* =========================
+   Lazy Loaded Campus Pages
+========================= */
+const CampusTrainingSummary = lazy(() => import('./page/campus/CampusTrainingSummary'));
+
+const MentorResetPassword= lazy(() => import('./page/mentor/ResetPassword'))
 /* =========================
    Lazy Loaded Student Pages
 ========================= */
@@ -220,6 +271,7 @@ function App() {
               <CodingTest />
             }
           />
+          <Route path="/reset-password/mentor" element={<MentorResetPassword/>} />
           <Route path="/res" element={<IntroAnalysis />} />
           <Route path="/admin/forget-password" element={<AdminForgetPassword />} />
           <Route path="/admin-login" element={<AdminLoginPage />} />
@@ -258,6 +310,8 @@ function App() {
           />
           <Route path="/employee/login" element={<SubVendorLogin />} />
           <Route path="/reset-password/subvendor" element={<SubvendorResetPassword />} />
+          <Route path="/mentor/login" element={<MentorLogin />} />
+          <Route path="/trainer/login" element={<TrainerLogin />} />
 
           {/* ===== Protected Routes (Inside AuthProvider) ===== */}
           <Route
@@ -284,6 +338,15 @@ function App() {
                     <Route path="database" element={<SuperAdminDashboard />} />
                     <Route path="logs" element={<SuperAdminDashboard />} />
                     <Route path="settings" element={<AdminSetting />} />
+                    {/* Training Module Routes */}
+                    <Route path="training-dashboard" element={<TrainingDashboard />} />
+                    <Route path="training-staff" element={<StaffManagement />} />
+                    <Route path="training-programs" element={<ProgramsManagement />} />
+                    <Route path="training-batches" element={<BatchesManagement />} />
+                    <Route path="training-enrollment" element={<StudentEnrollment />} />
+                    <Route path="training-recommendations" element={<TrainingRecommendations />} />
+                    <Route path="training-mentor" element={<MentorAssignment />} />
+                    <Route path="training-activity" element={<ActivityLog />} />
                   </Route>
 
                   {/* ===== Vendor Routes ===== */}
@@ -386,6 +449,47 @@ function App() {
                     <Route path="history" element={<StudentTestHistory />} />
                     <Route path="results" element={<StudentResults />} />
                     <Route path="credits" element={<StudentCredits />} />
+                  </Route>
+
+                  {/* ===== Mentor Routes ===== */}
+                  <Route
+                    path="/mentor/*"
+                    element={
+                      <ProtectedRoute allowedRoles={["mentor"]}>
+                        <StudentDashboardLayout />
+                      </ProtectedRoute>
+                    }
+                  >
+                    <Route path="dashboard" element={<MentorDashboard />} />
+                    <Route path="interns" element={<MentorInterns />} />
+                  </Route>
+
+                  {/* ===== Trainer Routes ===== */}
+                  <Route
+                    path="/trainer/*"
+                    element={
+                      <ProtectedRoute allowedRoles={["trainer"]}>
+                        <StudentDashboardLayout />
+                      </ProtectedRoute>
+                    }
+                  >
+                    <Route path="dashboard" element={<TrainerDashboard />} />
+                    <Route path="batches" element={<TrainerBatches />} />
+                    <Route path="sessions" element={<TrainerSessions />} />
+                    <Route path="materials" element={<TrainerMaterials />} />
+                    <Route path="assignments" element={<TrainerAssignments />} />
+                  </Route>
+
+                  {/* ===== Campus Training Routes ===== */}
+                  <Route
+                    path="/campus/*"
+                    element={
+                      <ProtectedRoute allowedRoles={["campus"]}>
+                        <StudentDashboardLayout />
+                      </ProtectedRoute>
+                    }
+                  >
+                    <Route path="training-summary" element={<CampusTrainingSummary />} />
                   </Route>
                 </Routes>
               </AuthProvider>

@@ -1,6 +1,6 @@
 export default function Tabs({ tabs, value, onChange, className = "" }) {
   return (
-    <div role="tablist" className={`flex gap-1 border-b border-[#E2EDF8] overflow-x-auto ${className}`}>
+    <div role="tablist" className={`flex gap-1 border-b border-[#E2EDF8] overflow-x-auto overflow-y-hidden ${className}`}>
       {tabs.map((t) => {
         const active = t.id === value;
         return (

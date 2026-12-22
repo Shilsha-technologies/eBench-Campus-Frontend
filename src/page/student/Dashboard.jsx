@@ -15,7 +15,7 @@
 //   const [loading, setLoading] = useState(true);
 //   const [selectedReport, setSelectedReport] = useState(null);
 //   const navigate = useNavigate();
-  
+
 //   // Get user data from Redux
 //   const { user } = useSelector((state) => state.auth);
 
@@ -578,18 +578,56 @@ export default function StudentDashboard() {
   return (
     <div className="space-y-6">
       {/* Greeting */}
-      <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
-        <div className="min-w-0">
-          <p className="text-sm text-slate-500">{greeting()},</p>
-          <h1 className="text-2xl sm:text-3xl font-bold text-[#0F2744] tracking-tight truncate">{name}</h1>
-          {metaLine && <p className="text-sm text-slate-500 mt-1">{metaLine}</p>}
-        </div>
-        <div className="w-full sm:w-64">
-          <div className="flex justify-between text-sm mb-1.5">
-            <span className="text-slate-600">Profile completion</span>
-            <span className="font-semibold tabular-nums">{profilePct}%</span>
+
+      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+        <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+          {/* Left: greeting + name + meta */}
+          <div className="relative min-w-0 pl-4">
+            {/* Accent bar */}
+            <span
+              aria-hidden="true"
+              className="absolute left-0 top-1 bottom-1 w-1 rounded-full bg-gradient-to-b from-[#0F2744] to-[#1E4A7A]"
+            />
+
+            <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+              {greeting()}
+            </p>
+
+            <h1 className="mt-1 truncate text-2xl font-bold tracking-tight text-[#0F2744] sm:text-3xl">
+              {name}
+            </h1>
+
+            {metaLine && (
+              <p className="mt-1.5 flex items-center gap-1.5 truncate text-sm text-slate-500">
+                <span
+                  aria-hidden="true"
+                  className="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-slate-300"
+                />
+                <span className="truncate">{metaLine}</span>
+              </p>
+            )}
           </div>
-          <ProgressBar value={profilePct} color={profilePct >= 100 ? "emerald" : "brand"} label="Profile completion" />
+
+          {/* Right: profile completion */}
+          <div className="w-full shrink-0 rounded-xl border border-slate-200 bg-slate-50/60 px-4 py-3 sm:w-72">
+            <div className="mb-2 flex items-center justify-between gap-3">
+              <span className="text-sm font-medium text-slate-600">
+                Profile completion
+              </span>
+              <span
+                className={`text-sm font-semibold tabular-nums ${profilePct >= 100 ? "text-emerald-600" : "text-[#0F2744]"
+                  }`}
+              >
+                {profilePct}%
+              </span>
+            </div>
+
+            <ProgressBar
+              value={profilePct}
+              color={profilePct >= 100 ? "emerald" : "brand"}
+              label="Profile completion"
+            />
+          </div>
         </div>
       </div>
 
