@@ -2,6 +2,14 @@ import { api } from './api';
 
 export const adminApi = api.injectEndpoints({
   endpoints: (builder) => ({
+     adminLogin: builder.mutation({
+      query: (credentials) => ({
+        url: '/admin/login',
+        method: 'POST',
+        body: credentials,
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      }),
+    }),
     // Toggle level active status
     toggleLevelStatus: builder.mutation({
       query: ({ levelId, is_active }) => ({

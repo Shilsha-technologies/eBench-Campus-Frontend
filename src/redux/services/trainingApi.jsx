@@ -121,14 +121,6 @@ export const trainingApi = api.injectEndpoints({
 
     // ==================== ADMIN (Steps 1–7, 20–42, 79–80) ====================
 
-    adminLogin: builder.mutation({
-      query: (credentials) => ({
-        url: '/admin/login',
-        method: 'POST',
-        body: credentials,
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      }),
-    }),
 
     createStaff: builder.mutation({
       query: (data) => ({
@@ -883,8 +875,6 @@ export const {
   useStaffChangePasswordMutation,
   useStaffLogoutMutation,
 
-  // Admin
-  useAdminLoginMutation,
   useCreateStaffMutation,
   useListStaffQuery,
   useGetStaffQuery,
