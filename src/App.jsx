@@ -175,6 +175,7 @@ const TrainerSettings = lazy(() => import('./page/trainer/TrainerSettings'));
 ========================= */
 const CampusTrainingSummary = lazy(() => import('./page/campus/CampusTrainingSummary'));
 const CampusResetPassword = lazy(() => import('./page/campus/ResetPassword'));
+const CampusStudentManagement = lazy(() => import('./page/campus/StudentManagement'));
 
 const MentorResetPassword = lazy(() => import('./page/mentor/ResetPassword'))
 /* =========================
@@ -193,6 +194,9 @@ const StudentProgress = lazy(() => import('./page/student/Progress'));
 const StudentPrivacy = lazy(() => import('./page/student/Privacy'));
 const StudentNotifications = lazy(() => import('./page/student/Notifications'));
 const StudentSettings = lazy(() => import('./page/student/Settings'));
+// First Login pages
+const StudentFirstLoginOtp = lazy(() => import('./page/student/FirstLoginOtp'));
+const StudentFirstLoginSetup = lazy(() => import('./page/student/FirstLoginSetup'));
 // Legacy pages - kept for backward compatibility
 const StudentRequestTest = lazy(() => import('./page/student/RequestTest'));
 const StudentTestHistory = lazy(() => import('./page/student/TestHistory'));
@@ -328,6 +332,8 @@ function App() {
           <Route path="/reset-password/subvendor" element={<SubvendorResetPassword />} />
           <Route path="/mentor/login" element={<MentorLogin />} />
           <Route path="/trainer/login" element={<TrainerLogin />} />
+          <Route path="/student/first-login/otp" element={<StudentFirstLoginOtp />} />
+          <Route path="/student/first-login/setup-password" element={<StudentFirstLoginSetup />} />
 
           {/* ===== Protected Routes (Inside AuthProvider) ===== */}
           <Route
@@ -511,6 +517,7 @@ function App() {
                     }
                   >
                     <Route path="training-summary" element={<CampusTrainingSummary />} />
+                    <Route path="students" element={<CampusStudentManagement />} />
                   </Route>
                 </Routes>
               </AuthProvider>

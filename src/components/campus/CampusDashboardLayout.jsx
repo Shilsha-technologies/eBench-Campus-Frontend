@@ -17,6 +17,10 @@ const NAV = [
     items: [{ id: "training-summary", label: "Training Summary", icon: "dashboard" }],
   },
   {
+    label: "Students",
+    items: [{ id: "students", label: "Student Management", icon: "users" }],
+  },
+  {
     label: "Account",
     items: [
       { id: "profile", label: "Profile", icon: "profile" },
@@ -28,6 +32,7 @@ const NAV = [
 const ALL_ITEMS = NAV.flatMap((g) => g.items);
 const TITLES = {
   "training-summary": "Training Summary",
+  "students": "Student Management",
 };
 
 export default function CampusDashboardLayout() {
@@ -110,7 +115,7 @@ export default function CampusDashboardLayout() {
       >
         <div className="px-5 py-5 flex items-center gap-3">
           <div className="w-9 h-9 rounded-xl bg-[#2B7FFF] flex items-center justify-center shrink-0">
-            <Icon name="internship" className="w-5 h-5 text-white" />
+            <Icon name="users" className="w-5 h-5 text-white" />
           </div>
           <div>
             <p className="text-base font-bold text-white leading-tight">eBench</p>

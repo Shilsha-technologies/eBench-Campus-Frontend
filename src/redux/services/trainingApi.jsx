@@ -701,7 +701,7 @@ export const trainingApi = api.injectEndpoints({
 
     studentTrainings: builder.query({
       query: () => ({
-        url: '/student/training/my',
+        url: '/student/training',
         headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
       }),
       providesTags: ['StudentTraining'],
@@ -742,7 +742,7 @@ export const trainingApi = api.injectEndpoints({
 
     studentCertificates: builder.query({
       query: () => ({
-        url: '/student/training/certificates/all',
+        url: '/student/certificates',
         headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
       }),
       providesTags: ['StudentCertificates'],
@@ -750,7 +750,7 @@ export const trainingApi = api.injectEndpoints({
 
     studentInternships: builder.query({
       query: () => ({
-        url: '/student/training/internships',
+        url: '/student/internship',
         headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
       }),
       providesTags: ['StudentInternships'],

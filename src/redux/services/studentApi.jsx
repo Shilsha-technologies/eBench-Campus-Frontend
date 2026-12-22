@@ -168,6 +168,58 @@ export const studentApi = api.injectEndpoints({
       query: (limit = 20) => ({ url: `/student/timeline?limit=${limit}`, method: "GET", headers: authHeaders() }),
       providesTags: ["StudentTimeline"],
     }),
+
+    // ==================== First Login APIs (Campus-added students) ====================
+
+    // API 25 - Request First Login OTP
+    requestFirstLoginOtp: builder.mutation({
+      query: (data) => ({ url: "/student/first-login/request-otp", method: "POST", body: data }),
+    }),
+
+    // API 26 - Complete First Login (Verify OTP and Set Password)
+    completeFirstLogin: builder.mutation({
+      query: (data) => ({ url: "/student/first-login/complete", method: "POST", body: data }),
+    }),
+
+    // ==================== Campus Student APIs ====================
+
+    // API 27 - Get Student Campuses
+    getStudentCampuses: builder.query({
+      query: () => ({ url: "/student/campuses", method: "GET", headers: authHeaders() }),
+      providesTags: ["StudentCampuses"],
+    }),
+
+    // API 28 - Get Assigned Tests
+    getAssignedTests: builder.query({
+      query: () => ({ url: "/student/assigned-tests", method: "GET", headers: authHeaders() }),
+      providesTags: ["AssignedTests"],
+    }),
+
+    // API 29 - Start Assigned Test
+    startAssignedTest: builder.mutation({
+      query: ({ flow, sessionId }) => ({
+        url: `/student/assigned-tests/${flow}/${sessionId}/start`,
+        method: "POST",
+        headers: authHeaders(),
+      }),
+      invalidatesTags: ["AssignedTests"],
+    }),
+
+    // API 30 - Get Student Lifecycle
+    getStudentLifecycle: builder.query({
+      query: () => ({ url: "/student/lifecycle", method: "GET", headers: authHeaders() }),
+      providesTags: ["StudentLifecycle"],
+    }),
+
+    // API 31 - Get Assessment Report
+    getAssessmentReport: builder.query({
+      query: ({ flow, attemptId }) => ({
+        url: `/student/assessments/${flow}/${attemptId}`,
+        method: "GET",
+        headers: authHeaders(),
+      }),
+      providesTags: ["AssessmentReport"],
+    }),
   }),
 });
 
@@ -213,4 +265,15 @@ export const {
 
   // Timeline
   useGetStudentTimelineQuery,
+
+  // First Login APIs
+  useRequestFirstLoginOtpMutation,
+  useCompleteFirstLoginMutation,
+
+  // Campus Student APIs
+  useGetStudentCampusesQuery,
+  useGetAssignedTestsQuery,
+  useStartAssignedTestMutation,
+  useGetStudentLifecycleQuery,
+  useGetAssessmentReportQuery,
 } = studentApi;

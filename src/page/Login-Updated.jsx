@@ -82,6 +82,19 @@ export default function CreateAccount() {
     if (data?.module == "student") {
       try {
         const result = await studentLogin(data).unwrap();
+        
+        // Handle first login (campus-added student with temporary password)
+        if (result?.first_login === true) {
+          // Store email for OTP flow
+          localStorage.setItem("first_login_email", data.email);
+          toast.success("Please verify your email and set a new password");
+          setTimeout(() => {
+            navigate("/student/first-login/otp");
+          }, 500);
+          return;
+        }
+        
+        // Normal login
         if (result?.access_token) {
           dispatch(
             setCredentials({

@@ -452,7 +452,7 @@
 //==================================
 
 import { useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useSearchParams, useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import Card, { CardHeader } from "../../components/student/shared/Card";
 import Badge from "../../components/student/shared/Badge";
@@ -469,6 +469,8 @@ import {
   useGetStudentDashboardQuery,
   useGetTestRequestHistoryQuery,
   useRequestTestLinkMutation,
+  useGetAssignedTestsQuery,
+  useStartAssignedTestMutation,
 } from "../../redux/services/studentApi";
 
 /* ───────────── Results ───────────── */
@@ -727,6 +729,122 @@ function History({ q, onRequest }) {
   );
 }
 
+/* ───────────── Campus Assigned Tests ───────────── */
+
+function AssignedTestsCard() {
+  const q = useGetAssignedTestsQuery();
+  const navigate = useNavigate();
+  const [startTest] = useStartAssignedTestMutation();
+
+  if (q.isLoading) return <PageLoader rows={2} />;
+  if (q.isError) return <ErrorState error={q.error} onRetry={q.refetch} />;
+  
+  const { pending = [], history = [] } = q.data ?? {};
+  const hasTests = pending.length > 0 || history.length > 0;
+
+  const getTestStateLabel = (state) => {
+    const stateMap = {
+      available: "Available",
+      in_progress: "In Progress",
+      submitted: "Submitted",
+      completed: "Completed",
+      expired: "Expired",
+      inactive: "Inactive",
+    };
+    return stateMap[state] || state;
+  };
+
+  const handleStartTest = async (flow, sessionId) => {
+    try {
+      await startTest({ flow, sessionId }).unwrap();
+      // Navigate to the candidate test interface
+      navigate("/candidate/start_test");
+    } catch (err) {
+      toast.error(err?.data?.detail || "Failed to start test");
+    }
+  };
+
+  return (
+    <Card>
+      <CardHeader
+        title="Campus Assigned Tests"
+        description="Tests assigned by your campus. Complete them to improve your profile."
+      />
+      {!hasTests ? (
+        <p className="px-5 pb-5 text-sm text-slate-500">No tests assigned by your campus yet.</p>
+      ) : (
+        <div className="p-5 space-y-6">
+          {/* Pending Tests */}
+          {pending.length > 0 && (
+            <div>
+              <h3 className="text-sm font-semibold text-slate-700 mb-3">Pending Tests</h3>
+              <ul className="space-y-3">
+                {pending.map((test) => (
+                  <li key={test.session_id} className="px-4 py-3 bg-[#F4F8FD] rounded-lg">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="font-medium text-[#0F2744]">{test.name}</p>
+                        <p className="text-sm text-slate-500 mt-0.5">
+                          Assigned by {test.assigned_by}
+                        </p>
+                        {test.valid_until && (
+                          <p className="text-xs text-slate-400 mt-1">
+                            Valid until: {fmtDate(test.valid_until)}
+                          </p>
+                        )}
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Badge status={getTestStateLabel(test.state)} />
+                        {test.can_start && (
+                          <Button size="sm" onClick={() => handleStartTest(test.flow, test.session_id)}>
+                            Start
+                          </Button>
+                        )}
+                      </div>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {/* Test History */}
+          {history.length > 0 && (
+            <div>
+              <h3 className="text-sm font-semibold text-slate-700 mb-3">Test History</h3>
+              <ul className="space-y-3">
+                {history.map((test) => (
+                  <li key={test.attempt_id} className="px-4 py-3 bg-[#F4F8FD] rounded-lg">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="font-medium text-[#0F2744]">{test.name}</p>
+                        <p className="text-sm text-slate-500 mt-0.5">
+                          Assigned by {test.assigned_by}
+                        </p>
+                        {test.completed_at && (
+                          <p className="text-xs text-slate-400 mt-1">
+                            Completed: {fmtDateTime(test.completed_at)}
+                          </p>
+                        )}
+                      </div>
+                      <div className="flex items-center gap-2">
+                        {test.score != null && (
+                          <span className="text-lg font-bold text-[#0F2744] tabular-nums">{fmtScore(test.score)}</span>
+                        )}
+                        <Badge status={getTestStateLabel(test.state)} />
+                      </div>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
+      )}
+    </Card>
+  );
+}
+
 /* ───────────── Page ───────────── */
 
 export default function StudentAssessments() {
@@ -734,7 +852,7 @@ export default function StudentAssessments() {
   const history = useGetTestRequestHistoryQuery();
   const dashboard = useGetStudentDashboardQuery();
 
-  const ids = ["results", "request", "requests"];
+  const ids = ["results", "assigned", "request", "requests"];
   const tab = ids.includes(params.get("tab")) ? params.get("tab") : "results";
   const setTab = (id) => setParams(id === "results" ? {} : { tab: id }, { replace: true });
 
@@ -745,7 +863,7 @@ export default function StudentAssessments() {
     <div>
       <PageHeader
         title="Assessments"
-        description="Your results across all levels, and the tests you've requested."
+        description="Your results across all levels, campus-assigned tests, and the tests you've requested."
         actions={tab !== "request" && <Button onClick={() => setTab("request")}><Icon name="plus" className="w-4 h-4" /> Request a test</Button>}
       />
       <Tabs
@@ -754,11 +872,13 @@ export default function StudentAssessments() {
         onChange={setTab}
         tabs={[
           { id: "results", label: "Results" },
+          { id: "assigned", label: "Campus Tests" },
           { id: "request", label: "Request a test" },
           { id: "requests", label: "Request history", count: pending ? 1 : 0 },
         ]}
       />
       {tab === "results" && <Results onRequest={() => setTab("request")} />}
+      {tab === "assigned" && <AssignedTestsCard />}
       {tab === "request" && <RequestForm pending={pending} credits={credits} onDone={() => setTab("requests")} />}
       {tab === "requests" && <History q={history} onRequest={() => setTab("request")} />}
     </div>

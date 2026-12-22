@@ -1,4 +1,16 @@
 import { useState } from "react";
+import { useSearchParams } from "react-router-dom";
+import toast from "react-hot-toast";
+import Card, { CardHeader } from "../../components/student/shared/Card";
+import Badge from "../../components/student/shared/Badge";
+import Button from "../../components/student/shared/Button";
+import ProgressBar from "../../components/student/shared/ProgressBar";
+import Icon from "../../components/student/shared/Icon";
+import Tabs from "../../components/student/shared/Tabs";
+import PageHeader from "../../components/student/shared/PageHeader";
+import { Field, inputClass } from "../../components/student/shared/Field";
+import { EmptyState, ErrorState, PageLoader } from "../../components/student/shared/States";
+import { fmtDate, fmtDateTime, getErrorMessage } from "../../components/student/shared/format";
 import {
   useStudentTrainingsQuery,
   useStudentTrainingDetailQuery,
@@ -9,739 +21,432 @@ import {
   useSubmitTrainingWorkLogMutation,
   useResubmitWorkLogMutation,
 } from "../../redux/services/trainingApi";
-import { T } from "../../components/admin/superadmin/SuperAdminDashboard";
-import {
-  BookOpen, Layers, CheckCircle, Clock, Award, FileText,
-  Calendar, Briefcase, Plus, RefreshCw, Play, Download
-} from "lucide-react";
-import toast from "react-hot-toast";
 
-const STATUS_BADGES = {
-  enrolled: { bg: "rgba(34,197,94,.12)", color: "#22c55e", border: "1px solid rgba(34,197,94,.3)" },
-  in_progress: { bg: "rgba(59,130,246,.12)", color: "#3b82f6", border: "1px solid rgba(59,130,246,.3)" },
-  completed: { bg: "rgba(148,163,184,.12)", color: "#94a3b8", border: "1px solid rgba(148,163,184,.3)" },
-  dropped: { bg: "rgba(239,68,68,.12)", color: "#ef4444", border: "1px solid rgba(239,68,68,.3)" },
-};
+/* ───────────── Modal ───────────── */
 
-const Button = ({ children, icon: Icon, onClick, variant = "primary", disabled = false }) => {
-  const variants = {
-    primary: { background: "linear-gradient(135deg,#22c55e,#16a34a)", color: "#fff", border: "none" },
-    secondary: { background: "rgba(34,197,94,.08)", color: T.accent, border: `1px solid ${T.accent}30` },
-  };
-  const v = variants[variant];
+function Modal({ open, onClose, title, children }) {
+  if (!open) return null;
   return (
-    <button
-      onClick={onClick}
-      disabled={disabled}
-      style={{
-        display: "flex",
-        alignItems: "center",
-        gap: 6,
-        padding: "8px 14px",
-        borderRadius: 10,
-        fontSize: 12,
-        fontWeight: 600,
-        fontFamily: "'DM Sans',sans-serif",
-        cursor: disabled ? "not-allowed" : "pointer",
-        transition: "all .2s",
-        border: v.border,
-        background: disabled ? "rgba(148,163,184,.2)" : v.background,
-        color: disabled ? "#94a3b8" : v.color,
-        opacity: disabled ? 0.6 : 1,
-      }}
-    >
-      {Icon && <Icon size={14} />}
-      {children}
-    </button>
-  );
-};
-
-const Modal = ({ isOpen, onClose, title, children }) => {
-  if (!isOpen) return null;
-  return (
-    <div style={{
-      position: "fixed",
-      inset: 0,
-      background: "rgba(0,0,0,.6)",
-      backdropFilter: "blur(4px)",
-      display: "flex",
-      alignItems: "center",
-      justifyContent: "center",
-      zIndex: 1000,
-    }}
+    <div
+      className="fixed inset-0 z-[1000] flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm"
       onClick={onClose}
     >
       <div
-        style={{
-          background: T.surface,
-          borderRadius: 20,
-          padding: "24px",
-          maxWidth: 700,
-          width: "90%",
-          maxHeight: "90vh",
-          overflowY: "auto",
-          boxShadow: "0 20px 60px rgba(0,0,0,.3)",
-        }}
-        onClick={e => e.stopPropagation()}
+        className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-[#EEF3F9] bg-white p-6 shadow-2xl"
+        onClick={(e) => e.stopPropagation()}
       >
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 20 }}>
-          <h3 style={{ color: T.text, fontWeight: 700, fontSize: 18 }}>{title}</h3>
-          <button onClick={onClose} style={{ background: "none", border: "none", cursor: "pointer", color: T.textMuted }}>
-            <CheckCircle size={20} />
+        <div className="mb-5 flex items-center justify-between">
+          <h3 className="text-lg font-bold text-[#0F2744]">{title}</h3>
+          <button
+            onClick={onClose}
+            className="rounded-lg p-1 text-slate-400 transition hover:bg-[#F4F8FD] hover:text-slate-600"
+          >
+            <Icon name="close" className="w-5 h-5" />
           </button>
         </div>
         {children}
       </div>
     </div>
   );
-};
+}
 
-export default function StudentTraining() {
-  const [activeTab, setActiveTab] = useState("trainings");
-  const [selectedTraining, setSelectedTraining] = useState(null);
-  const [showDetailModal, setShowDetailModal] = useState(false);
-  const [showWorkLogModal, setShowWorkLogModal] = useState(false);
-  const [selectedInternship, setSelectedInternship] = useState(null);
-  const [workLogData, setWorkLogData] = useState({
-    internship_id: "",
-    date: "",
-    hours_worked: "",
-    activities: "",
-    challenges: "",
-  });
+/* ───────────── Training card ───────────── */
 
-  const { data: trainingsData, isLoading: trainingsLoading, refetch: refetchTrainings } = useStudentTrainingsQuery();
-  const { data: trainingDetail, isLoading: detailLoading } = useStudentTrainingDetailQuery(selectedTraining?.id, { skip: !selectedTraining?.id });
-  const { data: certificatesData, isLoading: certificatesLoading, refetch: refetchCertificates } = useStudentCertificatesQuery();
-  const { data: internshipsData, isLoading: internshipsLoading, refetch: refetchInternships } = useStudentInternshipsQuery();
+function TrainingCard({ training, onView }) {
+  const pct = training.progress_pct || 0;
+  return (
+    <Card className="p-5 transition-all hover:-translate-y-0.5 hover:shadow-md">
+      <div className="flex items-start gap-3">
+        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#F4F8FD]">
+          <Icon name="book" className="w-5 h-5 text-[#2B7FFF]" />
+        </div>
+        <div className="min-w-0 flex-1">
+          <p className="font-semibold text-[#0F2744] truncate">{training.batch_name}</p>
+          <p className="text-sm text-slate-500 truncate">{training.program_title}</p>
+        </div>
+        <Badge status={training.status} />
+      </div>
 
-  const [completeMaterial, { isLoading: isCompleting }] = useCompleteMaterialMutation();
-  const [submitAssignment, { isLoading: isSubmitting }] = useSubmitAssignmentMutation();
-  const [submitWorkLog, { isLoading: isSubmittingLog }] = useSubmitTrainingWorkLogMutation();
-  const [resubmitWorkLog, { isLoading: isResubmitting }] = useResubmitWorkLogMutation();
+      <div className="mt-4">
+        <div className="mb-1.5 flex items-center justify-between text-xs text-slate-500">
+          <span>Progress</span>
+          <span className="font-semibold text-[#0F2744] tabular-nums">{pct.toFixed(1)}%</span>
+        </div>
+        <ProgressBar value={pct} size="sm" label={`${training.batch_name} progress`} />
+      </div>
 
-  const handleViewTraining = (training) => {
-    setSelectedTraining(training);
-    setShowDetailModal(true);
-  };
+      <p className="mt-3 flex items-center gap-1.5 text-xs text-slate-500">
+        <Icon name="clock" className="w-3.5 h-3.5" />
+        {training.start_date ? fmtDate(training.start_date) : "Not set"}
+      </p>
 
-  const handleCompleteMaterial = async (materialId) => {
+      <div className="mt-4">
+        <Button size="sm" onClick={() => onView(training)}>
+          <Icon name="play" className="w-4 h-4" /> View details
+        </Button>
+      </div>
+    </Card>
+  );
+}
+
+/* ───────────── Materials & Assignments (inside detail modal) ───────────── */
+
+function MaterialRow({ material, onComplete, completing }) {
+  return (
+    <li className="flex items-center justify-between gap-3 rounded-xl border border-[#EEF3F9] bg-[#F4F8FD] px-4 py-3">
+      <div className="flex min-w-0 items-center gap-2.5">
+        <Icon name="file" className="w-4 h-4 shrink-0 text-slate-400" />
+        <span className="truncate text-sm text-slate-700">{material.title}</span>
+      </div>
+      {material.completed ? (
+        <span className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-emerald-50 px-2 py-1 text-[11px] font-semibold text-emerald-600">
+          <Icon name="check" className="w-3 h-3" /> Done
+        </span>
+      ) : (
+        <Button size="sm" loading={completing} onClick={() => onComplete(material.id)}>
+          Complete
+        </Button>
+      )}
+    </li>
+  );
+}
+
+function AssignmentRow({ assignment, submitting }) {
+  return (
+    <li className="rounded-xl border border-[#EEF3F9] bg-[#F4F8FD] p-4">
+      <div className="mb-2 flex items-center justify-between gap-2">
+        <span className="text-sm font-semibold text-[#0F2744]">{assignment.title}</span>
+        {assignment.submitted && (
+          <span className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-emerald-50 px-2 py-1 text-[11px] font-semibold text-emerald-600">
+            <Icon name="check" className="w-3 h-3" /> Submitted
+          </span>
+        )}
+      </div>
+      <p className="mb-3 text-xs leading-relaxed text-slate-500">{assignment.description}</p>
+      {!assignment.submitted && (
+        <Button size="sm" loading={submitting}>
+          Submit
+        </Button>
+      )}
+    </li>
+  );
+}
+
+/* ───────────── Trainings tab ───────────── */
+
+function Trainings() {
+  const q = useStudentTrainingsQuery();
+  const [selected, setSelected] = useState(null);
+  const [open, setOpen] = useState(false);
+  const detail = useStudentTrainingDetailQuery(selected?.id, { skip: !selected?.id });
+  const [completeMaterial, { isLoading: completing }] = useCompleteMaterialMutation();
+  const [submitAssignment, { isLoading: submitting }] = useSubmitAssignmentMutation();
+
+  if (q.isLoading) return <PageLoader rows={3} />;
+  if (q.isError) return <ErrorState error={q.error} onRetry={q.refetch} />;
+
+  const list = q.data?.trainings ?? [];
+
+  const handleComplete = async (materialId) => {
     try {
-      await completeMaterial({ enrollmentId: selectedTraining.enrollment_id, materialId }).unwrap();
+      await completeMaterial({ enrollmentId: selected.enrollment_id, materialId }).unwrap();
       toast.success("Material marked as complete");
-      refetchTrainings();
-    } catch (error) {
-      toast.error(error.data?.detail || "Failed to complete material");
+      q.refetch();
+    } catch (err) {
+      toast.error(getErrorMessage(err, "Couldn't complete material."));
     }
-  };
-
-  const handleSubmitWorkLog = async (e) => {
-    e.preventDefault();
-    try {
-      await submitWorkLog(workLogData).unwrap();
-      toast.success("Work log submitted successfully");
-      setShowWorkLogModal(false);
-      setWorkLogData({
-        internship_id: "",
-        date: "",
-        hours_worked: "",
-        activities: "",
-        challenges: "",
-      });
-      refetchInternships();
-    } catch (error) {
-      toast.error(error.data?.detail || "Failed to submit work log");
-    }
-  };
-
-  const handleWorkLogClick = (internship) => {
-    setSelectedInternship(internship);
-    setWorkLogData({
-      internship_id: internship.id,
-      date: "",
-      hours_worked: "",
-      activities: "",
-      challenges: "",
-    });
-    setShowWorkLogModal(true);
   };
 
   return (
-    <div style={{ padding: "24px", fontFamily: "'DM Sans', sans-serif" }}>
-      {/* Header */}
-      <div style={{
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "space-between",
-        flexWrap: "wrap",
-        gap: 16,
-        marginBottom: 24,
-      }}>
-        <div>
-          <h1 style={{ color: T.text, fontWeight: 800, fontSize: 26, marginBottom: 4 }}>
-            <BookOpen size={28} style={{ color: T.accent, marginRight: 8 }} />
-            My Training
-          </h1>
-          <p style={{ color: T.textMuted, fontSize: 14 }}>
-            View your enrolled training programs and progress
-          </p>
+    <>
+      {list.length === 0 ? (
+        <EmptyState
+          icon="book"
+          title="No trainings enrolled"
+          description="You haven't been enrolled in any training programs yet."
+        />
+      ) : (
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+          {list.map((t) => (
+            <TrainingCard
+              key={t.id}
+              training={t}
+              onView={(training) => {
+                setSelected(training);
+                setOpen(true);
+              }}
+            />
+          ))}
         </div>
-        <Button icon={RefreshCw} variant="secondary" onClick={() => {
-          refetchTrainings();
-          refetchCertificates();
-          refetchInternships();
-        }}>Refresh</Button>
-      </div>
-
-      {/* Tabs */}
-      <div style={{ display: "flex", gap: 8, marginBottom: 24, borderBottom: `1px solid ${T.borderSoft}`, paddingBottom: 12 }}>
-        <button
-          onClick={() => setActiveTab("trainings")}
-          style={{
-            padding: "8px 16px",
-            borderRadius: 8,
-            fontSize: 13,
-            fontWeight: 600,
-            border: "none",
-            background: activeTab === "trainings" ? "rgba(34,197,94,.15)" : "transparent",
-            color: activeTab === "trainings" ? T.accent : T.textMuted,
-            cursor: "pointer",
-          }}
-        >
-          Trainings
-        </button>
-        <button
-          onClick={() => setActiveTab("certificates")}
-          style={{
-            padding: "8px 16px",
-            borderRadius: 8,
-            fontSize: 13,
-            fontWeight: 600,
-            border: "none",
-            background: activeTab === "certificates" ? "rgba(34,197,94,.15)" : "transparent",
-            color: activeTab === "certificates" ? T.accent : T.textMuted,
-            cursor: "pointer",
-          }}
-        >
-          Certificates
-        </button>
-        <button
-          onClick={() => setActiveTab("internships")}
-          style={{
-            padding: "8px 16px",
-            borderRadius: 8,
-            fontSize: 13,
-            fontWeight: 600,
-            border: "none",
-            background: activeTab === "internships" ? "rgba(34,197,94,.15)" : "transparent",
-            color: activeTab === "internships" ? T.accent : T.textMuted,
-            cursor: "pointer",
-          }}
-        >
-          Internships
-        </button>
-      </div>
-
-      {/* Trainings Tab */}
-      {activeTab === "trainings" && (
-        trainingsLoading ? (
-          <div style={{ padding: "60px", textAlign: "center", color: T.textMuted }}>
-            Loading trainings...
-          </div>
-        ) : trainingsData?.trainings?.length === 0 ? (
-          <div style={{
-            padding: "60px",
-            textAlign: "center",
-            color: T.textMuted,
-            background: T.surface,
-            border: `1px solid ${T.border}`,
-            borderRadius: 16,
-          }}>
-            <BookOpen size={48} style={{ color: T.textDim, marginBottom: 16 }} />
-            <h3 style={{ color: T.text, fontWeight: 700, fontSize: 16, marginBottom: 8 }}>
-              No Trainings Enrolled
-            </h3>
-            <p style={{ fontSize: 13 }}>
-              You haven't been enrolled in any training programs yet
-            </p>
-          </div>
-        ) : (
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(320px,1fr))", gap: 16 }}>
-            {trainingsData?.trainings?.map((training) => (
-              <div
-                key={training.id}
-                style={{
-                  background: T.surface,
-                  border: `1px solid ${T.border}`,
-                  borderRadius: 16,
-                  padding: "20px",
-                }}
-              >
-                <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 12 }}>
-                  <div style={{
-                    width: 40,
-                    height: 40,
-                    borderRadius: 10,
-                    background: "rgba(34,197,94,.1)",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}>
-                    <Layers size={20} style={{ color: T.accent }} />
-                  </div>
-                  <div>
-                    <h3 style={{ color: T.text, fontWeight: 700, fontSize: 15 }}>{training.batch_name}</h3>
-                    <p style={{ fontSize: 11.5, color: T.textDim }}>{training.program_title}</p>
-                  </div>
-                </div>
-
-                <div style={{ marginBottom: 12 }}>
-                  <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11, color: T.textMuted, marginBottom: 4 }}>
-                    <span>Progress</span>
-                    <span>{training.progress_pct ? `${training.progress_pct.toFixed(1)}%` : "0%"}</span>
-                  </div>
-                  <div style={{
-                    height: 6,
-                    borderRadius: 3,
-                    background: "rgba(255,255,255,.1)",
-                    overflow: "hidden",
-                  }}>
-                    <div
-                      style={{
-                        height: "100%",
-                        width: `${training.progress_pct || 0}%`,
-                        background: "linear-gradient(90deg,#22c55e,#16a34a)",
-                        borderRadius: 3,
-                      }}
-                    />
-                  </div>
-                </div>
-
-                <div style={{ display: "flex", gap: 12, marginBottom: 12, fontSize: 12, color: T.textMuted }}>
-                  <span style={{ display: "flex", alignItems: "center", gap: 4 }}>
-                    <Clock size={14} />
-                    {training.start_date ? new Date(training.start_date).toLocaleDateString() : "Not set"}
-                  </span>
-                </div>
-
-                <div style={{ marginBottom: 12 }}>
-                  <span style={{
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: 4,
-                    padding: "4px 10px",
-                    borderRadius: 8,
-                    fontSize: 11,
-                    fontWeight: 600,
-                    ...STATUS_BADGES[training.status] || STATUS_BADGES.enrolled,
-                  }}>
-                    {training.status}
-                  </span>
-                </div>
-
-                <Button
-                  icon={Play}
-                  variant="primary"
-                  size="sm"
-                  onClick={() => handleViewTraining(training)}
-                >
-                  View Details
-                </Button>
-              </div>
-            ))}
-          </div>
-        )
       )}
 
-      {/* Certificates Tab */}
-      {activeTab === "certificates" && (
-        certificatesLoading ? (
-          <div style={{ padding: "60px", textAlign: "center", color: T.textMuted }}>
-            Loading certificates...
-          </div>
-        ) : certificatesData?.certificates?.length === 0 ? (
-          <div style={{
-            padding: "60px",
-            textAlign: "center",
-            color: T.textMuted,
-            background: T.surface,
-            border: `1px solid ${T.border}`,
-            borderRadius: 16,
-          }}>
-            <Award size={48} style={{ color: T.textDim, marginBottom: 16 }} />
-            <h3 style={{ color: T.text, fontWeight: 700, fontSize: 16, marginBottom: 8 }}>
-              No Certificates Yet
-            </h3>
-            <p style={{ fontSize: 13 }}>
-              Complete a training program to earn your certificate
-            </p>
-          </div>
+      <Modal open={open} onClose={() => setOpen(false)} title={selected?.batch_name}>
+        {detail.isLoading ? (
+          <PageLoader rows={2} />
+        ) : detail.isError ? (
+          <ErrorState error={detail.error} onRetry={detail.refetch} />
         ) : (
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(320px,1fr))", gap: 16 }}>
-            {certificatesData?.certificates?.map((cert) => (
-              <div
-                key={cert.id}
-                style={{
-                  background: T.surface,
-                  border: `1px solid ${T.border}`,
-                  borderRadius: 16,
-                  padding: "20px",
-                }}
-              >
-                <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 12 }}>
-                  <div style={{
-                    width: 40,
-                    height: 40,
-                    borderRadius: 10,
-                    background: "rgba(251,191,36,.1)",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}>
-                    <Award size={20} style={{ color: "#fbbf24" }} />
-                  </div>
-                  <div>
-                    <h3 style={{ color: T.text, fontWeight: 700, fontSize: 15 }}>{cert.program_title}</h3>
-                    <p style={{ fontSize: 11.5, color: T.textDim }}>{cert.batch_name}</p>
-                  </div>
-                </div>
-
-                <div style={{ fontSize: 12, color: T.textMuted, marginBottom: 12 }}>
-                  Issued: {new Date(cert.issued_at).toLocaleDateString()}
-                </div>
-
-                {cert.certificate_url && (
-                  <Button
-                    icon={Download}
-                    variant="secondary"
-                    size="sm"
-                    onClick={() => window.open(cert.certificate_url, "_blank")}
-                  >
-                    Download
-                  </Button>
-                )}
-              </div>
-            ))}
-          </div>
-        )
-      )}
-
-      {/* Internships Tab */}
-      {activeTab === "internships" && (
-        internshipsLoading ? (
-          <div style={{ padding: "60px", textAlign: "center", color: T.textMuted }}>
-            Loading internships...
-          </div>
-        ) : internshipsData?.internships?.length === 0 ? (
-          <div style={{
-            padding: "60px",
-            textAlign: "center",
-            color: T.textMuted,
-            background: T.surface,
-            border: `1px solid ${T.border}`,
-            borderRadius: 16,
-          }}>
-            <Briefcase size={48} style={{ color: T.textDim, marginBottom: 16 }} />
-            <h3 style={{ color: T.text, fontWeight: 700, fontSize: 16, marginBottom: 8 }}>
-              No Internships
-            </h3>
-            <p style={{ fontSize: 13 }}>
-              Complete training to get assigned to an internship mentor
-            </p>
-          </div>
-        ) : (
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(320px,1fr))", gap: 16 }}>
-            {internshipsData?.internships?.map((internship) => (
-              <div
-                key={internship.id}
-                style={{
-                  background: T.surface,
-                  border: `1px solid ${T.border}`,
-                  borderRadius: 16,
-                  padding: "20px",
-                }}
-              >
-                <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 12 }}>
-                  <div style={{
-                    width: 40,
-                    height: 40,
-                    borderRadius: 10,
-                    background: "rgba(139,92,226,.1)",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}>
-                    <Briefcase size={20} style={{ color: "#8b5cf6" }} />
-                  </div>
-                  <div>
-                    <h3 style={{ color: T.text, fontWeight: 700, fontSize: 15 }}>{internship.company_name}</h3>
-                    <p style={{ fontSize: 11.5, color: T.textDim }}>{internship.role_title}</p>
-                  </div>
-                </div>
-
-                <div style={{ display: "flex", gap: 12, marginBottom: 12, fontSize: 12, color: T.textMuted }}>
-                  <span style={{ display: "flex", alignItems: "center", gap: 4 }}>
-                    <Calendar size={14} />
-                    {internship.start_date ? new Date(internship.start_date).toLocaleDateString() : "Not set"}
-                  </span>
-                </div>
-
-                <div style={{ marginBottom: 12 }}>
-                  <span style={{
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: 4,
-                    padding: "4px 10px",
-                    borderRadius: 8,
-                    fontSize: 11,
-                    fontWeight: 600,
-                    background: internship.status === "active" ? "rgba(34,197,94,.12)" : "rgba(148,163,184,.12)",
-                    color: internship.status === "active" ? "#22c55e" : "#94a3b8",
-                  }}>
-                    {internship.status}
-                  </span>
-                </div>
-
-                <Button
-                  icon={Plus}
-                  variant="primary"
-                  size="sm"
-                  onClick={() => handleWorkLogClick(internship)}
-                  disabled={internship.status !== "active"}
-                >
-                  Submit Work Log
-                </Button>
-              </div>
-            ))}
-          </div>
-        )
-      )}
-
-      {/* Training Detail Modal */}
-      <Modal
-        isOpen={showDetailModal}
-        onClose={() => setShowDetailModal(false)}
-        title={selectedTraining?.batch_name}
-      >
-        {detailLoading ? (
-          <div style={{ padding: "40px", textAlign: "center", color: T.textMuted }}>
-            Loading details...
-          </div>
-        ) : (
-          <div>
-            <div style={{ marginBottom: 20 }}>
-              <h4 style={{ color: T.text, fontWeight: 600, fontSize: 14, marginBottom: 12 }}>Materials</h4>
-              {trainingDetail?.materials?.length === 0 ? (
-                <p style={{ fontSize: 12, color: T.textMuted }}>No materials available</p>
-              ) : (
-                <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-                  {trainingDetail?.materials?.map((material) => (
-                    <div
-                      key={material.id}
-                      style={{
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "space-between",
-                        padding: "12px",
-                        background: T.bg,
-                        borderRadius: 8,
-                        border: `1px solid ${T.borderSoft}`,
-                      }}
-                    >
-                      <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                        <FileText size={16} style={{ color: T.textDim }} />
-                        <span style={{ fontSize: 12, color: T.text }}>{material.title}</span>
-                      </div>
-                      {!material.completed && (
-                        <Button
-                          icon={CheckCircle}
-                          variant="primary"
-                          size="sm"
-                          onClick={() => handleCompleteMaterial(material.id)}
-                          disabled={isCompleting}
-                        >
-                          Complete
-                        </Button>
-                      )}
-                      {material.completed && (
-                        <span style={{
-                          display: "inline-flex",
-                          alignItems: "center",
-                          gap: 4,
-                          padding: "3px 8px",
-                          borderRadius: 6,
-                          fontSize: 10.5,
-                          fontWeight: 600,
-                          background: "rgba(34,197,94,.12)",
-                          color: "#22c55e",
-                        }}>
-                          <CheckCircle size={10} />
-                          Done
-                        </span>
-                      )}
-                    </div>
+          <div className="space-y-6">
+            <div>
+              <h4 className="mb-3 text-sm font-bold text-[#0F2744]">Materials</h4>
+              {detail.data?.materials?.length ? (
+                <ul className="space-y-2">
+                  {detail.data.materials.map((m) => (
+                    <MaterialRow key={m.id} material={m} onComplete={handleComplete} completing={completing} />
                   ))}
-                </div>
+                </ul>
+              ) : (
+                <p className="text-xs text-slate-400">No materials available</p>
               )}
             </div>
 
             <div>
-              <h4 style={{ color: T.text, fontWeight: 600, fontSize: 14, marginBottom: 12 }}>Assignments</h4>
-              {trainingDetail?.assignments?.length === 0 ? (
-                <p style={{ fontSize: 12, color: T.textMuted }}>No assignments available</p>
-              ) : (
-                <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-                  {trainingDetail?.assignments?.map((assignment) => (
-                    <div
-                      key={assignment.id}
-                      style={{
-                        padding: "12px",
-                        background: T.bg,
-                        borderRadius: 8,
-                        border: `1px solid ${T.borderSoft}`,
-                      }}
-                    >
-                      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 8 }}>
-                        <span style={{ fontSize: 12, color: T.text, fontWeight: 600 }}>{assignment.title}</span>
-                        {assignment.submitted && (
-                          <span style={{
-                            display: "inline-flex",
-                            alignItems: "center",
-                            gap: 4,
-                            padding: "3px 8px",
-                            borderRadius: 6,
-                            fontSize: 10.5,
-                            fontWeight: 600,
-                            background: "rgba(34,197,94,.12)",
-                            color: "#22c55e",
-                          }}>
-                            <CheckCircle size={10} />
-                            Submitted
-                          </span>
-                        )}
-                      </div>
-                      <p style={{ fontSize: 11, color: T.textMuted, marginBottom: 8 }}>
-                        {assignment.description}
-                      </p>
-                      {!assignment.submitted && (
-                        <Button
-                          icon={Plus}
-                          variant="primary"
-                          size="sm"
-                          disabled={isSubmitting}
-                        >
-                          Submit
-                        </Button>
-                      )}
-                    </div>
+              <h4 className="mb-3 text-sm font-bold text-[#0F2744]">Assignments</h4>
+              {detail.data?.assignments?.length ? (
+                <ul className="space-y-2">
+                  {detail.data.assignments.map((a) => (
+                    <AssignmentRow key={a.id} assignment={a} submitting={submitting} />
                   ))}
-                </div>
+                </ul>
+              ) : (
+                <p className="text-xs text-slate-400">No assignments available</p>
               )}
             </div>
           </div>
         )}
       </Modal>
+    </>
+  );
+}
 
-      {/* Work Log Modal */}
-      <Modal
-        isOpen={showWorkLogModal}
-        onClose={() => setShowWorkLogModal(false)}
-        title="Submit Work Log"
-      >
-        <form onSubmit={handleSubmitWorkLog}>
-          <div style={{ marginBottom: 16 }}>
-            <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: T.text, marginBottom: 6 }}>
-              Date *
-            </label>
-            <input
-              type="date"
-              value={workLogData.date}
-              onChange={(e) => setWorkLogData({ ...workLogData, date: e.target.value })}
-              required
-              style={{
-                width: "100%",
-                padding: "10px 12px",
-                borderRadius: 10,
-                border: `1px solid ${T.border}`,
-                background: T.bg,
-                fontSize: 13,
-                color: T.text,
-              }}
-            />
+/* ───────────── Certificates tab ───────────── */
+
+function Certificates() {
+  const q = useStudentCertificatesQuery();
+  if (q.isLoading) return <PageLoader rows={2} />;
+  if (q.isError) return <ErrorState error={q.error} onRetry={q.refetch} />;
+
+  const list = q.data?.certificates ?? [];
+  if (!list.length) {
+    return (
+      <EmptyState
+        icon="award"
+        title="No certificates yet"
+        description="Complete a training program to earn your certificate."
+      />
+    );
+  }
+
+  return (
+    <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+      {list.map((cert) => (
+        <Card key={cert.id} className="p-5 transition-all hover:-translate-y-0.5 hover:shadow-md">
+          <div className="flex items-start gap-3">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-amber-50">
+              <Icon name="award" className="w-5 h-5 text-amber-500" />
+            </div>
+            <div className="min-w-0 flex-1">
+              <p className="font-semibold text-[#0F2744] truncate">{cert.program_title}</p>
+              <p className="text-sm text-slate-500 truncate">{cert.batch_name}</p>
+            </div>
           </div>
-          <div style={{ marginBottom: 16 }}>
-            <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: T.text, marginBottom: 6 }}>
-              Hours Worked *
-            </label>
-            <input
-              type="number"
-              value={workLogData.hours_worked}
-              onChange={(e) => setWorkLogData({ ...workLogData, hours_worked: e.target.value })}
-              required
-              min="0.5"
-              step="0.5"
-              style={{
-                width: "100%",
-                padding: "10px 12px",
-                borderRadius: 10,
-                border: `1px solid ${T.border}`,
-                background: T.bg,
-                fontSize: 13,
-                color: T.text,
-              }}
-            />
+
+          <p className="mt-3 flex items-center gap-1.5 text-xs text-slate-500">
+            <Icon name="calendar" className="w-3.5 h-3.5" />
+            Issued {fmtDate(cert.issued_at)}
+          </p>
+
+          {cert.certificate_url && (
+            <div className="mt-4">
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => window.open(cert.certificate_url, "_blank")}
+              >
+                <Icon name="download" className="w-4 h-4" /> Download
+              </Button>
+            </div>
+          )}
+        </Card>
+      ))}
+    </div>
+  );
+}
+
+/* ───────────── Internships tab ───────────── */
+
+function Internships() {
+  const q = useStudentInternshipsQuery();
+  const [open, setOpen] = useState(false);
+  const [selected, setSelected] = useState(null);
+  const [form, setForm] = useState({ internship_id: "", date: "", hours_worked: "", activities: "", challenges: "" });
+  const [errors, setErrors] = useState({});
+  const [submitWorkLog, { isLoading: submitting }] = useSubmitTrainingWorkLogMutation();
+
+  if (q.isLoading) return <PageLoader rows={2} />;
+  if (q.isError) return <ErrorState error={q.error} onRetry={q.refetch} />;
+
+  const list = q.data?.internships ?? [];
+  if (!list.length) {
+    return (
+      <EmptyState
+        icon="briefcase"
+        title="No internships"
+        description="Complete training to get assigned to an internship mentor."
+      />
+    );
+  }
+
+  const openLog = (internship) => {
+    setSelected(internship);
+    setForm({ internship_id: internship.id, date: "", hours_worked: "", activities: "", challenges: "" });
+    setErrors({});
+    setOpen(true);
+  };
+
+  const submit = async (e) => {
+    e.preventDefault();
+    const errs = {};
+    ["date", "hours_worked", "activities"].forEach((k) => {
+      if (!String(form[k]).trim()) errs[k] = "Required";
+    });
+    setErrors(errs);
+    if (Object.keys(errs).length) return;
+
+    try {
+      await submitWorkLog(form).unwrap();
+      toast.success("Work log submitted successfully");
+      setOpen(false);
+      q.refetch();
+    } catch (err) {
+      toast.error(getErrorMessage(err, "Couldn't submit work log."));
+    }
+  };
+
+  return (
+    <>
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+        {list.map((internship) => (
+          <Card key={internship.id} className="p-5 transition-all hover:-translate-y-0.5 hover:shadow-md">
+            <div className="flex items-start gap-3">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-violet-50">
+                <Icon name="briefcase" className="w-5 h-5 text-violet-600" />
+              </div>
+              <div className="min-w-0 flex-1">
+                <p className="font-semibold text-[#0F2744] truncate">{internship.company_name}</p>
+                <p className="text-sm text-slate-500 truncate">{internship.role_title}</p>
+              </div>
+              <Badge status={internship.status} />
+            </div>
+
+            <p className="mt-3 flex items-center gap-1.5 text-xs text-slate-500">
+              <Icon name="calendar" className="w-3.5 h-3.5" />
+              {internship.start_date ? fmtDate(internship.start_date) : "Not set"}
+            </p>
+
+            <div className="mt-4">
+              <Button
+                size="sm"
+                onClick={() => openLog(internship)}
+                disabled={internship.status !== "active"}
+              >
+                <Icon name="plus" className="w-4 h-4" /> Submit work log
+              </Button>
+            </div>
+          </Card>
+        ))}
+      </div>
+
+      <Modal open={open} onClose={() => setOpen(false)} title="Submit work log">
+        <form onSubmit={submit} noValidate className="space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <Field label="Date" htmlFor="date" required error={errors.date}>
+              <input
+                id="date"
+                type="date"
+                className={inputClass(errors.date)}
+                value={form.date}
+                onChange={(e) => setForm({ ...form, date: e.target.value })}
+              />
+            </Field>
+            <Field label="Hours worked" htmlFor="hours" required error={errors.hours_worked}>
+              <input
+                id="hours"
+                type="number"
+                min="0.5"
+                step="0.5"
+                className={inputClass(errors.hours_worked)}
+                value={form.hours_worked}
+                onChange={(e) => setForm({ ...form, hours_worked: e.target.value })}
+              />
+            </Field>
           </div>
-          <div style={{ marginBottom: 16 }}>
-            <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: T.text, marginBottom: 6 }}>
-              Activities *
-            </label>
+          <Field label="Activities" htmlFor="activities" required error={errors.activities}>
             <textarea
-              value={workLogData.activities}
-              onChange={(e) => setWorkLogData({ ...workLogData, activities: e.target.value })}
+              id="activities"
               rows={3}
-              required
-              style={{
-                width: "100%",
-                padding: "10px 12px",
-                borderRadius: 10,
-                border: `1px solid ${T.border}`,
-                background: T.bg,
-                fontSize: 13,
-                color: T.text,
-                resize: "vertical",
-              }}
+              className={inputClass(errors.activities)}
+              value={form.activities}
+              onChange={(e) => setForm({ ...form, activities: e.target.value })}
               placeholder="Describe your activities..."
             />
-          </div>
-          <div style={{ marginBottom: 20 }}>
-            <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: T.text, marginBottom: 6 }}>
-              Challenges
-            </label>
+          </Field>
+          <Field label="Challenges" htmlFor="challenges">
             <textarea
-              value={workLogData.challenges}
-              onChange={(e) => setWorkLogData({ ...workLogData, challenges: e.target.value })}
+              id="challenges"
               rows={2}
-              style={{
-                width: "100%",
-                padding: "10px 12px",
-                borderRadius: 10,
-                border: `1px solid ${T.border}`,
-                background: T.bg,
-                fontSize: 13,
-                color: T.text,
-                resize: "vertical",
-              }}
+              className={inputClass()}
+              value={form.challenges}
+              onChange={(e) => setForm({ ...form, challenges: e.target.value })}
               placeholder="Any challenges faced..."
             />
-          </div>
-          <div style={{ display: "flex", gap: 8 }}>
-            <Button variant="secondary" onClick={() => setShowWorkLogModal(false)}>Cancel</Button>
-            <Button type="submit" disabled={isSubmittingLog}>
-              {isSubmittingLog ? "Submitting..." : "Submit Log"}
+          </Field>
+          <div className="flex justify-end gap-2 pt-2">
+            <Button variant="outline" onClick={() => setOpen(false)}>
+              Cancel
+            </Button>
+            <Button type="submit" loading={submitting}>
+              Submit log
             </Button>
           </div>
         </form>
       </Modal>
+    </>
+  );
+}
+
+/* ───────────── Page ───────────── */
+
+export default function StudentTraining() {
+  const [params, setParams] = useSearchParams();
+  const ids = ["trainings", "certificates", "internships"];
+  const tab = ids.includes(params.get("tab")) ? params.get("tab") : "trainings";
+  const setTab = (id) => setParams(id === "trainings" ? {} : { tab: id }, { replace: true });
+
+  return (
+    <div>
+      <PageHeader
+        title="My Training"
+        description="View your enrolled training programs and progress."
+        actions={
+          <Button variant="outline" onClick={() => window.location.reload()}>
+            <Icon name="refresh" className="w-4 h-4" /> Refresh
+          </Button>
+        }
+      />
+      <Tabs
+        className="mb-6"
+        value={tab}
+        onChange={setTab}
+        tabs={[
+          { id: "trainings", label: "Trainings" },
+          { id: "certificates", label: "Certificates" },
+          { id: "internships", label: "Internships" },
+        ]}
+      />
+      {tab === "trainings" && <Trainings />}
+      {tab === "certificates" && <Certificates />}
+      {tab === "internships" && <Internships />}
     </div>
   );
 }
