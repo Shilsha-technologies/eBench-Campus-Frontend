@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
@@ -15,24 +15,30 @@ import {
 function getStrength(password) {
   if (!password) return { score: 0, label: "", color: "#E2EDF8" };
   let score = 0;
-  if (password.length >= 6)           score++;
-  if (password.length >= 10)          score++;
-  if (/[A-Z]/.test(password))         score++;
-  if (/[0-9]/.test(password))         score++;
-  if (/[^A-Za-z0-9]/.test(password))  score++;
+  if (password.length >= 6) score++;
+  if (password.length >= 10) score++;
+  if (/[A-Z]/.test(password)) score++;
+  if (/[0-9]/.test(password)) score++;
+  if (/[^A-Za-z0-9]/.test(password)) score++;
   const levels = [
-    { label: "",            color: "#E2EDF8" },
-    { label: "Weak",        color: "#EF4444" },
-    { label: "Fair",        color: "#F97316" },
-    { label: "Good",        color: "#EAB308" },
-    { label: "Strong",      color: "#22C55E" },
+    { label: "", color: "#E2EDF8" },
+    { label: "Weak", color: "#EF4444" },
+    { label: "Fair", color: "#F97316" },
+    { label: "Good", color: "#EAB308" },
+    { label: "Strong", color: "#22C55E" },
     { label: "Very Strong", color: "#16A34A" },
   ];
   return { score, ...levels[score] };
 }
 
-const schema = Yup.object({
-  otp: Yup.string().required("OTP is required").length(6, "OTP must be 6 digits"),
+/* ── Step-specific schemas ── */
+const otpSchema = Yup.object({
+  otp: Yup.string()
+    .required("OTP is required")
+    .length(6, "OTP must be 6 digits"),
+});
+
+const passwordSchema = Yup.object({
   newPassword: Yup.string()
     .required("New password is required")
     .min(6, "Must be at least 6 characters")
@@ -52,8 +58,10 @@ export default function MentorResetPassword() {
   const [showNew, setShowNew] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
 
-  const [verifyOtp, { isLoading: isVerifying }] = useStaffVerifyPasswordResetOtpMutation();
-  const [resetPassword, { isLoading: isResetting }] = useStaffResetPasswordMutation();
+  const [verifyOtp, { isLoading: isVerifying }] =
+    useStaffVerifyPasswordResetOtpMutation();
+  const [resetPassword, { isLoading: isResetting }] =
+    useStaffResetPasswordMutation();
 
   const {
     register,
@@ -61,23 +69,35 @@ export default function MentorResetPassword() {
     watch,
     formState: { errors, isValid },
   } = useForm({
-    resolver: yupResolver(schema),
+    resolver: yupResolver(step === 1 ? otpSchema : passwordSchema),
     mode: "onChange",
+    shouldUnregister: true,
   });
 
   const newPassword = watch("newPassword", "");
-  const confirmVal = watch("confirmPassword", "");
   const strength = getStrength(newPassword);
+
+  /* ── Guard: email must exist in URL ── */
+  useEffect(() => {
+    if (!email) {
+      toast.error("Missing email in URL");
+      navigate("/mentor/login");
+    }
+  }, [email, navigate]);
 
   /* ── OTP verification submit ── */
   const onOtpSubmit = async (data) => {
     try {
       const result = await verifyOtp({ email, otp: data.otp }).unwrap();
+      console.log("verifyOtp result:", result);
       if (result?.status) {
         toast.success("OTP verified successfully");
         setStep(2);
+      } else {
+        toast.error(result?.detail || "Invalid OTP");
       }
     } catch (error) {
+      console.error("verifyOtp error:", error);
       toast.error(error?.data?.detail || "Invalid OTP");
     }
   };
@@ -90,31 +110,20 @@ export default function MentorResetPassword() {
         new_password: data.newPassword,
         confirm_password: data.confirmPassword,
       }).unwrap();
+      console.log("resetPassword result:", result);
       if (result?.status) {
         toast.success("Password reset successfully");
         setTimeout(() => {
           navigate("/mentor/login");
         }, 1000);
+      } else {
+        toast.error(result?.detail || "Failed to reset password");
       }
     } catch (error) {
+      console.error("resetPassword error:", error);
       toast.error(error?.data?.detail || "Failed to reset password");
     }
   };
-
-  /* ── Shared input style ── */
-  const inputStyle = (hasError, hasValue) => ({
-    width: "100%",
-    padding: "12px 44px 12px 40px",
-    borderRadius: 12,
-    border: `1.5px solid ${hasError ? "#FCA5A5" : hasValue && !hasError ? "#86EFAC" : "#D9E9F8"}`,
-    fontSize: 15,
-    color: "#0F2744",
-    outline: "none",
-    boxSizing: "border-box",
-    background: "#FAFCFF",
-    fontFamily: "inherit",
-    transition: "border-color 0.2s, box-shadow 0.2s",
-  });
 
   return (
     <div className="min-h-screen bg-[#042C53] flex flex-col items-center justify-center px-4 py-12 relative overflow-hidden">
@@ -127,7 +136,8 @@ export default function MentorResetPassword() {
       <div
         className="absolute inset-0 z-0 opacity-20"
         style={{
-          backgroundImage: "radial-gradient(circle, #378ADD 1px, transparent 1px)",
+          backgroundImage:
+            "radial-gradient(circle, #378ADD 1px, transparent 1px)",
           backgroundSize: "28px 28px",
         }}
       />
@@ -137,7 +147,7 @@ export default function MentorResetPassword() {
         initial={{ opacity: 0, y: 28 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5, ease: "easeOut" }}
-        className="bg-white rounded-2xl w-full max-width-sm px-9 py-10 z-10 border border-[#B5D4F4] shadow-none"
+        className="bg-white rounded-2xl w-full px-9 py-10 z-10 border border-[#B5D4F4] shadow-none"
         style={{ maxWidth: 420 }}
       >
         {/* Card Header */}
@@ -149,7 +159,9 @@ export default function MentorResetPassword() {
             {step === 1 ? "Verify OTP" : "Set New Password"}
           </h1>
           <p className="text-[#378ADD] text-sm mt-1">
-            {step === 1 ? "Enter the OTP sent to your email" : "Create your new password"}
+            {step === 1
+              ? "Enter the OTP sent to your email"
+              : "Create your new password"}
           </p>
         </div>
 
@@ -179,7 +191,9 @@ export default function MentorResetPassword() {
                 className="w-full px-3 py-2.5 text-sm bg-[#F4F9FF] border border-[#B5D4F4] rounded-lg text-[#042C53] placeholder-[#85B7EB] outline-none focus:border-[#378ADD] focus:ring-2 focus:ring-[#378ADD]/20 focus:bg-white transition-all"
               />
               {errors.otp && (
-                <p className="text-red-500 text-sm mt-1">{errors.otp.message}</p>
+                <p className="text-red-500 text-sm mt-1">
+                  {errors.otp.message}
+                </p>
               )}
             </div>
 
@@ -211,13 +225,34 @@ export default function MentorResetPassword() {
                   className="absolute cursor-pointer right-3 top-1/2 -translate-y-1/2 text-[#85B7EB] hover:text-[#378ADD] transition-colors"
                 >
                   {showNew ? (
-                    <svg width="16" height="16" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.4">
+                    <svg
+                      width="16"
+                      height="16"
+                      viewBox="0 0 14 14"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.4"
+                    >
                       <path d="M1 7s2.5-4.5 6-4.5S13 7 13 7s-2.5 4.5-6 4.5S1 7 1 7z" />
                       <circle cx="7" cy="7" r="1.8" />
-                      <line x1="2" y1="2" x2="12" y2="12" stroke="currentColor" strokeWidth="1.4" />
+                      <line
+                        x1="2"
+                        y1="2"
+                        x2="12"
+                        y2="12"
+                        stroke="currentColor"
+                        strokeWidth="1.4"
+                      />
                     </svg>
                   ) : (
-                    <svg width="16" height="16" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.4">
+                    <svg
+                      width="16"
+                      height="16"
+                      viewBox="0 0 14 14"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.4"
+                    >
                       <path d="M1 7s2.5-4.5 6-4.5S13 7 13 7s-2.5 4.5-6 4.5S1 7 1 7z" />
                       <circle cx="7" cy="7" r="1.8" />
                     </svg>
@@ -225,22 +260,37 @@ export default function MentorResetPassword() {
                 </button>
               </div>
               {errors.newPassword && (
-                <p className="text-red-500 text-sm mt-1">{errors.newPassword.message}</p>
+                <p className="text-red-500 text-sm mt-1">
+                  {errors.newPassword.message}
+                </p>
               )}
 
               {/* Strength meter */}
               {newPassword && (
                 <div className="mt-2">
                   <div className="flex gap-1 mb-1">
-                    {[1, 2, 3, 4, 5].map(i => (
-                      <div key={i} style={{
-                        flex: 1, height: 3, borderRadius: 999,
-                        background: i <= strength.score ? strength.color : "#E2EDF8",
-                      }} />
+                    {[1, 2, 3, 4, 5].map((i) => (
+                      <div
+                        key={i}
+                        style={{
+                          flex: 1,
+                          height: 3,
+                          borderRadius: 999,
+                          background:
+                            i <= strength.score
+                              ? strength.color
+                              : "#E2EDF8",
+                        }}
+                      />
                     ))}
                   </div>
                   {strength.label && (
-                    <span className="text-xs font-semibold" style={{ color: strength.color }}>{strength.label}</span>
+                    <span
+                      className="text-xs font-semibold"
+                      style={{ color: strength.color }}
+                    >
+                      {strength.label}
+                    </span>
                   )}
                 </div>
               )}
@@ -264,13 +314,34 @@ export default function MentorResetPassword() {
                   className="absolute cursor-pointer right-3 top-1/2 -translate-y-1/2 text-[#85B7EB] hover:text-[#378ADD] transition-colors"
                 >
                   {showConfirm ? (
-                    <svg width="16" height="16" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.4">
+                    <svg
+                      width="16"
+                      height="16"
+                      viewBox="0 0 14 14"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.4"
+                    >
                       <path d="M1 7s2.5-4.5 6-4.5S13 7 13 7s-2.5 4.5-6 4.5S1 7 1 7z" />
                       <circle cx="7" cy="7" r="1.8" />
-                      <line x1="2" y1="2" x2="12" y2="12" stroke="currentColor" strokeWidth="1.4" />
+                      <line
+                        x1="2"
+                        y1="2"
+                        x2="12"
+                        y2="12"
+                        stroke="currentColor"
+                        strokeWidth="1.4"
+                      />
                     </svg>
                   ) : (
-                    <svg width="16" height="16" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.4">
+                    <svg
+                      width="16"
+                      height="16"
+                      viewBox="0 0 14 14"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.4"
+                    >
                       <path d="M1 7s2.5-4.5 6-4.5S13 7 13 7s-2.5 4.5-6 4.5S1 7 1 7z" />
                       <circle cx="7" cy="7" r="1.8" />
                     </svg>
@@ -278,7 +349,9 @@ export default function MentorResetPassword() {
                 </button>
               </div>
               {errors.confirmPassword && (
-                <p className="text-red-500 text-sm mt-1">{errors.confirmPassword.message}</p>
+                <p className="text-red-500 text-sm mt-1">
+                  {errors.confirmPassword.message}
+                </p>
               )}
             </div>
 

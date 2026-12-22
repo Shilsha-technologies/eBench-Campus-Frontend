@@ -1,179 +1,125 @@
 import { useMentorDashboardQuery } from "../../redux/services/trainingApi";
-import { T } from "../../components/admin/superadmin/SuperAdminDashboard";
-import {
-  Users, Briefcase, CheckCircle, Clock, FileText, TrendingUp,
-  Award, RefreshCw
-} from "lucide-react";
-import toast from "react-hot-toast";
+import Card, { CardHeader } from "../../components/student/shared/Card";
+import Badge from "../../components/student/shared/Badge";
+import Button from "../../components/student/shared/Button";
+import StatCard from "../../components/student/shared/StatCard";
+import ProgressBar from "../../components/student/shared/ProgressBar";
+import Icon from "../../components/student/shared/Icon";
+import PageHeader from "../../components/student/shared/PageHeader";
+import { EmptyState, ErrorState, PageLoader } from "../../components/student/shared/States";
+import { initials } from "../../components/student/shared/format";
 
-const StatCard = ({ icon: Icon, label, value, color }) => (
-  <div style={{
-    background: T.surface,
-    border: `1px solid ${T.border}`,
-    borderRadius: 16,
-    padding: "20px",
-    display: "flex",
-    alignItems: "center",
-    gap: 16,
-  }}>
-    <div style={{
-      width: 48,
-      height: 48,
-      borderRadius: 12,
-      background: `${color}15`,
-      display: "flex",
-      alignItems: "center",
-      justifyContent: "center",
-    }}>
-      <Icon size={24} style={{ color }} />
-    </div>
-    <div>
-      <p style={{ fontSize: 12, color: T.textMuted, marginBottom: 2 }}>{label}</p>
-      <p style={{ fontSize: 24, fontWeight: 700, color: T.text }}>{value}</p>
-    </div>
-  </div>
-);
+const EMPTY_STATS = {
+  total_interns: 0,
+  active_interns: 0,
+  completed_internships: 0,
+  pending_reviews: 0,
+  total_work_logs: 0,
+  completion_rate: 0,
+};
 
 export default function MentorDashboard() {
-  const { data, isLoading, refetch } = useMentorDashboardQuery();
+  const { data, isLoading, isError, error, isFetching, refetch } = useMentorDashboardQuery();
 
-  const stats = data?.stats || {
-    total_interns: 0,
-    active_interns: 0,
-    completed_internships: 0,
-    pending_reviews: 0,
-    total_work_logs: 0,
-    completion_rate: 0,
-  };
-
+  const stats = { ...EMPTY_STATS, ...(data?.stats || {}) };
   const recentInterns = data?.recent_interns || [];
 
   return (
-    <div style={{ padding: "24px", fontFamily: "'DM Sans', sans-serif" }}>
-      {/* Header */}
-      <div style={{
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "space-between",
-        flexWrap: "wrap",
-        gap: 16,
-        marginBottom: 24,
-      }}>
-        <div>
-          <h1 style={{ color: T.text, fontWeight: 800, fontSize: 26, marginBottom: 4 }}>
-            <TrendingUp size={28} style={{ color: T.accent, marginRight: 8 }} />
-            Mentor Dashboard
-          </h1>
-          <p style={{ color: T.textMuted, fontSize: 14 }}>
-            Overview of your mentorship activities
-          </p>
-        </div>
-        <button
-          onClick={() => refetch()}
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: 6,
-            padding: "8px 14px",
-            borderRadius: 10,
-            fontSize: 12,
-            fontWeight: 600,
-            border: `1px solid ${T.accent}30`,
-            background: "rgba(34,197,94,.08)",
-            color: T.accent,
-            cursor: "pointer",
-          }}
-        >
-          <RefreshCw size={14} />
-          Refresh
-        </button>
-      </div>
+    <div
+      className="min-h-full bg-[#F4F8FD]  text-[#0F2744]"
+      style={{ fontFamily: "'DM Sans', system-ui, sans-serif" }}
+    >
+      <style>{`@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap');`}</style>
 
-      {isLoading ? (
-        <div style={{ padding: "60px", textAlign: "center", color: T.textMuted }}>
-          Loading dashboard...
-        </div>
-      ) : (
-        <>
-          {/* Stats Grid */}
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(200px,1fr))", gap: 16, marginBottom: 24 }}>
-            <StatCard icon={Users} label="Total Interns" value={stats.total_interns} color="#3b82f6" />
-            <StatCard icon={CheckCircle} label="Active Interns" value={stats.active_interns} color="#22c55e" />
-            <StatCard icon={Award} label="Completed" value={stats.completed_internships} color="#8b5cf6" />
-            <StatCard icon={FileText} label="Pending Reviews" value={stats.pending_reviews} color="#f59e0b" />
-            <StatCard icon={Clock} label="Work Logs" value={stats.total_work_logs} color="#ef4444" />
-            <StatCard icon={Briefcase} label="Completion Rate" value={`${stats.completion_rate}%`} color="#06b6d4" />
-          </div>
+      <div className="max-w-6xl mx-auto">
+        <PageHeader
+          title="Mentor dashboard"
+          description="An overview of your interns, their work logs and pending reviews."
+          actions={
+            <Button variant="secondary" onClick={refetch} loading={isFetching && !isLoading}>
+              <Icon name="refresh" className="w-4 h-4" /> Refresh
+            </Button>
+          }
+        />
 
-          {/* Recent Interns */}
-          <div style={{
-            background: T.surface,
-            border: `1px solid ${T.border}`,
-            borderRadius: 16,
-            padding: "20px",
-          }}>
-            <h2 style={{ color: T.text, fontWeight: 700, fontSize: 18, marginBottom: 16 }}>
-              Recent Interns
-            </h2>
-            {recentInterns.length === 0 ? (
-              <div style={{ padding: "40px", textAlign: "center", color: T.textMuted }}>
-                No interns assigned yet
-              </div>
-            ) : (
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(280px,1fr))", gap: 16 }}>
-                {recentInterns.map((intern) => (
-                  <div
-                    key={intern.id}
-                    style={{
-                      background: T.bg,
-                      border: `1px solid ${T.borderSoft}`,
-                      borderRadius: 12,
-                      padding: "16px",
-                    }}
-                  >
-                    <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 12 }}>
-                      <div style={{
-                        width: 36,
-                        height: 36,
-                        borderRadius: 8,
-                        background: "rgba(34,197,94,.1)",
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                      }}>
-                        <Users size={18} style={{ color: T.accent }} />
-                      </div>
-                      <div>
-                        <h3 style={{ color: T.text, fontWeight: 600, fontSize: 14 }}>{intern.student_name}</h3>
-                        <p style={{ fontSize: 11, color: T.textDim }}>{intern.company_name}</p>
-                      </div>
-                    </div>
-                    <div style={{ display: "flex", gap: 12, fontSize: 11.5, color: T.textMuted, marginBottom: 12 }}>
-                      <span style={{ display: "flex", alignItems: "center", gap: 4 }}>
-                        <Briefcase size={12} />
-                        {intern.role_title}
-                      </span>
-                    </div>
-                    <span style={{
-                      display: "inline-flex",
-                      alignItems: "center",
-                      gap: 4,
-                      padding: "3px 8px",
-                      borderRadius: 6,
-                      fontSize: 10.5,
-                      fontWeight: 600,
-                      background: intern.status === "active" ? "rgba(34,197,94,.12)" : "rgba(148,163,184,.12)",
-                      color: intern.status === "active" ? "#22c55e" : "#94a3b8",
-                    }}>
-                      {intern.status}
-                    </span>
-                  </div>
-                ))}
+        {isLoading ? (
+          <PageLoader rows={1} />
+        ) : isError ? (
+          <ErrorState error={error} onRetry={refetch} title="Couldn't load your dashboard" />
+        ) : (
+          <div className="space-y-6">
+            {/* Pending reviews is the thing a mentor must act on, so it gets called out */}
+            {stats.pending_reviews > 0 && (
+              <div className="flex items-center gap-3 rounded-xl bg-amber-50 border border-amber-200 px-4 py-3 text-sm text-amber-900">
+                <Icon name="clock" className="w-5 h-5 shrink-0" />
+                <p>
+                  <strong>{stats.pending_reviews}</strong> work {stats.pending_reviews === 1 ? "log is" : "logs are"} waiting for your review.
+                </p>
               </div>
             )}
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              <StatCard label="Total interns" value={stats.total_interns} icon="user" tone="brand" />
+              <StatCard label="Active interns" value={stats.active_interns} icon="check" tone="emerald" />
+              <StatCard label="Completed internships" value={stats.completed_internships} icon="certificate" tone="slate" />
+              <StatCard label="Pending reviews" value={stats.pending_reviews} icon="clock" tone="amber" />
+              <StatCard label="Work logs" value={stats.total_work_logs} icon="worklog" tone="brand" />
+              <Card className="p-5">
+                <p className="text-sm text-slate-500">Completion rate</p>
+                <p className="text-2xl font-bold text-[#0F2744] mt-1 tabular-nums">{stats.completion_rate}%</p>
+                <div className="mt-3">
+                  <ProgressBar value={stats.completion_rate} color="emerald" label="Completion rate" />
+                </div>
+              </Card>
+            </div>
+
+            <Card>
+              <CardHeader
+                title="Recent interns"
+                description={recentInterns.length ? `${recentInterns.length} most recent` : undefined}
+              />
+              <div className="p-5">
+                {recentInterns.length === 0 ? (
+                  <EmptyState
+                    icon="user"
+                    title="No interns assigned yet"
+                    description="Interns will appear here once they're assigned to you."
+                  />
+                ) : (
+                  <ul className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                    {recentInterns.map((intern) => (
+                      <li
+                        key={intern.id}
+                        className="rounded-xl border border-[#E2EDF8] bg-white p-4 hover:border-[#B9D4F3] transition-colors"
+                      >
+                        <div className="flex items-center gap-3">
+                          <span className="w-10 h-10 rounded-full bg-[#2B7FFF] text-white text-sm font-bold flex items-center justify-center shrink-0">
+                            {initials(intern.student_name)}
+                          </span>
+                          <div className="min-w-0 flex-1">
+                            <h3 className="font-semibold text-[#0F2744] truncate">{intern.student_name}</h3>
+                            <p className="text-xs text-slate-500 truncate flex items-center gap-1">
+                              <Icon name="building" className="w-3.5 h-3.5 shrink-0" /> {intern.company_name}
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="mt-3 flex items-center justify-between gap-2">
+                          <p className="text-sm text-slate-600 flex items-center gap-1.5 min-w-0">
+                            <Icon name="briefcase" className="w-4 h-4 shrink-0 text-slate-400" />
+                            <span className="truncate">{intern.role_title}</span>
+                          </p>
+                          <Badge status={intern.status} />
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </Card>
           </div>
-        </>
-      )}
+        )}
+      </div>
     </div>
   );
 }

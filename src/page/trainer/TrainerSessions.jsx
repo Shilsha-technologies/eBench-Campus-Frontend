@@ -1,102 +1,92 @@
 import { useState } from "react";
-import {
-  useTrainerBatchesQuery,
-  useCreateSessionMutation,
-  useTrainerSessionsQuery,
-  useUpdateSessionMutation,
-  useDeleteSessionMutation,
-} from "../../redux/services/trainingApi";
-import { T } from "../../components/admin/superadmin/SuperAdminDashboard";
-import {
-  Calendar, Plus, Search, RefreshCw, Clock, CheckCircle, XCircle,
-  Edit, Trash2, Play, Pause, Layers
-} from "lucide-react";
-import toast from "react-hot-toast";
+import Card, { CardHeader } from "../../components/student/shared/Card";
+import Badge from "../../components/student/shared/Badge";
+import Button from "../../components/student/shared/Button";
+import Icon from "../../components/student/shared/Icon";
+import PageHeader from "../../components/student/shared/PageHeader";
+import { EmptyState } from "../../components/student/shared/States";
+import { initials } from "../../components/student/shared/format";
 
-const STATUS_BADGES = {
-  scheduled: { bg: "rgba(59,130,246,.12)", color: "#3b82f6", border: "1px solid rgba(59,130,246,.3)" },
-  in_progress: { bg: "rgba(34,197,94,.12)", color: "#22c55e", border: "1px solid rgba(34,197,94,.3)" },
-  completed: { bg: "rgba(148,163,184,.12)", color: "#94a3b8", border: "1px solid rgba(148,163,184,.3)" },
-  cancelled: { bg: "rgba(239,68,68,.12)", color: "#ef4444", border: "1px solid rgba(239,68,68,.3)" },
-};
+// Hardcoded data - will be replaced with API integration later
+const MOCK_SESSIONS = [
+  {
+    id: 1,
+    title: "Introduction to React",
+    description: "Getting started with React fundamentals",
+    batch_name: "Full Stack Development",
+    duration_minutes: 60,
+    scheduled_date: "2024-01-20T10:00:00",
+    status: "scheduled",
+  },
+  {
+    id: 2,
+    title: "Advanced JavaScript Concepts",
+    description: "Closures, Promises, and Async/Await",
+    batch_name: "Full Stack Development",
+    duration_minutes: 90,
+    scheduled_date: "2024-01-22T14:00:00",
+    status: "in_progress",
+  },
+  {
+    id: 3,
+    title: "Python for Data Science",
+    description: "NumPy and Pandas basics",
+    batch_name: "Data Science Fundamentals",
+    duration_minutes: 75,
+    scheduled_date: "2024-01-25T11:00:00",
+    status: "completed",
+  },
+];
 
-const Button = ({ children, icon: Icon, onClick, variant = "primary", disabled = false }) => {
-  const variants = {
-    primary: { background: "linear-gradient(135deg,#22c55e,#16a34a)", color: "#fff", border: "none" },
-    secondary: { background: "rgba(34,197,94,.08)", color: T.accent, border: `1px solid ${T.accent}30` },
-    danger: { background: "linear-gradient(135deg,#ef4444,#dc2626)", color: "#fff", border: "none" },
-  };
-  const v = variants[variant];
+const SessionCard = ({ session, onStart, onComplete, onDelete }) => {
   return (
-    <button
-      onClick={onClick}
-      disabled={disabled}
-      style={{
-        display: "flex",
-        alignItems: "center",
-        gap: 6,
-        padding: "8px 14px",
-        borderRadius: 10,
-        fontSize: 12,
-        fontWeight: 600,
-        fontFamily: "'DM Sans',sans-serif",
-        cursor: disabled ? "not-allowed" : "pointer",
-        transition: "all .2s",
-        border: v.border,
-        background: disabled ? "rgba(148,163,184,.2)" : v.background,
-        color: disabled ? "#94a3b8" : v.color,
-        opacity: disabled ? 0.6 : 1,
-      }}
-    >
-      {Icon && <Icon size={14} />}
-      {children}
-    </button>
-  );
-};
-
-const Modal = ({ isOpen, onClose, title, children }) => {
-  if (!isOpen) return null;
-  return (
-    <div style={{
-      position: "fixed",
-      inset: 0,
-      background: "rgba(0,0,0,.6)",
-      backdropFilter: "blur(4px)",
-      display: "flex",
-      alignItems: "center",
-      justifyContent: "center",
-      zIndex: 1000,
-    }}
-      onClick={onClose}
-    >
-      <div
-        style={{
-          background: T.surface,
-          borderRadius: 20,
-          padding: "24px",
-          maxWidth: 500,
-          width: "90%",
-          maxHeight: "90vh",
-          overflowY: "auto",
-          boxShadow: "0 20px 60px rgba(0,0,0,.3)",
-        }}
-        onClick={e => e.stopPropagation()}
-      >
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 20 }}>
-          <h3 style={{ color: T.text, fontWeight: 700, fontSize: 18 }}>{title}</h3>
-          <button onClick={onClose} style={{ background: "none", border: "none", cursor: "pointer", color: T.textMuted }}>
-            <XCircle size={20} />
-          </button>
+    <li className="rounded-xl border border-[#E2EDF8] bg-white p-4 hover:border-[#B9D4F3] transition-colors">
+      <div className="flex items-start justify-between gap-3 mb-3">
+        <div className="flex-1 min-w-0">
+          <h3 className="font-semibold text-[#0F2744] truncate">{session.title}</h3>
+          <p className="text-xs text-slate-500 mt-1">{session.description || "No description"}</p>
         </div>
-        {children}
+        <Badge status={session.status} />
       </div>
-    </div>
+
+      <div className="flex items-center gap-4 text-xs text-slate-500 mb-3">
+        <span className="flex items-center gap-1.5">
+          <Icon name="briefcase" className="w-3.5 h-3.5 shrink-0" />
+          {session.batch_name || "Batch"}
+        </span>
+        <span className="flex items-center gap-1.5">
+          <Icon name="clock" className="w-3.5 h-3.5 shrink-0" />
+          {session.duration_minutes} min
+        </span>
+      </div>
+
+      <div className="text-xs text-slate-500 mb-4">
+        {session.scheduled_date ? new Date(session.scheduled_date).toLocaleString() : "Not scheduled"}
+      </div>
+
+      <div className="flex gap-2 pt-3 border-t border-[#E2EDF8]">
+        {session.status === "scheduled" && (
+          <Button variant="primary" size="sm" onClick={() => onStart(session.id)}>
+            <Icon name="play" className="w-4 h-4 mr-1" />
+            Start
+          </Button>
+        )}
+        {session.status === "in_progress" && (
+          <Button variant="primary" size="sm" onClick={() => onComplete(session.id)}>
+            <Icon name="check" className="w-4 h-4 mr-1" />
+            Complete
+          </Button>
+        )}
+        <Button variant="ghost" size="sm" onClick={() => onDelete(session.id)}>
+          <Icon name="trash" className="w-4 h-4 mr-1" />
+          Delete
+        </Button>
+      </div>
+    </li>
   );
 };
 
-export default function TrainerSessions() {
-  const [showCreateModal, setShowCreateModal] = useState(false);
-  const [selectedBatch, setSelectedBatch] = useState(null);
+const CreateSessionModal = ({ isOpen, onClose, onCreate }) => {
   const [formData, setFormData] = useState({
     batch_id: "",
     title: "",
@@ -106,328 +96,194 @@ export default function TrainerSessions() {
     duration_minutes: 60,
   });
 
-  const { data: batchesData } = useTrainerBatchesQuery();
-  const { data: sessionsData, isLoading, refetch } = useTrainerSessionsQuery();
-  const [createSession, { isLoading: isCreating }] = useCreateSessionMutation();
-  const [updateSession, { isLoading: isUpdating }] = useUpdateSessionMutation();
-  const [deleteSession, { isLoading: isDeleting }] = useDeleteSessionMutation();
+  if (!isOpen) return null;
 
-  const handleCreateSession = async (e) => {
+  const handleSubmit = (e) => {
     e.preventDefault();
-    try {
-      await createSession(formData).unwrap();
-      toast.success("Session created successfully");
-      setShowCreateModal(false);
-      setFormData({
-        batch_id: "",
-        title: "",
-        description: "",
-        scheduled_date: "",
-        scheduled_time: "",
-        duration_minutes: 60,
-      });
-      refetch();
-    } catch (error) {
-      toast.error(error.data?.detail || "Failed to create session");
-    }
-  };
-
-  const handleUpdateStatus = async (sessionId, status) => {
-    try {
-      await updateSession({ sessionId, status }).unwrap();
-      toast.success(`Session ${status} successfully`);
-      refetch();
-    } catch (error) {
-      toast.error(error.data?.detail || "Failed to update session");
-    }
-  };
-
-  const handleDelete = async (sessionId) => {
-    if (!confirm("Are you sure you want to delete this session?")) return;
-    try {
-      await deleteSession(sessionId).unwrap();
-      toast.success("Session deleted successfully");
-      refetch();
-    } catch (error) {
-      toast.error(error.data?.detail || "Failed to delete session");
-    }
+    onCreate(formData);
+    setFormData({
+      batch_id: "",
+      title: "",
+      description: "",
+      scheduled_date: "",
+      scheduled_time: "",
+      duration_minutes: 60,
+    });
+    onClose();
   };
 
   return (
-    <div style={{ padding: "24px", fontFamily: "'DM Sans', sans-serif" }}>
-      {/* Header */}
-      <div style={{
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "space-between",
-        flexWrap: "wrap",
-        gap: 16,
-        marginBottom: 24,
-      }}>
-        <div>
-          <h1 style={{ color: T.text, fontWeight: 800, fontSize: 26, marginBottom: 4 }}>
-            <Calendar size={28} style={{ color: T.accent, marginRight: 8 }} />
-            Training Sessions
-          </h1>
-          <p style={{ color: T.textMuted, fontSize: 14 }}>
-            Schedule and manage training sessions
-          </p>
+    <div
+      className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+      onClick={onClose}
+    >
+      <div
+        className="bg-white rounded-2xl w-full max-w-md max-h-[90vh] overflow-hidden shadow-2xl"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="px-6 py-4 border-b border-[#E2EDF8] flex items-center justify-between">
+          <h3 className="font-semibold text-[#0F2744]">Create Session</h3>
+          <button onClick={onClose} className="p-2 rounded-lg hover:bg-slate-100 text-slate-500">
+            <Icon name="close" className="w-5 h-5" />
+          </button>
         </div>
-        <div style={{ display: "flex", gap: 8 }}>
-          <Button icon={RefreshCw} variant="secondary" onClick={() => refetch()}>Refresh</Button>
-          <Button icon={Plus} onClick={() => setShowCreateModal(true)}>Create Session</Button>
+        <div className="p-6 overflow-y-auto max-h-[calc(90vh-60px)]">
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div>
+              <label className="block text-sm font-medium text-slate-700 mb-1">Batch *</label>
+              <select
+                value={formData.batch_id}
+                onChange={(e) => setFormData({ ...formData, batch_id: e.target.value })}
+                required
+                className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:border-[#2B7FFF]"
+              >
+                <option value="">Select a batch...</option>
+                <option value="1">Full Stack Development</option>
+                <option value="2">Data Science Fundamentals</option>
+                <option value="3">Mobile App Development</option>
+              </select>
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-slate-700 mb-1">Title *</label>
+              <input
+                type="text"
+                value={formData.title}
+                onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+                required
+                className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:border-[#2B7FFF]"
+                placeholder="Session title"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-slate-700 mb-1">Description</label>
+              <textarea
+                value={formData.description}
+                onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                rows={3}
+                className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:border-[#2B7FFF] resize-vertical"
+                placeholder="Session description"
+              />
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1">Date *</label>
+                <input
+                  type="date"
+                  value={formData.scheduled_date}
+                  onChange={(e) => setFormData({ ...formData, scheduled_date: e.target.value })}
+                  required
+                  className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:border-[#2B7FFF]"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1">Time *</label>
+                <input
+                  type="time"
+                  value={formData.scheduled_time}
+                  onChange={(e) => setFormData({ ...formData, scheduled_time: e.target.value })}
+                  required
+                  className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:border-[#2B7FFF]"
+                />
+              </div>
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-slate-700 mb-1">Duration (minutes)</label>
+              <input
+                type="number"
+                value={formData.duration_minutes}
+                onChange={(e) => setFormData({ ...formData, duration_minutes: parseInt(e.target.value) })}
+                min="15"
+                className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:border-[#2B7FFF]"
+              />
+            </div>
+            <div className="flex gap-2 pt-2">
+              <Button variant="secondary" onClick={onClose}>Cancel</Button>
+              <Button variant="primary" type="submit">Create Session</Button>
+            </div>
+          </form>
         </div>
       </div>
+    </div>
+  );
+};
 
-      {/* Sessions List */}
-      {isLoading ? (
-        <div style={{ padding: "60px", textAlign: "center", color: T.textMuted }}>
-          Loading sessions...
-        </div>
-      ) : sessionsData?.sessions?.length === 0 ? (
-        <div style={{
-          padding: "60px",
-          textAlign: "center",
-          color: T.textMuted,
-          background: T.surface,
-          border: `1px solid ${T.border}`,
-          borderRadius: 16,
-        }}>
-          <Calendar size={48} style={{ color: T.textDim, marginBottom: 16 }} />
-          <h3 style={{ color: T.text, fontWeight: 700, fontSize: 16, marginBottom: 8 }}>
-            No Sessions Found
-          </h3>
-          <p style={{ fontSize: 13, marginBottom: 16 }}>
-            Create your first training session
-          </p>
-          <Button icon={Plus} onClick={() => setShowCreateModal(true)}>Create Session</Button>
-        </div>
-      ) : (
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(320px,1fr))", gap: 16 }}>
-          {sessionsData?.sessions?.map((session) => (
-            <div
-              key={session.id}
-              style={{
-                background: T.surface,
-                border: `1px solid ${T.border}`,
-                borderRadius: 16,
-                padding: "20px",
-              }}
-            >
-              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 12 }}>
-                <h3 style={{ color: T.text, fontWeight: 700, fontSize: 15 }}>{session.title}</h3>
-                <span style={{
-                  display: "inline-flex",
-                  alignItems: "center",
-                  gap: 4,
-                  padding: "4px 10px",
-                  borderRadius: 8,
-                  fontSize: 11,
-                  fontWeight: 600,
-                  ...STATUS_BADGES[session.status] || STATUS_BADGES.scheduled,
-                }}>
-                  {session.status}
-                </span>
-              </div>
+export default function TrainerSessions() {
+  const [showCreateModal, setShowCreateModal] = useState(false);
 
-              <p style={{ fontSize: 12, color: T.textMuted, marginBottom: 12 }}>
-                {session.description || "No description"}
-              </p>
+  const handleCreateSession = (data) => {
+    console.log("Create session:", data);
+    // API call will be added later
+  };
 
-              <div style={{ display: "flex", gap: 12, marginBottom: 12, fontSize: 12, color: T.textMuted }}>
-                <span style={{ display: "flex", alignItems: "center", gap: 4 }}>
-                  <Layers size={14} />
-                  {session.batch_name || "Batch"}
-                </span>
-                <span style={{ display: "flex", alignItems: "center", gap: 4 }}>
-                  <Clock size={14} />
-                  {session.duration_minutes} min
-                </span>
-              </div>
+  const handleStartSession = (sessionId) => {
+    console.log("Start session:", sessionId);
+    // API call will be added later
+  };
 
-              <div style={{ fontSize: 11, color: T.textMuted, marginBottom: 12 }}>
-                {session.scheduled_date ? new Date(session.scheduled_date).toLocaleString() : "Not scheduled"}
-              </div>
+  const handleCompleteSession = (sessionId) => {
+    console.log("Complete session:", sessionId);
+    // API call will be added later
+  };
 
-              <div style={{ display: "flex", gap: 8, paddingTop: 12, borderTop: `1px solid ${T.borderSoft}` }}>
-                {session.status === "scheduled" && (
-                  <Button
-                    icon={Play}
-                    variant="primary"
-                    size="sm"
-                    onClick={() => handleUpdateStatus(session.id, "in_progress")}
-                    disabled={isUpdating}
-                  >
-                    Start
-                  </Button>
-                )}
-                {session.status === "in_progress" && (
-                  <Button
-                    icon={CheckCircle}
-                    variant="primary"
-                    size="sm"
-                    onClick={() => handleUpdateStatus(session.id, "completed")}
-                    disabled={isUpdating}
-                  >
-                    Complete
-                  </Button>
-                )}
-                <Button
-                  icon={Trash2}
-                  variant="danger"
-                  size="sm"
-                  onClick={() => handleDelete(session.id)}
-                  disabled={isDeleting}
-                >
-                  Delete
-                </Button>
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
+  const handleDeleteSession = (sessionId) => {
+    if (!confirm("Are you sure you want to delete this session?")) return;
+    console.log("Delete session:", sessionId);
+    // API call will be added later
+  };
 
-      {/* Create Session Modal */}
-      <Modal isOpen={showCreateModal} onClose={() => setShowCreateModal(false)} title="Create Session">
-        <form onSubmit={handleCreateSession}>
-          <div style={{ marginBottom: 16 }}>
-            <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: T.text, marginBottom: 6 }}>
-              Batch *
-            </label>
-            <select
-              value={formData.batch_id}
-              onChange={(e) => setFormData({ ...formData, batch_id: e.target.value })}
-              required
-              style={{
-                width: "100%",
-                padding: "10px 12px",
-                borderRadius: 10,
-                border: `1px solid ${T.border}`,
-                background: T.bg,
-                fontSize: 13,
-                color: T.text,
-              }}
-            >
-              <option value="">Select a batch...</option>
-              {batchesData?.batches?.map((batch) => (
-                <option key={batch.id} value={batch.id}>
-                  {batch.name}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div style={{ marginBottom: 16 }}>
-            <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: T.text, marginBottom: 6 }}>
-              Title *
-            </label>
-            <input
-              type="text"
-              value={formData.title}
-              onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-              required
-              style={{
-                width: "100%",
-                padding: "10px 12px",
-                borderRadius: 10,
-                border: `1px solid ${T.border}`,
-                background: T.bg,
-                fontSize: 13,
-                color: T.text,
-              }}
-              placeholder="Session title"
-            />
-          </div>
-          <div style={{ marginBottom: 16 }}>
-            <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: T.text, marginBottom: 6 }}>
-              Description
-            </label>
-            <textarea
-              value={formData.description}
-              onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-              rows={3}
-              style={{
-                width: "100%",
-                padding: "10px 12px",
-                borderRadius: 10,
-                border: `1px solid ${T.border}`,
-                background: T.bg,
-                fontSize: 13,
-                color: T.text,
-                resize: "vertical",
-              }}
-              placeholder="Session description"
-            />
-          </div>
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, marginBottom: 16 }}>
-            <div>
-              <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: T.text, marginBottom: 6 }}>
-                Date *
-              </label>
-              <input
-                type="date"
-                value={formData.scheduled_date}
-                onChange={(e) => setFormData({ ...formData, scheduled_date: e.target.value })}
-                required
-                style={{
-                  width: "100%",
-                  padding: "10px 12px",
-                  borderRadius: 10,
-                  border: `1px solid ${T.border}`,
-                  background: T.bg,
-                  fontSize: 13,
-                  color: T.text,
-                }}
-              />
-            </div>
-            <div>
-              <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: T.text, marginBottom: 6 }}>
-                Time *
-              </label>
-              <input
-                type="time"
-                value={formData.scheduled_time}
-                onChange={(e) => setFormData({ ...formData, scheduled_time: e.target.value })}
-                required
-                style={{
-                  width: "100%",
-                  padding: "10px 12px",
-                  borderRadius: 10,
-                  border: `1px solid ${T.border}`,
-                  background: T.bg,
-                  fontSize: 13,
-                  color: T.text,
-                }}
-              />
-            </div>
-          </div>
-          <div style={{ marginBottom: 20 }}>
-            <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: T.text, marginBottom: 6 }}>
-              Duration (minutes)
-            </label>
-            <input
-              type="number"
-              value={formData.duration_minutes}
-              onChange={(e) => setFormData({ ...formData, duration_minutes: parseInt(e.target.value) })}
-              min="15"
-              style={{
-                width: "100%",
-                padding: "10px 12px",
-                borderRadius: 10,
-                border: `1px solid ${T.border}`,
-                background: T.bg,
-                fontSize: 13,
-                color: T.text,
-              }}
-            />
-          </div>
-          <div style={{ display: "flex", gap: 8 }}>
-            <Button variant="secondary" onClick={() => setShowCreateModal(false)}>Cancel</Button>
-            <Button type="submit" disabled={isCreating}>
-              {isCreating ? "Creating..." : "Create Session"}
+  return (
+    <div
+      className="min-h-full bg-[#F4F8FD] text-[#0F2744]"
+      style={{ fontFamily: "'DM Sans', system-ui, sans-serif" }}
+    >
+      <style>{`@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap');`}</style>
+
+      <div className="max-w-6xl mx-auto">
+        <PageHeader
+          title="Training Sessions"
+          description="Schedule and manage training sessions"
+          actions={
+            <Button variant="primary" onClick={() => setShowCreateModal(true)}>
+              <Icon name="plus" className="w-4 h-4 mr-1" />
+              Create Session
             </Button>
+          }
+        />
+
+        <Card>
+          <CardHeader
+            title="All Sessions"
+            description={`${MOCK_SESSIONS.length} sessions scheduled`}
+          />
+          <div className="p-5">
+            {MOCK_SESSIONS.length === 0 ? (
+              <EmptyState
+                icon="calendar"
+                title="No sessions found"
+                description="Create your first training session to get started."
+              />
+            ) : (
+              <ul className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                {MOCK_SESSIONS.map((session) => (
+                  <SessionCard
+                    key={session.id}
+                    session={session}
+                    onStart={handleStartSession}
+                    onComplete={handleCompleteSession}
+                    onDelete={handleDeleteSession}
+                  />
+                ))}
+              </ul>
+            )}
           </div>
-        </form>
-      </Modal>
+        </Card>
+      </div>
+
+      <CreateSessionModal
+        isOpen={showCreateModal}
+        onClose={() => setShowCreateModal(false)}
+        onCreate={handleCreateSession}
+      />
     </div>
   );
 }

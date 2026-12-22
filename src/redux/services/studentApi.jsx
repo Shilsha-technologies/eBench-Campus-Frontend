@@ -131,31 +131,31 @@ export const studentApi = api.injectEndpoints({
       providesTags: ["StudentAssessments"],
     }),
 
-    // ==================== Training API ====================
+    // ==================== Training API (LEGACY - Use trainingApi for Postman flow endpoints) ====================
 
-    // API 20 - Get Assigned Training
+    // API 20 - Get Assigned Training (LEGACY - use trainingApi studentTrainings for /student/training/my)
     getStudentTraining: builder.query({
       query: () => ({ url: "/student/training", method: "GET", headers: authHeaders() }),
       providesTags: ["StudentTraining"],
     }),
 
-    // ==================== Internship APIs ====================
+    // ==================== Internship APIs (LEGACY - Use trainingApi for Postman flow endpoints) ====================
 
-    // API 21 - Get Student Internships
+    // API 21 - Get Student Internships (LEGACY - use trainingApi studentInternships for /student/training/internships)
     getStudentInternships: builder.query({
       query: () => ({ url: "/student/internship", method: "GET", headers: authHeaders() }),
       providesTags: ["StudentInternships"],
     }),
 
-    // API 22 - Submit Internship Work Log
-    submitWorkLog: builder.mutation({
+    // API 22 - Submit Internship Work Log (LEGACY - use trainingApi submitWorkLog for /student/training/internships/{assignment_id}/logs)
+    submitInternshipWorkLog: builder.mutation({
       query: (data) => ({ url: "/student/internship/work-logs", method: "POST", headers: authHeaders(), body: data }),
       invalidatesTags: ["StudentInternships", "StudentJourney", "StudentTimeline"],
     }),
 
-    // ==================== Certificate API ====================
+    // ==================== Certificate API (LEGACY - Use trainingApi studentCertificates for /student/training/certificates/all) ====================
 
-    // API 23 - Get Certificates
+    // API 23 - Get Certificates (LEGACY)
     getStudentCertificates: builder.query({
       query: () => ({ url: "/student/certificates", method: "GET", headers: authHeaders() }),
       providesTags: ["StudentCertificates"],
@@ -204,11 +204,11 @@ export const {
   // Training
   useGetStudentTrainingQuery,
 
-  // Internship
+  // Internship (LEGACY - use trainingApi for Postman flow endpoints)
   useGetStudentInternshipsQuery,
-  useSubmitWorkLogMutation,
+  useSubmitInternshipWorkLogMutation,
 
-  // Certificate
+  // Certificate (LEGACY - use trainingApi for Postman flow endpoints)
   useGetStudentCertificatesQuery,
 
   // Timeline

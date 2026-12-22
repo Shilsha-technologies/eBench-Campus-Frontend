@@ -1,183 +1,148 @@
-import { useTrainerDashboardQuery } from "../../redux/services/trainingApi";
-import { T } from "../../components/admin/superadmin/SuperAdminDashboard";
-import {
-  Users, Layers, CheckCircle, Clock, BookOpen, Calendar,
-  TrendingUp, Award, RefreshCw
-} from "lucide-react";
-import toast from "react-hot-toast";
+import Card, { CardHeader } from "../../components/student/shared/Card";
+import Badge from "../../components/student/shared/Badge";
+import Button from "../../components/student/shared/Button";
+import StatCard from "../../components/student/shared/StatCard";
+import ProgressBar from "../../components/student/shared/ProgressBar";
+import Icon from "../../components/student/shared/Icon";
+import PageHeader from "../../components/student/shared/PageHeader";
+import { EmptyState, ErrorState, PageLoader } from "../../components/student/shared/States";
+import { initials } from "../../components/student/shared/format";
 
-const StatCard = ({ icon: Icon, label, value, color }) => (
-  <div style={{
-    background: T.surface,
-    border: `1px solid ${T.border}`,
-    borderRadius: 16,
-    padding: "20px",
-    display: "flex",
-    alignItems: "center",
-    gap: 16,
-  }}>
-    <div style={{
-      width: 48,
-      height: 48,
-      borderRadius: 12,
-      background: `${color}15`,
-      display: "flex",
-      alignItems: "center",
-      justifyContent: "center",
-    }}>
-      <Icon size={24} style={{ color }} />
-    </div>
-    <div>
-      <p style={{ fontSize: 12, color: T.textMuted, marginBottom: 2 }}>{label}</p>
-      <p style={{ fontSize: 24, fontWeight: 700, color: T.text }}>{value}</p>
-    </div>
-  </div>
-);
+const EMPTY_STATS = {
+  total_batches: 0,
+  active_batches: 0,
+  total_students: 0,
+  completed_sessions: 0,
+  pending_assignments: 0,
+  completion_rate: 0,
+};
 
 export default function TrainerDashboard() {
-  const { data, isLoading, refetch } = useTrainerDashboardQuery();
-
-  const stats = data?.stats || {
-    total_batches: 0,
-    active_batches: 0,
-    total_students: 0,
-    completed_sessions: 0,
-    pending_assignments: 0,
-    completion_rate: 0,
+  // Hardcoded values - will be replaced with API integration later
+  const stats = {
+    total_batches: 5,
+    active_batches: 3,
+    total_students: 45,
+    completed_sessions: 28,
+    pending_assignments: 7,
+    completion_rate: 85,
   };
 
-  const recentBatches = data?.recent_batches || [];
+  const recentBatches = [
+    {
+      id: 1,
+      name: "Full Stack Development",
+      program_title: "Web Development Program",
+      students_count: 15,
+      start_date: "2024-01-15",
+      status: "active",
+    },
+    {
+      id: 2,
+      name: "Data Science Fundamentals",
+      program_title: "AI/ML Program",
+      students_count: 12,
+      start_date: "2024-02-01",
+      status: "active",
+    },
+    {
+      id: 3,
+      name: "Mobile App Development",
+      program_title: "Mobile Development",
+      students_count: 18,
+      start_date: "2024-03-10",
+      status: "upcoming",
+    },
+  ];
 
   return (
-    <div style={{ padding: "24px", fontFamily: "'DM Sans', sans-serif" }}>
-      {/* Header */}
-      <div style={{
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "space-between",
-        flexWrap: "wrap",
-        gap: 16,
-        marginBottom: 24,
-      }}>
-        <div>
-          <h1 style={{ color: T.text, fontWeight: 800, fontSize: 26, marginBottom: 4 }}>
-            <TrendingUp size={28} style={{ color: T.accent, marginRight: 8 }} />
-            Trainer Dashboard
-          </h1>
-          <p style={{ color: T.textMuted, fontSize: 14 }}>
-            Overview of your training activities
-          </p>
+    <div
+      className="min-h-full bg-[#F4F8FD] text-[#0F2744]"
+      style={{ fontFamily: "'DM Sans', system-ui, sans-serif" }}
+    >
+      <style>{`@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap');`}</style>
+
+      <div className="max-w-6xl mx-auto">
+        <PageHeader
+          title="Trainer dashboard"
+          description="Overview of your training activities, batches, and sessions."
+        />
+
+        <div className="space-y-6">
+          {/* Pending assignments alert */}
+          {stats.pending_assignments > 0 && (
+            <div className="flex items-center gap-3 rounded-xl bg-amber-50 border border-amber-200 px-4 py-3 text-sm text-amber-900">
+              <Icon name="clock" className="w-5 h-5 shrink-0" />
+              <p>
+                <strong>{stats.pending_assignments}</strong> assignment{stats.pending_assignments === 1 ? " is" : "s are"} waiting for your review.
+              </p>
+            </div>
+          )}
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <StatCard label="Total batches" value={stats.total_batches} icon="briefcase" tone="brand" />
+            <StatCard label="Active batches" value={stats.active_batches} icon="check" tone="emerald" />
+            <StatCard label="Total students" value={stats.total_students} icon="user" tone="slate" />
+            <StatCard label="Sessions completed" value={stats.completed_sessions} icon="worklog" tone="brand" />
+            <StatCard label="Pending assignments" value={stats.pending_assignments} icon="clock" tone="amber" />
+            <Card className="p-5">
+              <p className="text-sm text-slate-500">Completion rate</p>
+              <p className="text-2xl font-bold text-[#0F2744] mt-1 tabular-nums">{stats.completion_rate}%</p>
+              <div className="mt-3">
+                <ProgressBar value={stats.completion_rate} color="emerald" label="Completion rate" />
+              </div>
+            </Card>
+          </div>
+
+          <Card>
+            <CardHeader
+              title="Recent batches"
+              description={recentBatches.length ? `${recentBatches.length} most recent` : undefined}
+            />
+            <div className="p-5">
+              {recentBatches.length === 0 ? (
+                <EmptyState
+                  icon="briefcase"
+                  title="No batches assigned yet"
+                  description="Batches will appear here once they're assigned to you."
+                />
+              ) : (
+                <ul className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                  {recentBatches.map((batch) => (
+                    <li
+                      key={batch.id}
+                      className="rounded-xl border border-[#E2EDF8] bg-white p-4 hover:border-[#B9D4F3] transition-colors"
+                    >
+                      <div className="flex items-center gap-3">
+                        <span className="w-10 h-10 rounded-full bg-[#2B7FFF] text-white text-sm font-bold flex items-center justify-center shrink-0">
+                          {initials(batch.name)}
+                        </span>
+                        <div className="min-w-0 flex-1">
+                          <h3 className="font-semibold text-[#0F2744] truncate">{batch.name}</h3>
+                          <p className="text-xs text-slate-500 truncate">{batch.program_title || "Program"}</p>
+                        </div>
+                      </div>
+
+                      <div className="mt-3 flex items-center justify-between gap-2">
+                        <p className="text-sm text-slate-600 flex items-center gap-1.5 min-w-0">
+                          <Icon name="user" className="w-4 h-4 shrink-0 text-slate-400" />
+                          <span className="truncate">{batch.students_count || 0} students</span>
+                        </p>
+                        <Badge status={batch.status} />
+                      </div>
+
+                      <div className="mt-2 flex items-center gap-1.5 text-xs text-slate-500">
+                        <Icon name="calendar" className="w-3.5 h-3.5 shrink-0" />
+                        <span>{batch.start_date ? new Date(batch.start_date).toLocaleDateString() : "Not set"}</span>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </Card>
         </div>
-        <button
-          onClick={() => refetch()}
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: 6,
-            padding: "8px 14px",
-            borderRadius: 10,
-            fontSize: 12,
-            fontWeight: 600,
-            border: `1px solid ${T.accent}30`,
-            background: "rgba(34,197,94,.08)",
-            color: T.accent,
-            cursor: "pointer",
-          }}
-        >
-          <RefreshCw size={14} />
-          Refresh
-        </button>
       </div>
-
-      {isLoading ? (
-        <div style={{ padding: "60px", textAlign: "center", color: T.textMuted }}>
-          Loading dashboard...
-        </div>
-      ) : (
-        <>
-          {/* Stats Grid */}
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(200px,1fr))", gap: 16, marginBottom: 24 }}>
-            <StatCard icon={Layers} label="Total Batches" value={stats.total_batches} color="#3b82f6" />
-            <StatCard icon={CheckCircle} label="Active Batches" value={stats.active_batches} color="#22c55e" />
-            <StatCard icon={Users} label="Total Students" value={stats.total_students} color="#8b5cf6" />
-            <StatCard icon={BookOpen} label="Sessions Completed" value={stats.completed_sessions} color="#f59e0b" />
-            <StatCard icon={Clock} label="Pending Assignments" value={stats.pending_assignments} color="#ef4444" />
-            <StatCard icon={Award} label="Completion Rate" value={`${stats.completion_rate}%`} color="#06b6d4" />
-          </div>
-
-          {/* Recent Batches */}
-          <div style={{
-            background: T.surface,
-            border: `1px solid ${T.border}`,
-            borderRadius: 16,
-            padding: "20px",
-          }}>
-            <h2 style={{ color: T.text, fontWeight: 700, fontSize: 18, marginBottom: 16 }}>
-              Recent Batches
-            </h2>
-            {recentBatches.length === 0 ? (
-              <div style={{ padding: "40px", textAlign: "center", color: T.textMuted }}>
-                No batches assigned yet
-              </div>
-            ) : (
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(280px,1fr))", gap: 16 }}>
-                {recentBatches.map((batch) => (
-                  <div
-                    key={batch.id}
-                    style={{
-                      background: T.bg,
-                      border: `1px solid ${T.borderSoft}`,
-                      borderRadius: 12,
-                      padding: "16px",
-                    }}
-                  >
-                    <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 12 }}>
-                      <div style={{
-                        width: 36,
-                        height: 36,
-                        borderRadius: 8,
-                        background: "rgba(34,197,94,.1)",
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                      }}>
-                        <Layers size={18} style={{ color: T.accent }} />
-                      </div>
-                      <div>
-                        <h3 style={{ color: T.text, fontWeight: 600, fontSize: 14 }}>{batch.name}</h3>
-                        <p style={{ fontSize: 11, color: T.textDim }}>{batch.program_title || "Program"}</p>
-                      </div>
-                    </div>
-                    <div style={{ display: "flex", gap: 12, fontSize: 11.5, color: T.textMuted, marginBottom: 12 }}>
-                      <span style={{ display: "flex", alignItems: "center", gap: 4 }}>
-                        <Users size={12} />
-                        {batch.students_count || 0} students
-                      </span>
-                      <span style={{ display: "flex", alignItems: "center", gap: 4 }}>
-                        <Calendar size={12} />
-                        {batch.start_date ? new Date(batch.start_date).toLocaleDateString() : "Not set"}
-                      </span>
-                    </div>
-                    <span style={{
-                      display: "inline-flex",
-                      alignItems: "center",
-                      gap: 4,
-                      padding: "3px 8px",
-                      borderRadius: 6,
-                      fontSize: 10.5,
-                      fontWeight: 600,
-                      background: batch.status === "active" ? "rgba(34,197,94,.12)" : "rgba(148,163,184,.12)",
-                      color: batch.status === "active" ? "#22c55e" : "#94a3b8",
-                    }}>
-                      {batch.status}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        </>
-      )}
     </div>
   );
 }

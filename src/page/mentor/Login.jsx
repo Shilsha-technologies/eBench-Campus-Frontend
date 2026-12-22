@@ -39,7 +39,6 @@ export default function MentorLogin() {
   const onSubmit = async (data) => {
     try {
       const result = await staffLogin(data).unwrap();
-
       if (result?.status && result?.first_login) {
         setTimeout(() => {
           setEmail(result?.email ?? null);
@@ -48,10 +47,10 @@ export default function MentorLogin() {
       }
 
       if (result?.status && (!result?.first_login)) {
-        const { access_token, name, role, staff_id, email } = result;
+        const { access_token, name, role, staff_id,staff_type, email } = result;
         localStorage.setItem('token', access_token);
         localStorage.setItem('name', name);
-        localStorage.setItem('role', role);
+        localStorage.setItem('role', staff_type);
         localStorage.setItem('staffId', staff_id);
         localStorage.setItem('email', email);
         toast.success("Mentor Login Successfully");

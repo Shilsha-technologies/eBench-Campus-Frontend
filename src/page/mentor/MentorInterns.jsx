@@ -1,506 +1,297 @@
 import { useState } from "react";
+import toast from "react-hot-toast";
 import {
   useMentorInternsQuery,
   useMentorInternLogsQuery,
   useReviewWorkLogMutation,
   useSubmitInternReviewMutation,
 } from "../../redux/services/trainingApi";
-import { T } from "../../components/admin/superadmin/SuperAdminDashboard";
-import {
-  Users, Briefcase, CheckCircle, XCircle, Clock, FileText,
-  Search, RefreshCw, Eye, Award, Calendar
-} from "lucide-react";
-import toast from "react-hot-toast";
+import Card from "../../components/student/shared/Card";
+import Badge from "../../components/student/shared/Badge";
+import Button from "../../components/student/shared/Button";
+import Icon from "../../components/student/shared/Icon";
+import Modal from "../../components/student/shared/Modal";
+import PageHeader from "../../components/student/shared/PageHeader";
+import { Field, inputClass } from "../../components/student/shared/Field";
+import { EmptyState, ErrorState, PageLoader } from "../../components/student/shared/States";
+import { fmtDate, getErrorMessage, initials } from "../../components/student/shared/format";
 
-const STATUS_BADGES = {
-  active: { bg: "rgba(34,197,94,.12)", color: "#22c55e", border: "1px solid rgba(34,197,94,.3)" },
-  completed: { bg: "rgba(59,130,246,.12)", color: "#3b82f6", border: "1px solid rgba(59,130,246,.3)" },
-  cancelled: { bg: "rgba(239,68,68,.12)", color: "#ef4444", border: "1px solid rgba(239,68,68,.3)" },
-};
+const RATINGS = [
+  [5, "Excellent"],
+  [4, "Good"],
+  [3, "Satisfactory"],
+  [2, "Needs improvement"],
+  [1, "Poor"],
+];
 
-const REVIEW_STATUS_BADGES = {
-  pending: { bg: "rgba(251,191,36,.12)", color: "#fbbf24", border: "1px solid rgba(251,191,36,.3)" },
-  approved: { bg: "rgba(34,197,94,.12)", color: "#22c55e", border: "1px solid rgba(34,197,94,.3)" },
-  rejected: { bg: "rgba(239,68,68,.12)", color: "#ef4444", border: "1px solid rgba(239,68,68,.3)" },
-};
-
-const Button = ({ children, icon: Icon, onClick, variant = "primary", disabled = false }) => {
-  const variants = {
-    primary: { background: "linear-gradient(135deg,#22c55e,#16a34a)", color: "#fff", border: "none" },
-    secondary: { background: "rgba(34,197,94,.08)", color: T.accent, border: `1px solid ${T.accent}30` },
-    danger: { background: "linear-gradient(135deg,#ef4444,#dc2626)", color: "#fff", border: "none" },
-  };
-  const v = variants[variant];
-  return (
-    <button
-      onClick={onClick}
-      disabled={disabled}
-      style={{
-        display: "flex",
-        alignItems: "center",
-        gap: 6,
-        padding: "8px 14px",
-        borderRadius: 10,
-        fontSize: 12,
-        fontWeight: 600,
-        fontFamily: "'DM Sans',sans-serif",
-        cursor: disabled ? "not-allowed" : "pointer",
-        transition: "all .2s",
-        border: v.border,
-        background: disabled ? "rgba(148,163,184,.2)" : v.background,
-        color: disabled ? "#94a3b8" : v.color,
-        opacity: disabled ? 0.6 : 1,
-      }}
-    >
-      {Icon && <Icon size={14} />}
-      {children}
-    </button>
-  );
-};
-
-const Modal = ({ isOpen, onClose, title, children }) => {
-  if (!isOpen) return null;
-  return (
-    <div style={{
-      position: "fixed",
-      inset: 0,
-      background: "rgba(0,0,0,.6)",
-      backdropFilter: "blur(4px)",
-      display: "flex",
-      alignItems: "center",
-      justifyContent: "center",
-      zIndex: 1000,
-    }}
-      onClick={onClose}
-    >
-      <div
-        style={{
-          background: T.surface,
-          borderRadius: 20,
-          padding: "24px",
-          maxWidth: 700,
-          width: "90%",
-          maxHeight: "90vh",
-          overflowY: "auto",
-          boxShadow: "0 20px 60px rgba(0,0,0,.3)",
-        }}
-        onClick={e => e.stopPropagation()}
-      >
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 20 }}>
-          <h3 style={{ color: T.text, fontWeight: 700, fontSize: 18 }}>{title}</h3>
-          <button onClick={onClose} style={{ background: "none", border: "none", cursor: "pointer", color: T.textMuted }}>
-            <XCircle size={20} />
-          </button>
-        </div>
-        {children}
-      </div>
-    </div>
-  );
-};
+const NEW_LOG_REVIEW = { log_id: "", status: "", feedback: "" };
+const NEW_INTERN_REVIEW = { internship_id: "", review_type: "mid", rating: 5, feedback: "" };
 
 export default function MentorInterns() {
-  const [selectedIntern, setSelectedIntern] = useState(null);
-  const [showLogsModal, setShowLogsModal] = useState(false);
-  const [showReviewModal, setShowReviewModal] = useState(false);
-  const [reviewData, setReviewData] = useState({
-    log_id: "",
-    status: "",
-    feedback: "",
-  });
-  const [internReviewData, setInternReviewData] = useState({
-    internship_id: "",
-    review_type: "mid",
-    rating: 5,
-    feedback: "",
-  });
+  const [selectedIntern, setSelectedIntern] = useState(null); // opens the work-logs modal
+  const [logReview, setLogReview] = useState(null); // { log_id, status, feedback } -> review-a-log modal
+  const [internReview, setInternReview] = useState(null); // { internship_id, ... } -> review-an-intern modal
+  const [errors, setErrors] = useState({});
 
-  const { data: internsData, isLoading, refetch } = useMentorInternsQuery();
-  const { data: logsData, isLoading: logsLoading } = useMentorInternLogsQuery(selectedIntern?.id, { skip: !selectedIntern?.id });
+  const interns = useMentorInternsQuery();
+  const logs = useMentorInternLogsQuery(selectedIntern?.id, { skip: !selectedIntern?.id });
   const [reviewWorkLog, { isLoading: isReviewing }] = useReviewWorkLogMutation();
   const [submitInternReview, { isLoading: isSubmittingReview }] = useSubmitInternReviewMutation();
 
-  const handleViewLogs = (intern) => {
-    setSelectedIntern(intern);
-    setShowLogsModal(true);
-  };
+  const list = interns.data?.interns ?? [];
 
-  const handleReviewLog = (logId) => {
-    setReviewData({
-      log_id: logId,
-      status: "",
-      feedback: "",
-    });
-    setShowReviewModal(true);
-  };
-
-  const handleSubmitReview = async (e) => {
+  const submitLogReview = async (e) => {
     e.preventDefault();
+    if (!logReview.status) return setErrors({ status: "Choose approve or reject" });
+    setErrors({});
     try {
-      await reviewWorkLog(reviewData).unwrap();
-      toast.success("Work log reviewed successfully");
-      setShowReviewModal(false);
-      refetch();
-    } catch (error) {
-      toast.error(error.data?.detail || "Failed to review work log");
+      await reviewWorkLog(logReview).unwrap();
+      toast.success("Work log reviewed");
+      setLogReview(null);
+      logs.refetch(); // the logs list is a separate query, so refresh it too
+      interns.refetch();
+    } catch (err) {
+      toast.error(getErrorMessage(err, "Failed to review work log"));
     }
   };
 
-  const handleSubmitInternReview = async (e) => {
+  const submitInternReviewForm = async (e) => {
     e.preventDefault();
+    if (!internReview.feedback.trim()) return setErrors({ feedback: "Feedback is required" });
+    setErrors({});
     try {
-      await submitInternReview(internReviewData).unwrap();
-      toast.success("Intern review submitted successfully");
-      setShowReviewModal(false);
-      refetch();
-    } catch (error) {
-      toast.error(error.data?.detail || "Failed to submit review");
+      await submitInternReview({ ...internReview, feedback: internReview.feedback.trim() }).unwrap();
+      toast.success("Intern review submitted");
+      setInternReview(null);
+      interns.refetch();
+    } catch (err) {
+      toast.error(getErrorMessage(err, "Failed to submit review"));
     }
   };
+
+  const closeLogReview = () => { setLogReview(null); setErrors({}); };
+  const closeInternReview = () => { setInternReview(null); setErrors({}); };
+
+  const pendingInLogs = (logs.data?.logs ?? []).filter((l) => l.review_status === "pending").length;
 
   return (
-    <div style={{ padding: "24px", fontFamily: "'DM Sans', sans-serif" }}>
-      {/* Header */}
-      <div style={{
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "space-between",
-        flexWrap: "wrap",
-        gap: 16,
-        marginBottom: 24,
-      }}>
-        <div>
-          <h1 style={{ color: T.text, fontWeight: 800, fontSize: 26, marginBottom: 4 }}>
-            <Users size={28} style={{ color: T.accent, marginRight: 8 }} />
-            My Interns
-          </h1>
-          <p style={{ color: T.textMuted, fontSize: 14 }}>
-            Manage your assigned interns and their work logs
-          </p>
-        </div>
-        <Button icon={RefreshCw} variant="secondary" onClick={() => refetch()}>Refresh</Button>
+    <div
+      className="min-h-full bg-[#F4F8FD] text-[#0F2744]"
+      style={{ fontFamily: "'DM Sans', system-ui, sans-serif" }}
+    >
+      <style>{`@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap');`}</style>
+
+      <div className="max-w-6xl mx-auto">
+        <PageHeader
+          title="My interns"
+          description="Review work logs and submit mid or final reviews for the interns assigned to you."
+          actions={
+            <Button variant="secondary" onClick={interns.refetch} loading={interns.isFetching && !interns.isLoading}>
+              <Icon name="refresh" className="w-4 h-4" /> Refresh
+            </Button>
+          }
+        />
+
+        {interns.isLoading ? (
+          <PageLoader rows={1} />
+        ) : interns.isError ? (
+          <ErrorState error={interns.error} onRetry={interns.refetch} title="Couldn't load your interns" />
+        ) : list.length === 0 ? (
+          <EmptyState icon="user" title="No interns assigned" description="You haven't been assigned any interns yet." />
+        ) : (
+          <ul className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+            {list.map((intern) => (
+              <Card as="li" hover key={intern.id} className="p-5 flex flex-col">
+                <div className="flex items-start gap-3">
+                  <span className="w-11 h-11 rounded-full bg-[#2B7FFF] text-white font-bold flex items-center justify-center shrink-0">
+                    {initials(intern.student_name)}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <h2 className="font-semibold text-[#0F2744] truncate">{intern.student_name}</h2>
+                    <p className="text-xs text-slate-500 truncate">{intern.student_email}</p>
+                  </div>
+                  <Badge status={intern.status} />
+                </div>
+
+                <dl className="mt-4 space-y-2 text-sm text-slate-600">
+                  <div className="flex items-center gap-2">
+                    <Icon name="building" className="w-4 h-4 text-slate-400 shrink-0" />
+                    <dd className="truncate">{intern.company_name}</dd>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Icon name="briefcase" className="w-4 h-4 text-slate-400 shrink-0" />
+                    <dd className="truncate">{intern.role_title}</dd>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Icon name="calendar" className="w-4 h-4 text-slate-400 shrink-0" />
+                    <dd>{intern.start_date ? `Started ${fmtDate(intern.start_date)}` : "Start date not set"}</dd>
+                  </div>
+                </dl>
+
+                <div className="mt-auto pt-4 flex flex-wrap gap-2">
+                  <Button variant="outline" size="sm" onClick={() => setSelectedIntern(intern)}>
+                    <Icon name="eye" className="w-4 h-4" /> Work logs
+                  </Button>
+                  {intern.status === "active" && (
+                    <Button size="sm" onClick={() => setInternReview({ ...NEW_INTERN_REVIEW, internship_id: intern.id })}>
+                      <Icon name="star" className="w-4 h-4" /> Submit review
+                    </Button>
+                  )}
+                </div>
+              </Card>
+            ))}
+          </ul>
+        )}
       </div>
 
-      {/* Interns Grid */}
-      {isLoading ? (
-        <div style={{ padding: "60px", textAlign: "center", color: T.textMuted }}>
-          Loading interns...
-        </div>
-      ) : internsData?.interns?.length === 0 ? (
-        <div style={{
-          padding: "60px",
-          textAlign: "center",
-          color: T.textMuted,
-          background: T.surface,
-          border: `1px solid ${T.border}`,
-          borderRadius: 16,
-        }}>
-          <Users size={48} style={{ color: T.textDim, marginBottom: 16 }} />
-          <h3 style={{ color: T.text, fontWeight: 700, fontSize: 16, marginBottom: 8 }}>
-            No Interns Assigned
-          </h3>
-          <p style={{ fontSize: 13 }}>
-            You haven't been assigned any interns yet
-          </p>
-        </div>
-      ) : (
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(320px,1fr))", gap: 16 }}>
-          {internsData?.interns?.map((intern) => (
-            <div
-              key={intern.id}
-              style={{
-                background: T.surface,
-                border: `1px solid ${T.border}`,
-                borderRadius: 16,
-                padding: "20px",
-              }}
-            >
-              <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 12 }}>
-                <div style={{
-                  width: 40,
-                  height: 40,
-                  borderRadius: 10,
-                  background: "rgba(34,197,94,.1)",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}>
-                  <Users size={20} style={{ color: T.accent }} />
-                </div>
-                <div>
-                  <h3 style={{ color: T.text, fontWeight: 700, fontSize: 15 }}>{intern.student_name}</h3>
-                  <p style={{ fontSize: 11.5, color: T.textDim }}>{intern.student_email}</p>
-                </div>
-              </div>
-
-              <div style={{ display: "flex", gap: 12, marginBottom: 12, fontSize: 12, color: T.textMuted }}>
-                <span style={{ display: "flex", alignItems: "center", gap: 4 }}>
-                  <Briefcase size={14} />
-                  {intern.company_name}
-                </span>
-                <span style={{ display: "flex", alignItems: "center", gap: 4 }}>
-                  <Award size={14} />
-                  {intern.role_title}
-                </span>
-              </div>
-
-              <div style={{ display: "flex", gap: 12, marginBottom: 12, fontSize: 12, color: T.textMuted }}>
-                <span style={{ display: "flex", alignItems: "center", gap: 4 }}>
-                  <Calendar size={14} />
-                  {intern.start_date ? new Date(intern.start_date).toLocaleDateString() : "Not set"}
-                </span>
-              </div>
-
-              <div style={{ marginBottom: 12 }}>
-                <span style={{
-                  display: "inline-flex",
-                  alignItems: "center",
-                  gap: 4,
-                  padding: "4px 10px",
-                  borderRadius: 8,
-                  fontSize: 11,
-                  fontWeight: 600,
-                  ...STATUS_BADGES[intern.status] || STATUS_BADGES.active,
-                }}>
-                  {intern.status}
-                </span>
-              </div>
-
-              <div style={{ display: "flex", gap: 8, paddingTop: 12, borderTop: `1px solid ${T.borderSoft}` }}>
-                <Button icon={Eye} variant="secondary" size="sm" onClick={() => handleViewLogs(intern)}>
-                  View Work Logs
-                </Button>
-                {intern.status === "active" && (
-                  <Button
-                    icon={Award}
-                    variant="primary"
-                    size="sm"
-                    onClick={() => {
-                      setInternReviewData({
-                        internship_id: intern.id,
-                        review_type: "mid",
-                        rating: 5,
-                        feedback: "",
-                      });
-                      setShowReviewModal(true);
-                    }}
-                  >
-                    Submit Review
-                  </Button>
-                )}
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
-
-      {/* Work Logs Modal */}
+      {/* ── Work logs ── */}
       <Modal
-        isOpen={showLogsModal}
-        onClose={() => setShowLogsModal(false)}
-        title={`Work Logs - ${selectedIntern?.student_name}`}
+        open={Boolean(selectedIntern)}
+        onClose={() => setSelectedIntern(null)}
+        size="lg"
+        title={`Work logs · ${selectedIntern?.student_name ?? ""}`}
       >
-        {logsLoading ? (
-          <div style={{ padding: "40px", textAlign: "center", color: T.textMuted }}>
-            Loading work logs...
-          </div>
-        ) : logsData?.logs?.length === 0 ? (
-          <div style={{ padding: "40px", textAlign: "center", color: T.textMuted }}>
-            No work logs submitted yet
-          </div>
+        {logs.isLoading ? (
+          <p className="py-10 text-center text-sm text-slate-500">Loading work logs…</p>
+        ) : logs.isError ? (
+          <ErrorState error={logs.error} onRetry={logs.refetch} title="Couldn't load work logs" />
+        ) : (logs.data?.logs ?? []).length === 0 ? (
+          <p className="py-10 text-center text-sm text-slate-500">No work logs submitted yet.</p>
         ) : (
-          <div style={{ overflowX: "auto" }}>
-            <table style={{ width: "100%", borderCollapse: "collapse" }}>
-              <thead>
-                <tr style={{ borderBottom: `1px solid ${T.borderSoft}`, background: "rgba(255,255,255,.02)" }}>
-                  <th style={{ textAlign: "left", padding: "12px", fontSize: 11, fontWeight: 700, color: T.textDim }}>Date</th>
-                  <th style={{ textAlign: "left", padding: "12px", fontSize: 11, fontWeight: 700, color: T.textDim }}>Hours</th>
-                  <th style={{ textAlign: "left", padding: "12px", fontSize: 11, fontWeight: 700, color: T.textDim }}>Activities</th>
-                  <th style={{ textAlign: "left", padding: "12px", fontSize: 11, fontWeight: 700, color: T.textDim }}>Status</th>
-                  <th style={{ textAlign: "left", padding: "12px", fontSize: 11, fontWeight: 700, color: T.textDim }}>Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {logsData?.logs?.map((log) => (
-                  <tr key={log.id} style={{ borderBottom: `1px solid rgba(255,255,255,.04)` }}>
-                    <td style={{ padding: "12px", fontSize: 12, color: T.text }}>
-                      {new Date(log.date).toLocaleDateString()}
-                    </td>
-                    <td style={{ padding: "12px", fontSize: 12, color: T.textMuted }}>
-                      {log.hours_worked}h
-                    </td>
-                    <td style={{ padding: "12px", fontSize: 12, color: T.textMuted, maxWidth: 200 }}>
-                      {log.activities}
-                    </td>
-                    <td style={{ padding: "12px" }}>
-                      <span style={{
-                        display: "inline-flex",
-                        alignItems: "center",
-                        gap: 4,
-                        padding: "3px 8px",
-                        borderRadius: 6,
-                        fontSize: 10.5,
-                        fontWeight: 600,
-                        ...REVIEW_STATUS_BADGES[log.review_status] || REVIEW_STATUS_BADGES.pending,
-                      }}>
-                        {log.review_status}
-                      </span>
-                    </td>
-                    <td style={{ padding: "12px" }}>
-                      {log.review_status === "pending" && (
-                        <Button
-                          icon={Eye}
-                          variant="primary"
-                          size="sm"
-                          onClick={() => handleReviewLog(log.id)}
-                          disabled={isReviewing}
-                        >
-                          Review
-                        </Button>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <>
+            {pendingInLogs > 0 && (
+              <p className="mb-3 text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
+                {pendingInLogs} {pendingInLogs === 1 ? "log needs" : "logs need"} your review.
+              </p>
+            )}
+            <ul className="space-y-3">
+              {logs.data.logs.map((log) => (
+                <li key={log.id} className="rounded-xl border border-[#E2EDF8] p-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="text-sm font-medium text-[#0F2744]">
+                      {fmtDate(log.date)}
+                      <span className="font-normal text-slate-500"> · {log.hours_worked}h</span>
+                    </p>
+                    <Badge status={log.review_status} />
+                  </div>
+                  <p className="text-sm text-slate-700 mt-2 whitespace-pre-wrap">{log.activities}</p>
+                  {log.review_status === "pending" && (
+                    <Button
+                      size="sm"
+                      className="mt-3"
+                      disabled={isReviewing}
+                      onClick={() => setLogReview({ ...NEW_LOG_REVIEW, log_id: log.id })}
+                    >
+                      Review
+                    </Button>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </>
         )}
       </Modal>
 
-      {/* Review Work Log Modal */}
-      <Modal
-        isOpen={showReviewModal}
-        onClose={() => setShowReviewModal(false)}
-        title={reviewData.log_id ? "Review Work Log" : "Submit Intern Review"}
-      >
-        {reviewData.log_id ? (
-          <form onSubmit={handleSubmitReview}>
-            <div style={{ marginBottom: 16 }}>
-              <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: T.text, marginBottom: 6 }}>
-                Status *
-              </label>
-              <select
-                value={reviewData.status}
-                onChange={(e) => setReviewData({ ...reviewData, status: e.target.value })}
-                required
-                style={{
-                  width: "100%",
-                  padding: "10px 12px",
-                  borderRadius: 10,
-                  border: `1px solid ${T.border}`,
-                  background: T.bg,
-                  fontSize: 13,
-                  color: T.text,
-                }}
-              >
-                <option value="">Select status...</option>
-                <option value="approved">Approve</option>
-                <option value="rejected">Reject</option>
-              </select>
-            </div>
-            <div style={{ marginBottom: 20 }}>
-              <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: T.text, marginBottom: 6 }}>
-                Feedback
-              </label>
+      {/* ── Review one work log (rendered after the logs modal so it stacks on top) ── */}
+      <Modal open={Boolean(logReview)} onClose={closeLogReview} title="Review work log">
+        {logReview && (
+          <form onSubmit={submitLogReview} noValidate className="space-y-4">
+            <Field label="Decision" required error={errors.status}>
+              <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Decision">
+                {[["approved", "Approve", "check"], ["rejected", "Reject", "close"]].map(([v, label, icon]) => {
+                  const on = logReview.status === v;
+                  const tone = v === "approved" ? "border-emerald-500 bg-emerald-50 text-emerald-700" : "border-rose-500 bg-rose-50 text-rose-700";
+                  return (
+                    <button
+                      key={v}
+                      type="button"
+                      role="radio"
+                      aria-checked={on}
+                      onClick={() => setLogReview({ ...logReview, status: v })}
+                      className={`flex items-center justify-center gap-2 rounded-lg border px-3 py-2.5 text-sm font-medium transition-colors ${
+                        on ? tone : "border-[#D3E3F5] text-slate-600 hover:bg-slate-50"
+                      }`}
+                    >
+                      <Icon name={icon} className="w-4 h-4" /> {label}
+                    </button>
+                  );
+                })}
+              </div>
+            </Field>
+            <Field label="Feedback" htmlFor="log-feedback" hint="Optional. The intern can see this.">
               <textarea
-                value={reviewData.feedback}
-                onChange={(e) => setReviewData({ ...reviewData, feedback: e.target.value })}
-                rows={3}
-                style={{
-                  width: "100%",
-                  padding: "10px 12px",
-                  borderRadius: 10,
-                  border: `1px solid ${T.border}`,
-                  background: T.bg,
-                  fontSize: 13,
-                  color: T.text,
-                  resize: "vertical",
-                }}
-                placeholder="Your feedback..."
+                id="log-feedback"
+                rows={4}
+                className={inputClass()}
+                value={logReview.feedback}
+                onChange={(e) => setLogReview({ ...logReview, feedback: e.target.value })}
+                placeholder="Your feedback…"
               />
-            </div>
-            <div style={{ display: "flex", gap: 8 }}>
-              <Button variant="secondary" onClick={() => setShowReviewModal(false)}>Cancel</Button>
-              <Button type="submit" disabled={isReviewing}>
-                {isReviewing ? "Submitting..." : "Submit Review"}
-              </Button>
+            </Field>
+            <div className="flex justify-end gap-2 pt-1">
+              <Button variant="secondary" onClick={closeLogReview}>Cancel</Button>
+              <Button type="submit" loading={isReviewing}>Submit review</Button>
             </div>
           </form>
-        ) : (
-          <form onSubmit={handleSubmitInternReview}>
-            <div style={{ marginBottom: 16 }}>
-              <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: T.text, marginBottom: 6 }}>
-                Review Type *
-              </label>
+        )}
+      </Modal>
+
+      {/* ── Review the intern (mid / final) ── */}
+      <Modal open={Boolean(internReview)} onClose={closeInternReview} title="Submit intern review">
+        {internReview && (
+          <form onSubmit={submitInternReviewForm} noValidate className="space-y-4">
+            <Field label="Review type" htmlFor="review-type" required>
               <select
-                value={internReviewData.review_type}
-                onChange={(e) => setInternReviewData({ ...internReviewData, review_type: e.target.value })}
-                required
-                style={{
-                  width: "100%",
-                  padding: "10px 12px",
-                  borderRadius: 10,
-                  border: `1px solid ${T.border}`,
-                  background: T.bg,
-                  fontSize: 13,
-                  color: T.text,
-                }}
+                id="review-type"
+                className={inputClass()}
+                value={internReview.review_type}
+                onChange={(e) => setInternReview({ ...internReview, review_type: e.target.value })}
               >
-                <option value="mid">Mid-Internship Review</option>
-                <option value="final">Final Review</option>
+                <option value="mid">Mid-internship review</option>
+                <option value="final">Final review</option>
               </select>
-            </div>
-            <div style={{ marginBottom: 16 }}>
-              <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: T.text, marginBottom: 6 }}>
-                Rating *
-              </label>
-              <select
-                value={internReviewData.rating}
-                onChange={(e) => setInternReviewData({ ...internReviewData, rating: parseInt(e.target.value) })}
-                required
-                style={{
-                  width: "100%",
-                  padding: "10px 12px",
-                  borderRadius: 10,
-                  border: `1px solid ${T.border}`,
-                  background: T.bg,
-                  fontSize: 13,
-                  color: T.text,
-                }}
-              >
-                <option value="5">5 - Excellent</option>
-                <option value="4">4 - Good</option>
-                <option value="3">3 - Satisfactory</option>
-                <option value="2">2 - Needs Improvement</option>
-                <option value="1">1 - Poor</option>
-              </select>
-            </div>
-            <div style={{ marginBottom: 20 }}>
-              <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: T.text, marginBottom: 6 }}>
-                Feedback *
-              </label>
+            </Field>
+
+            <Field label="Rating" required>
+              <div className="grid grid-cols-5 gap-2" role="radiogroup" aria-label="Rating">
+                {RATINGS.map(([n, label]) => {
+                  const on = internReview.rating === n;
+                  return (
+                    <button
+                      key={n}
+                      type="button"
+                      role="radio"
+                      aria-checked={on}
+                      title={label}
+                      onClick={() => setInternReview({ ...internReview, rating: n })}
+                      className={`rounded-lg border py-2 text-sm font-semibold tabular-nums transition-colors ${
+                        on ? "border-[#2B7FFF] bg-[#EAF3FF] text-[#2B7FFF]" : "border-[#D3E3F5] text-slate-600 hover:bg-slate-50"
+                      }`}
+                    >
+                      {n}
+                    </button>
+                  );
+                })}
+              </div>
+              <p className="text-xs text-slate-500 mt-1.5">
+                {internReview.rating} · {RATINGS.find(([n]) => n === internReview.rating)?.[1]}
+              </p>
+            </Field>
+
+            <Field label="Feedback" htmlFor="intern-feedback" required error={errors.feedback}>
               <textarea
-                value={internReviewData.feedback}
-                onChange={(e) => setInternReviewData({ ...internReviewData, feedback: e.target.value })}
-                rows={4}
-                required
-                style={{
-                  width: "100%",
-                  padding: "10px 12px",
-                  borderRadius: 10,
-                  border: `1px solid ${T.border}`,
-                  background: T.bg,
-                  fontSize: 13,
-                  color: T.text,
-                  resize: "vertical",
-                }}
-                placeholder="Detailed feedback..."
+                id="intern-feedback"
+                rows={5}
+                className={inputClass(errors.feedback)}
+                value={internReview.feedback}
+                onChange={(e) => setInternReview({ ...internReview, feedback: e.target.value })}
+                placeholder="Detailed feedback…"
               />
-            </div>
-            <div style={{ display: "flex", gap: 8 }}>
-              <Button variant="secondary" onClick={() => setShowReviewModal(false)}>Cancel</Button>
-              <Button type="submit" disabled={isSubmittingReview}>
-                {isSubmittingReview ? "Submitting..." : "Submit Review"}
-              </Button>
+            </Field>
+
+            <div className="flex justify-end gap-2 pt-1">
+              <Button variant="secondary" onClick={closeInternReview}>Cancel</Button>
+              <Button type="submit" loading={isSubmittingReview}>Submit review</Button>
             </div>
           </form>
         )}

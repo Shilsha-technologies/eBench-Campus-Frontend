@@ -10,9 +10,8 @@ const baseQueryWith401Handling = async (args, api, extraOptions) => {
   const result = await rawBaseQuery(args, api, extraOptions);
   let localValue = null
   const currentPath = window.location.pathname.replace(import.meta.env.BASE_URL.replace(/\/$/, ''), '') || '/';
-  if ((result?.error?.status === 401 || result?.error?.status === 403) && (currentPath !== "/login" && currentPath !== '/admin-login' && currentPath !== '/employee/login' && currentPath !== '/record')) {
+  if ((result?.error?.status === 401 || result?.error?.status === 403) && (currentPath !== "/login" && currentPath !== '/admin-login' && currentPath !== '/employee/login' && currentPath !== '/record' &&currentPath !== '/mentor/login' && currentPath !=="/trainer/login" )) {
     // toast.error("Your session has expired. Please sign in again.")
-    // debugger;
     if (localStorage.getItem('role') == "sub_vendor") {
       localValue = "sub_vendor"
     }

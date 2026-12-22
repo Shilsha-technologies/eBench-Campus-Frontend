@@ -48,10 +48,10 @@ export default function TrainerLogin() {
       }
 
       if (result?.status && (!result?.first_login)) {
-        const { access_token, name, role, staff_id, email } = result;
+        const { access_token, name, role, staff_id,staff_type, email } = result;
         localStorage.setItem('token', access_token);
         localStorage.setItem('name', name);
-        localStorage.setItem('role', role);
+        localStorage.setItem('role', staff_type);
         localStorage.setItem('staffId', staff_id);
         localStorage.setItem('email', email);
         toast.success("Trainer Login Successfully");

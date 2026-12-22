@@ -166,13 +166,17 @@ const TrainerBatches = lazy(() => import('./page/trainer/TrainerBatches'));
 const TrainerSessions = lazy(() => import('./page/trainer/TrainerSessions'));
 const TrainerMaterials = lazy(() => import('./page/trainer/TrainerMaterials'));
 const TrainerAssignments = lazy(() => import('./page/trainer/TrainerAssignments'));
+const TrainerResetPassword = lazy(() => import('./page/trainer/ResetPassword'));
+const TrainerProfile = lazy(() => import('./page/trainer/TrainerProfile'));
+const TrainerSettings = lazy(() => import('./page/trainer/TrainerSettings'));
 
 /* =========================
    Lazy Loaded Campus Pages
 ========================= */
 const CampusTrainingSummary = lazy(() => import('./page/campus/CampusTrainingSummary'));
+const CampusResetPassword = lazy(() => import('./page/campus/ResetPassword'));
 
-const MentorResetPassword= lazy(() => import('./page/mentor/ResetPassword'))
+const MentorResetPassword = lazy(() => import('./page/mentor/ResetPassword'))
 /* =========================
    Lazy Loaded Student Pages
 ========================= */
@@ -197,55 +201,65 @@ const StudentCredits = lazy(() => import('./page/student/Credits'));
 /* =========================
    App Component
 ========================= */ //110011
+
+const MentorDashboardLayout = lazy(() => import('./components/mentor/MentorDashboardLayout'));
+const MentorSettings = lazy(() => import('./page/mentor/MentorSettings'));
+const MentorProfile = lazy(() => import('./page/mentor/MentorProfile'));
+const MentorReviews = lazy(() => import('./page/mentor/MentorReviews'));
+const MentorWorkLogs = lazy(() => import('./page/mentor/MentorWorkLogs'));
+
+const TrainerDashboardLayout = lazy(() => import('./components/trainer/TrainerDashboardLayout'));
+const CampusDashboardLayout = lazy(() => import('./components/campus/CampusDashboardLayout'));
+
+
 function App() {
 
 
   useEffect(() => {
-  let unsubscribe;
-  let isMounted = true;
+    let unsubscribe;
+    let isMounted = true;
 
-  const setupNotifications = async () => {
-    try {
-      const messaging = await initializeMessaging();
+    const setupNotifications = async () => {
+      try {
+        const messaging = await initializeMessaging();
 
-      if (!messaging || !isMounted) return;
+        if (!messaging || !isMounted) return;
 
-      unsubscribe = onMessage(messaging, (payload) => {
-        toast.custom(
-          (t) => (
-            <div
-              className={`bg-[#6090e2] text-white shadow-xl rounded-lg p-4 w-[260px]
+        unsubscribe = onMessage(messaging, (payload) => {
+          toast.custom(
+            (t) => (
+              <div
+                className={`bg-[#6090e2] text-white shadow-xl rounded-lg p-4 w-[260px]
               transform transition-all duration-500
-              ${
-                t.visible
-                  ? "translate-x-0 opacity-100"
-                  : "translate-x-full opacity-0"
-              }`}
-            >
-              <p className="font-semibold text-sm">
-                {payload?.notification?.title}
-              </p>
+              ${t.visible
+                    ? "translate-x-0 opacity-100"
+                    : "translate-x-full opacity-0"
+                  }`}
+              >
+                <p className="font-semibold text-sm">
+                  {payload?.notification?.title}
+                </p>
 
-              <p className="text-xs mt-1 opacity-90">
-                {payload?.notification?.body}
-              </p>
-            </div>
-          ),
-          { position: "bottom-right" }
-        );
-      });
-    } catch (error) {
-      console.error("Notification setup failed:", error);
-    }
-  };
+                <p className="text-xs mt-1 opacity-90">
+                  {payload?.notification?.body}
+                </p>
+              </div>
+            ),
+            { position: "bottom-right" }
+          );
+        });
+      } catch (error) {
+        console.error("Notification setup failed:", error);
+      }
+    };
 
-  setupNotifications();
+    setupNotifications();
 
-  return () => {
-    isMounted = false;
-    unsubscribe?.();
-  };
-}, []);
+    return () => {
+      isMounted = false;
+      unsubscribe?.();
+    };
+  }, []);
 
   return (
     <Provider store={store}>
@@ -271,7 +285,9 @@ function App() {
               <CodingTest />
             }
           />
-          <Route path="/reset-password/mentor" element={<MentorResetPassword/>} />
+          <Route path="/reset-password/mentor" element={<MentorResetPassword />} />
+          <Route path="/reset-password/trainer" element={<TrainerResetPassword />} />
+          <Route path="/campus/reset-password/trainer" element={<CampusResetPassword />} />
           <Route path="/res" element={<IntroAnalysis />} />
           <Route path="/admin/forget-password" element={<AdminForgetPassword />} />
           <Route path="/admin-login" element={<AdminLoginPage />} />
@@ -456,20 +472,23 @@ function App() {
                     path="/mentor/*"
                     element={
                       <ProtectedRoute allowedRoles={["mentor"]}>
-                        <StudentDashboardLayout />
+                        <MentorDashboardLayout />
                       </ProtectedRoute>
                     }
                   >
                     <Route path="dashboard" element={<MentorDashboard />} />
                     <Route path="interns" element={<MentorInterns />} />
+                    <Route path="logs" element={<MentorWorkLogs />} />
+                    <Route path="reviews" element={<MentorReviews />} />
+                    <Route path="profile" element={<MentorProfile />} />
+                    <Route path="settings" element={<MentorSettings />} />
                   </Route>
-
                   {/* ===== Trainer Routes ===== */}
                   <Route
                     path="/trainer/*"
                     element={
                       <ProtectedRoute allowedRoles={["trainer"]}>
-                        <StudentDashboardLayout />
+                        <TrainerDashboardLayout />
                       </ProtectedRoute>
                     }
                   >
@@ -478,6 +497,8 @@ function App() {
                     <Route path="sessions" element={<TrainerSessions />} />
                     <Route path="materials" element={<TrainerMaterials />} />
                     <Route path="assignments" element={<TrainerAssignments />} />
+                    <Route path="profile" element={<TrainerProfile />} />
+                    <Route path="settings" element={<TrainerSettings />} />
                   </Route>
 
                   {/* ===== Campus Training Routes ===== */}
@@ -485,7 +506,7 @@ function App() {
                     path="/campus/*"
                     element={
                       <ProtectedRoute allowedRoles={["campus"]}>
-                        <StudentDashboardLayout />
+                        <CampusDashboardLayout />
                       </ProtectedRoute>
                     }
                   >

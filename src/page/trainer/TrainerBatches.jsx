@@ -1,162 +1,136 @@
 import { useState } from "react";
-import { useTrainerBatchesQuery, useTrainerBatchStudentsQuery } from "../../redux/services/trainingApi";
-import { T } from "../../components/admin/superadmin/SuperAdminDashboard";
-import {
-  Layers, Users, Calendar, Clock, CheckCircle, XCircle, Search,
-  RefreshCw, Eye, TrendingUp
-} from "lucide-react";
-import toast from "react-hot-toast";
+import Card, { CardHeader } from "../../components/student/shared/Card";
+import Badge from "../../components/student/shared/Badge";
+import Button from "../../components/student/shared/Button";
+import Icon from "../../components/student/shared/Icon";
+import PageHeader from "../../components/student/shared/PageHeader";
+import { EmptyState, PageLoader } from "../../components/student/shared/States";
+import { initials } from "../../components/student/shared/format";
 
-const STATUS_BADGES = {
-  active: { bg: "rgba(34,197,94,.12)", color: "#22c55e", border: "1px solid rgba(34,197,94,.3)" },
-  completed: { bg: "rgba(59,130,246,.12)", color: "#3b82f6", border: "1px solid rgba(59,130,246,.3)" },
-  draft: { bg: "rgba(148,163,184,.12)", color: "#94a3b8", border: "1px solid rgba(148,163,184,.3)" },
-  cancelled: { bg: "rgba(239,68,68,.12)", color: "#ef4444", border: "1px solid rgba(239,68,68,.3)" },
-};
+// Hardcoded data - will be replaced with API integration later
+const MOCK_BATCHES = [
+  {
+    id: 1,
+    name: "Full Stack Development",
+    program_title: "Web Development Program",
+    students_count: 15,
+    start_date: "2024-01-15",
+    status: "active",
+  },
+  {
+    id: 2,
+    name: "Data Science Fundamentals",
+    program_title: "AI/ML Program",
+    students_count: 12,
+    start_date: "2024-02-01",
+    status: "active",
+  },
+  {
+    id: 3,
+    name: "Mobile App Development",
+    program_title: "Mobile Development",
+    students_count: 18,
+    start_date: "2024-03-10",
+    status: "upcoming",
+  },
+];
 
-const Button = ({ children, icon: Icon, onClick, variant = "primary", disabled = false }) => {
-  const variants = {
-    primary: { background: "linear-gradient(135deg,#22c55e,#16a34a)", color: "#fff", border: "none" },
-    secondary: { background: "rgba(34,197,94,.08)", color: T.accent, border: `1px solid ${T.accent}30` },
-  };
-  const v = variants[variant];
+const MOCK_STUDENTS = [
+  { id: 1, name: "John Doe", email: "john@example.com", progress_pct: 75, status: "enrolled" },
+  { id: 2, name: "Jane Smith", email: "jane@example.com", progress_pct: 50, status: "enrolled" },
+  { id: 3, name: "Bob Johnson", email: "bob@example.com", progress_pct: 30, status: "enrolled" },
+];
+
+const BatchCard = ({ batch, onViewStudents }) => {
   return (
-    <button
-      onClick={onClick}
-      disabled={disabled}
-      style={{
-        display: "flex",
-        alignItems: "center",
-        gap: 6,
-        padding: "8px 14px",
-        borderRadius: 10,
-        fontSize: 12,
-        fontWeight: 600,
-        fontFamily: "'DM Sans',sans-serif",
-        cursor: disabled ? "not-allowed" : "pointer",
-        transition: "all .2s",
-        border: v.border,
-        background: disabled ? "rgba(148,163,184,.2)" : v.background,
-        color: disabled ? "#94a3b8" : v.color,
-        opacity: disabled ? 0.6 : 1,
-      }}
-    >
-      {Icon && <Icon size={14} />}
-      {children}
-    </button>
+    <li className="rounded-xl border border-[#E2EDF8] bg-white p-4 hover:border-[#B9D4F3] transition-colors">
+      <div className="flex items-center gap-3">
+        <span className="w-10 h-10 rounded-full bg-[#2B7FFF] text-white text-sm font-bold flex items-center justify-center shrink-0">
+          {initials(batch.name)}
+        </span>
+        <div className="min-w-0 flex-1">
+          <h3 className="font-semibold text-[#0F2744] truncate">{batch.name}</h3>
+          <p className="text-xs text-slate-500 truncate">{batch.program_title || "Program"}</p>
+        </div>
+      </div>
+
+      <div className="mt-3 flex items-center justify-between gap-2">
+        <p className="text-sm text-slate-600 flex items-center gap-1.5 min-w-0">
+          <Icon name="user" className="w-4 h-4 shrink-0 text-slate-400" />
+          <span className="truncate">{batch.students_count || 0} students</span>
+        </p>
+        <Badge status={batch.status} />
+      </div>
+
+      <div className="mt-2 flex items-center gap-1.5 text-xs text-slate-500">
+        <Icon name="calendar" className="w-3.5 h-3.5 shrink-0" />
+        <span>{batch.start_date ? new Date(batch.start_date).toLocaleDateString() : "Not set"}</span>
+      </div>
+
+      <div className="mt-4 pt-4 border-t border-[#E2EDF8]">
+        <Button variant="secondary" size="sm" className="w-full" onClick={() => onViewStudents(batch)}>
+          <Icon name="user" className="w-4 h-4 mr-1" />
+          View Students
+        </Button>
+      </div>
+    </li>
   );
 };
 
-const Modal = ({ isOpen, onClose, title, children }) => {
+const StudentsModal = ({ isOpen, onClose, batch, students }) => {
   if (!isOpen) return null;
+
   return (
-    <div style={{
-      position: "fixed",
-      inset: 0,
-      background: "rgba(0,0,0,.6)",
-      backdropFilter: "blur(4px)",
-      display: "flex",
-      alignItems: "center",
-      justifyContent: "center",
-      zIndex: 1000,
-    }}
+    <div
+      className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4"
       onClick={onClose}
     >
       <div
-        style={{
-          background: T.surface,
-          borderRadius: 20,
-          padding: "24px",
-          maxWidth: 700,
-          width: "90%",
-          maxHeight: "90vh",
-          overflowY: "auto",
-          boxShadow: "0 20px 60px rgba(0,0,0,.3)",
-        }}
-        onClick={e => e.stopPropagation()}
+        className="bg-white rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-hidden shadow-2xl"
+        onClick={(e) => e.stopPropagation()}
       >
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 20 }}>
-          <h3 style={{ color: T.text, fontWeight: 700, fontSize: 18 }}>{title}</h3>
-          <button onClick={onClose} style={{ background: "none", border: "none", cursor: "pointer", color: T.textMuted }}>
-            <XCircle size={20} />
+        <div className="px-6 py-4 border-b border-[#E2EDF8] flex items-center justify-between">
+          <h3 className="font-semibold text-[#0F2744]">Students - {batch?.name}</h3>
+          <button onClick={onClose} className="p-2 rounded-lg hover:bg-slate-100 text-slate-500">
+            <Icon name="close" className="w-5 h-5" />
           </button>
         </div>
-        {children}
-      </div>
-    </div>
-  );
-};
-
-const BatchCard = ({ batch, onViewStudents }) => {
-  const statusBadge = STATUS_BADGES[batch.status] || STATUS_BADGES.draft;
-
-  return (
-    <div style={{
-      background: T.surface,
-      border: `1px solid ${T.border}`,
-      borderRadius: 16,
-      padding: "20px",
-      transition: "all .3s",
-    }}
-      onMouseEnter={e => {
-        e.currentTarget.style.transform = "translateY(-2px)";
-        e.currentTarget.style.boxShadow = "0 12px 32px rgba(0,0,0,.12)";
-      }}
-      onMouseLeave={e => {
-        e.currentTarget.style.transform = "none";
-        e.currentTarget.style.boxShadow = "0 8px 24px rgba(0,0,0,.06)";
-      }}
-    >
-      <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 12 }}>
-        <div style={{
-          width: 40,
-          height: 40,
-          borderRadius: 10,
-          background: "rgba(34,197,94,.1)",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-        }}>
-          <Layers size={20} style={{ color: T.accent }} />
+        <div className="p-6 overflow-y-auto max-h-[calc(90vh-60px)]">
+          {students.length === 0 ? (
+            <EmptyState
+              icon="user"
+              title="No students enrolled"
+              description="This batch has no enrolled students yet."
+            />
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full">
+                <thead>
+                  <tr className="border-b border-[#E2EDF8]">
+                    <th className="text-left py-3 px-4 text-xs font-semibold text-slate-500 uppercase tracking-wide">Student</th>
+                    <th className="text-left py-3 px-4 text-xs font-semibold text-slate-500 uppercase tracking-wide">Email</th>
+                    <th className="text-left py-3 px-4 text-xs font-semibold text-slate-500 uppercase tracking-wide">Progress</th>
+                    <th className="text-left py-3 px-4 text-xs font-semibold text-slate-500 uppercase tracking-wide">Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {students.map((student) => (
+                    <tr key={student.id} className="border-b border-[#E2EDF8]/50">
+                      <td className="py-3 px-4 font-medium text-[#0F2744]">{student.name}</td>
+                      <td className="py-3 px-4 text-sm text-slate-600">{student.email}</td>
+                      <td className="py-3 px-4 text-sm text-slate-600">
+                        {student.progress_pct ? `${student.progress_pct.toFixed(1)}%` : "0%"}
+                      </td>
+                      <td className="py-3 px-4">
+                        <Badge status={student.status} />
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
         </div>
-        <div>
-          <h3 style={{ color: T.text, fontWeight: 700, fontSize: 15 }}>{batch.name}</h3>
-          <p style={{ fontSize: 11.5, color: T.textDim }}>{batch.program_title || "Program"}</p>
-        </div>
-      </div>
-
-      <div style={{ display: "flex", gap: 12, marginBottom: 12, fontSize: 12, color: T.textMuted }}>
-        <span style={{ display: "flex", alignItems: "center", gap: 4 }}>
-          <Users size={14} />
-          {batch.students_count || 0} students
-        </span>
-        <span style={{ display: "flex", alignItems: "center", gap: 4 }}>
-          <Calendar size={14} />
-          {batch.start_date ? new Date(batch.start_date).toLocaleDateString() : "Not set"}
-        </span>
-      </div>
-
-      <div style={{ marginBottom: 12 }}>
-        <span style={{
-          display: "inline-flex",
-          alignItems: "center",
-          gap: 4,
-          padding: "4px 10px",
-          borderRadius: 8,
-          fontSize: 11,
-          fontWeight: 600,
-          ...statusBadge,
-        }}>
-          {batch.status === "active" && <CheckCircle size={10} />}
-          {batch.status === "cancelled" && <XCircle size={10} />}
-          {batch.status}
-        </span>
-      </div>
-
-      <div style={{ display: "flex", gap: 8, paddingTop: 12, borderTop: `1px solid ${T.borderSoft}` }}>
-        <Button icon={Users} variant="secondary" size="sm" onClick={() => onViewStudents(batch)}>
-          View Students
-        </Button>
       </div>
     </div>
   );
@@ -166,130 +140,57 @@ export default function TrainerBatches() {
   const [selectedBatch, setSelectedBatch] = useState(null);
   const [showStudentsModal, setShowStudentsModal] = useState(false);
 
-  const { data, isLoading, refetch } = useTrainerBatchesQuery();
-  const { data: studentsData, isLoading: studentsLoading } = useTrainerBatchStudentsQuery(selectedBatch?.id, { skip: !selectedBatch?.id });
-
   const handleViewStudents = (batch) => {
     setSelectedBatch(batch);
     setShowStudentsModal(true);
   };
 
   return (
-    <div style={{ padding: "24px", fontFamily: "'DM Sans', sans-serif" }}>
-      {/* Header */}
-      <div style={{
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "space-between",
-        flexWrap: "wrap",
-        gap: 16,
-        marginBottom: 24,
-      }}>
-        <div>
-          <h1 style={{ color: T.text, fontWeight: 800, fontSize: 26, marginBottom: 4 }}>
-            <TrendingUp size={28} style={{ color: T.accent, marginRight: 8 }} />
-            My Batches
-          </h1>
-          <p style={{ color: T.textMuted, fontSize: 14 }}>
-            Manage your assigned training batches
-          </p>
-        </div>
-        <Button icon={RefreshCw} variant="secondary" onClick={() => refetch()}>Refresh</Button>
+    <div
+      className="min-h-full bg-[#F4F8FD] text-[#0F2744]"
+      style={{ fontFamily: "'DM Sans', system-ui, sans-serif" }}
+    >
+      <style>{`@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap');`}</style>
+
+      <div className="max-w-6xl mx-auto">
+        <PageHeader
+          title="My Batches"
+          description="Manage your assigned training batches"
+        />
+
+        <Card>
+          <CardHeader
+            title="All Batches"
+            description={`${MOCK_BATCHES.length} batches assigned to you`}
+          />
+          <div className="p-5">
+            {MOCK_BATCHES.length === 0 ? (
+              <EmptyState
+                icon="briefcase"
+                title="No batches assigned"
+                description="Batches will appear here once they're assigned to you."
+              />
+            ) : (
+              <ul className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                {MOCK_BATCHES.map((batch) => (
+                  <BatchCard
+                    key={batch.id}
+                    batch={batch}
+                    onViewStudents={handleViewStudents}
+                  />
+                ))}
+              </ul>
+            )}
+          </div>
+        </Card>
       </div>
 
-      {/* Batches Grid */}
-      {isLoading ? (
-        <div style={{ padding: "60px", textAlign: "center", color: T.textMuted }}>
-          Loading batches...
-        </div>
-      ) : data?.batches?.length === 0 ? (
-        <div style={{
-          padding: "60px",
-          textAlign: "center",
-          color: T.textMuted,
-          background: T.surface,
-          border: `1px solid ${T.border}`,
-          borderRadius: 16,
-        }}>
-          <Layers size={48} style={{ color: T.textDim, marginBottom: 16 }} />
-          <h3 style={{ color: T.text, fontWeight: 700, fontSize: 16, marginBottom: 8 }}>
-            No Batches Assigned
-          </h3>
-          <p style={{ fontSize: 13 }}>
-            You haven't been assigned to any training batches yet
-          </p>
-        </div>
-      ) : (
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(320px,1fr))", gap: 16 }}>
-          {data?.batches?.map((batch) => (
-            <BatchCard
-              key={batch.id}
-              batch={batch}
-              onViewStudents={handleViewStudents}
-            />
-          ))}
-        </div>
-      )}
-
-      {/* Students Modal */}
-      <Modal
+      <StudentsModal
         isOpen={showStudentsModal}
         onClose={() => setShowStudentsModal(false)}
-        title={`Students - ${selectedBatch?.name}`}
-      >
-        {studentsLoading ? (
-          <div style={{ padding: "40px", textAlign: "center", color: T.textMuted }}>
-            Loading students...
-          </div>
-        ) : studentsData?.students?.length === 0 ? (
-          <div style={{ padding: "40px", textAlign: "center", color: T.textMuted }}>
-            No students enrolled in this batch
-          </div>
-        ) : (
-          <div style={{ overflowX: "auto" }}>
-            <table style={{ width: "100%", borderCollapse: "collapse" }}>
-              <thead>
-                <tr style={{ borderBottom: `1px solid ${T.borderSoft}`, background: "rgba(255,255,255,.02)" }}>
-                  <th style={{ textAlign: "left", padding: "12px", fontSize: 11, fontWeight: 700, color: T.textDim }}>Student</th>
-                  <th style={{ textAlign: "left", padding: "12px", fontSize: 11, fontWeight: 700, color: T.textDim }}>Email</th>
-                  <th style={{ textAlign: "left", padding: "12px", fontSize: 11, fontWeight: 700, color: T.textDim }}>Progress</th>
-                  <th style={{ textAlign: "left", padding: "12px", fontSize: 11, fontWeight: 700, color: T.textDim }}>Status</th>
-                </tr>
-              </thead>
-              <tbody>
-                {studentsData?.students?.map((student) => (
-                  <tr key={student.id} style={{ borderBottom: `1px solid rgba(255,255,255,.04)` }}>
-                    <td style={{ padding: "12px", color: T.text, fontWeight: 600, fontSize: 12 }}>
-                      {student.name}
-                    </td>
-                    <td style={{ padding: "12px", fontSize: 12, color: T.textMuted }}>
-                      {student.email}
-                    </td>
-                    <td style={{ padding: "12px", fontSize: 12, color: T.textMuted }}>
-                      {student.progress_pct ? `${student.progress_pct.toFixed(1)}%` : "0%"}
-                    </td>
-                    <td style={{ padding: "12px" }}>
-                      <span style={{
-                        display: "inline-flex",
-                        alignItems: "center",
-                        gap: 4,
-                        padding: "3px 8px",
-                        borderRadius: 6,
-                        fontSize: 10.5,
-                        fontWeight: 600,
-                        background: student.status === "enrolled" ? "rgba(34,197,94,.12)" : "rgba(148,163,184,.12)",
-                        color: student.status === "enrolled" ? "#22c55e" : "#94a3b8",
-                      }}>
-                        {student.status}
-                      </span>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </Modal>
+        batch={selectedBatch}
+        students={MOCK_STUDENTS}
+      />
     </div>
   );
 }

@@ -1,94 +1,310 @@
 import { useState } from "react";
-import {
-  useTrainerBatchesQuery,
-  useCreateAssignmentMutation,
-  useTrainerAssignmentsQuery,
-  useUpdateAssignmentMutation,
-  useDeleteAssignmentMutation,
-  useAssignmentSubmissionsQuery,
-  useGradeSubmissionMutation,
-} from "../../redux/services/trainingApi";
-import { T } from "../../components/admin/superadmin/SuperAdminDashboard";
-import {
-  FileCheck, Plus, Search, RefreshCw, Edit, Trash2, CheckCircle,
-  XCircle, Layers, Clock, Award
-} from "lucide-react";
-import toast from "react-hot-toast";
+import Card, { CardHeader } from "../../components/student/shared/Card";
+import Badge from "../../components/student/shared/Badge";
+import Button from "../../components/student/shared/Button";
+import Icon from "../../components/student/shared/Icon";
+import PageHeader from "../../components/student/shared/PageHeader";
+import { EmptyState } from "../../components/student/shared/States";
+import { initials } from "../../components/student/shared/format";
 
-const STATUS_BADGES = {
-  active: { bg: "rgba(34,197,94,.12)", color: "#22c55e", border: "1px solid rgba(34,197,94,.3)" },
-  closed: { bg: "rgba(148,163,184,.12)", color: "#94a3b8", border: "1px solid rgba(148,163,184,.3)" },
-};
+// Hardcoded data - will be replaced with API integration later
+const MOCK_ASSIGNMENTS = [
+  {
+    id: 1,
+    title: "React Components Assignment",
+    description: "Build a reusable component library",
+    batch_name: "Full Stack Development",
+    assignment_type: "assignment",
+    due_date: "2024-01-25",
+    max_score: 100,
+    status: "active",
+  },
+  {
+    id: 2,
+    title: "Data Analysis Quiz",
+    description: "Test your Python data analysis skills",
+    batch_name: "Data Science Fundamentals",
+    assignment_type: "quiz",
+    due_date: "2024-01-28",
+    max_score: 50,
+    status: "active",
+  },
+  {
+    id: 3,
+    title: "Mobile App Project",
+    description: "Create a complete mobile application",
+    batch_name: "Mobile App Development",
+    assignment_type: "project",
+    due_date: "2024-02-15",
+    max_score: 200,
+    status: "closed",
+  },
+];
 
-const Button = ({ children, icon: Icon, onClick, variant = "primary", disabled = false }) => {
-  const variants = {
-    primary: { background: "linear-gradient(135deg,#22c55e,#16a34a)", color: "#fff", border: "none" },
-    secondary: { background: "rgba(34,197,94,.08)", color: T.accent, border: `1px solid ${T.accent}30` },
-    danger: { background: "linear-gradient(135deg,#ef4444,#dc2626)", color: "#fff", border: "none" },
-  };
-  const v = variants[variant];
+const MOCK_SUBMISSIONS = [
+  { id: 1, student_name: "John Doe", submitted_at: "2024-01-24", score: null },
+  { id: 2, student_name: "Jane Smith", submitted_at: "2024-01-24", score: 85 },
+  { id: 3, student_name: "Bob Johnson", submitted_at: "2024-01-23", score: 92 },
+];
+
+const AssignmentCard = ({ assignment, onViewSubmissions, onClose, onDelete }) => {
   return (
-    <button
-      onClick={onClick}
-      disabled={disabled}
-      style={{
-        display: "flex",
-        alignItems: "center",
-        gap: 6,
-        padding: "8px 14px",
-        borderRadius: 10,
-        fontSize: 12,
-        fontWeight: 600,
-        fontFamily: "'DM Sans',sans-serif",
-        cursor: disabled ? "not-allowed" : "pointer",
-        transition: "all .2s",
-        border: v.border,
-        background: disabled ? "rgba(148,163,184,.2)" : v.background,
-        color: disabled ? "#94a3b8" : v.color,
-        opacity: disabled ? 0.6 : 1,
-      }}
-    >
-      {Icon && <Icon size={14} />}
-      {children}
-    </button>
+    <li className="rounded-xl border border-[#E2EDF8] bg-white p-4 hover:border-[#B9D4F3] transition-colors">
+      <div className="flex items-start justify-between gap-3 mb-3">
+        <div className="flex-1 min-w-0">
+          <h3 className="font-semibold text-[#0F2744] truncate">{assignment.title}</h3>
+          <p className="text-xs text-slate-500 capitalize">{assignment.assignment_type}</p>
+        </div>
+        <Badge status={assignment.status} />
+      </div>
+
+      <p className="text-sm text-slate-600 mb-3 line-clamp-2">
+        {assignment.description || "No description"}
+      </p>
+
+      <div className="flex items-center gap-4 text-xs text-slate-500 mb-3">
+        <span className="flex items-center gap-1.5">
+          <Icon name="briefcase" className="w-3.5 h-3.5 shrink-0" />
+          {assignment.batch_name || "Batch"}
+        </span>
+        <span className="flex items-center gap-1.5">
+          <Icon name="award" className="w-3.5 h-3.5 shrink-0" />
+          Max: {assignment.max_score}
+        </span>
+      </div>
+
+      <div className="text-xs text-slate-500 mb-4">
+        {assignment.due_date ? `Due: ${new Date(assignment.due_date).toLocaleDateString()}` : "No due date"}
+      </div>
+
+      <div className="flex gap-2 pt-3 border-t border-[#E2EDF8]">
+        <Button variant="secondary" size="sm" onClick={() => onViewSubmissions(assignment)}>
+          <Icon name="award" className="w-4 h-4 mr-1" />
+          Submissions
+        </Button>
+        {assignment.status === "active" && (
+          <Button variant="ghost" size="sm" onClick={() => onClose(assignment.id)}>
+            <Icon name="check" className="w-4 h-4 mr-1" />
+            Close
+          </Button>
+        )}
+        <Button variant="ghost" size="sm" onClick={() => onDelete(assignment.id)}>
+          <Icon name="trash" className="w-4 h-4 mr-1" />
+          Delete
+        </Button>
+      </div>
+    </li>
   );
 };
 
-const Modal = ({ isOpen, onClose, title, children }) => {
+const SubmissionsModal = ({ isOpen, onClose, assignment, submissions, onGrade }) => {
+  const [gradeData, setGradeData] = useState({});
+
   if (!isOpen) return null;
+
+  const handleGrade = (submissionId) => {
+    const score = gradeData[submissionId];
+    if (!score || score < 0 || score > assignment.max_score) {
+      alert(`Please enter a valid score (0-${assignment.max_score})`);
+      return;
+    }
+    onGrade(submissionId, score);
+    setGradeData({ ...gradeData, [submissionId]: "" });
+  };
+
   return (
-    <div style={{
-      position: "fixed",
-      inset: 0,
-      background: "rgba(0,0,0,.6)",
-      backdropFilter: "blur(4px)",
-      display: "flex",
-      alignItems: "center",
-      justifyContent: "center",
-      zIndex: 1000,
-    }}
+    <div
+      className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4"
       onClick={onClose}
     >
       <div
-        style={{
-          background: T.surface,
-          borderRadius: 20,
-          padding: "24px",
-          maxWidth: 700,
-          width: "90%",
-          maxHeight: "90vh",
-          overflowY: "auto",
-          boxShadow: "0 20px 60px rgba(0,0,0,.3)",
-        }}
-        onClick={e => e.stopPropagation()}
+        className="bg-white rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-hidden shadow-2xl"
+        onClick={(e) => e.stopPropagation()}
       >
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 20 }}>
-          <h3 style={{ color: T.text, fontWeight: 700, fontSize: 18 }}>{title}</h3>
-          <button onClick={onClose} style={{ background: "none", border: "none", cursor: "pointer", color: T.textMuted }}>
-            <XCircle size={20} />
+        <div className="px-6 py-4 border-b border-[#E2EDF8] flex items-center justify-between">
+          <h3 className="font-semibold text-[#0F2744]">Submissions - {assignment?.title}</h3>
+          <button onClick={onClose} className="p-2 rounded-lg hover:bg-slate-100 text-slate-500">
+            <Icon name="close" className="w-5 h-5" />
           </button>
         </div>
-        {children}
+        <div className="p-6 overflow-y-auto max-h-[calc(90vh-60px)]">
+          {submissions.length === 0 ? (
+            <EmptyState
+              icon="file"
+              title="No submissions yet"
+              description="Students haven't submitted their work yet."
+            />
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full">
+                <thead>
+                  <tr className="border-b border-[#E2EDF8]">
+                    <th className="text-left py-3 px-4 text-xs font-semibold text-slate-500 uppercase tracking-wide">Student</th>
+                    <th className="text-left py-3 px-4 text-xs font-semibold text-slate-500 uppercase tracking-wide">Submitted</th>
+                    <th className="text-left py-3 px-4 text-xs font-semibold text-slate-500 uppercase tracking-wide">Score</th>
+                    <th className="text-left py-3 px-4 text-xs font-semibold text-slate-500 uppercase tracking-wide">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {submissions.map((submission) => (
+                    <tr key={submission.id} className="border-b border-[#E2EDF8]/50">
+                      <td className="py-3 px-4 font-medium text-[#0F2744]">{submission.student_name}</td>
+                      <td className="py-3 px-4 text-sm text-slate-600">
+                        {new Date(submission.submitted_at).toLocaleDateString()}
+                      </td>
+                      <td className="py-3 px-4 text-sm text-slate-600">
+                        {submission.score !== null ? `${submission.score}/${assignment?.max_score}` : "Not graded"}
+                      </td>
+                      <td className="py-3 px-4">
+                        {submission.score === null ? (
+                          <div className="flex gap-2 items-center">
+                            <input
+                              type="number"
+                              min="0"
+                              max={assignment?.max_score}
+                              placeholder="Score"
+                              value={gradeData[submission.id] || ""}
+                              onChange={(e) => setGradeData({ ...gradeData, [submission.id]: e.target.value })}
+                              className="w-16 px-2 py-1 border border-slate-300 rounded text-sm"
+                            />
+                            <Button variant="primary" size="sm" onClick={() => handleGrade(submission.id)}>
+                              Grade
+                            </Button>
+                          </div>
+                        ) : (
+                          <Badge status="completed" />
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const CreateAssignmentModal = ({ isOpen, onClose, onCreate }) => {
+  const [formData, setFormData] = useState({
+    batch_id: "",
+    title: "",
+    description: "",
+    assignment_type: "assignment",
+    due_date: "",
+    max_score: 100,
+  });
+
+  if (!isOpen) return null;
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    onCreate(formData);
+    setFormData({
+      batch_id: "",
+      title: "",
+      description: "",
+      assignment_type: "assignment",
+      due_date: "",
+      max_score: 100,
+    });
+    onClose();
+  };
+
+  return (
+    <div
+      className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+      onClick={onClose}
+    >
+      <div
+        className="bg-white rounded-2xl w-full max-w-md max-h-[90vh] overflow-hidden shadow-2xl"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="px-6 py-4 border-b border-[#E2EDF8] flex items-center justify-between">
+          <h3 className="font-semibold text-[#0F2744]">Create Assignment</h3>
+          <button onClick={onClose} className="p-2 rounded-lg hover:bg-slate-100 text-slate-500">
+            <Icon name="close" className="w-5 h-5" />
+          </button>
+        </div>
+        <div className="p-6 overflow-y-auto max-h-[calc(90vh-60px)]">
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div>
+              <label className="block text-sm font-medium text-slate-700 mb-1">Batch *</label>
+              <select
+                value={formData.batch_id}
+                onChange={(e) => setFormData({ ...formData, batch_id: e.target.value })}
+                required
+                className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:border-[#2B7FFF]"
+              >
+                <option value="">Select a batch...</option>
+                <option value="1">Full Stack Development</option>
+                <option value="2">Data Science Fundamentals</option>
+                <option value="3">Mobile App Development</option>
+              </select>
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-slate-700 mb-1">Title *</label>
+              <input
+                type="text"
+                value={formData.title}
+                onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+                required
+                className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:border-[#2B7FFF]"
+                placeholder="Assignment title"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-slate-700 mb-1">Type *</label>
+              <select
+                value={formData.assignment_type}
+                onChange={(e) => setFormData({ ...formData, assignment_type: e.target.value })}
+                required
+                className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:border-[#2B7FFF]"
+              >
+                <option value="assignment">Assignment</option>
+                <option value="quiz">Quiz</option>
+                <option value="project">Project</option>
+              </select>
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-slate-700 mb-1">Description</label>
+              <textarea
+                value={formData.description}
+                onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                rows={3}
+                className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:border-[#2B7FFF] resize-vertical"
+                placeholder="Assignment description"
+              />
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1">Due Date</label>
+                <input
+                  type="date"
+                  value={formData.due_date}
+                  onChange={(e) => setFormData({ ...formData, due_date: e.target.value })}
+                  className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:border-[#2B7FFF]"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1">Max Score</label>
+                <input
+                  type="number"
+                  value={formData.max_score}
+                  onChange={(e) => setFormData({ ...formData, max_score: parseInt(e.target.value) })}
+                  min="1"
+                  className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:border-[#2B7FFF]"
+                />
+              </div>
+            </div>
+            <div className="flex gap-2 pt-2">
+              <Button variant="secondary" onClick={onClose}>Cancel</Button>
+              <Button variant="primary" type="submit">Create Assignment</Button>
+            </div>
+          </form>
+        </div>
       </div>
     </div>
   );
@@ -98,456 +314,94 @@ export default function TrainerAssignments() {
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [showSubmissionsModal, setShowSubmissionsModal] = useState(false);
   const [selectedAssignment, setSelectedAssignment] = useState(null);
-  const [formData, setFormData] = useState({
-    batch_id: "",
-    title: "",
-    description: "",
-    assignment_type: "assignment",
-    due_date: "",
-    max_score: 100,
-  });
-  const [gradeData, setGradeData] = useState({});
 
-  const { data: batchesData } = useTrainerBatchesQuery();
-  const { data: assignmentsData, isLoading, refetch } = useTrainerAssignmentsQuery();
-  const { data: submissionsData, isLoading: submissionsLoading } = useAssignmentSubmissionsQuery(selectedAssignment?.id, { skip: !selectedAssignment?.id });
-  const [createAssignment, { isLoading: isCreating }] = useCreateAssignmentMutation();
-  const [updateAssignment, { isLoading: isUpdating }] = useUpdateAssignmentMutation();
-  const [deleteAssignment, { isLoading: isDeleting }] = useDeleteAssignmentMutation();
-  const [gradeSubmission, { isLoading: isGrading }] = useGradeSubmissionMutation();
-
-  const handleCreateAssignment = async (e) => {
-    e.preventDefault();
-    try {
-      await createAssignment(formData).unwrap();
-      toast.success("Assignment created successfully");
-      setShowCreateModal(false);
-      setFormData({
-        batch_id: "",
-        title: "",
-        description: "",
-        assignment_type: "assignment",
-        due_date: "",
-        max_score: 100,
-      });
-      refetch();
-    } catch (error) {
-      toast.error(error.data?.detail || "Failed to create assignment");
-    }
-  };
-
-  const handleDelete = async (assignmentId) => {
-    if (!confirm("Are you sure you want to delete this assignment?")) return;
-    try {
-      await deleteAssignment(assignmentId).unwrap();
-      toast.success("Assignment deleted successfully");
-      refetch();
-    } catch (error) {
-      toast.error(error.data?.detail || "Failed to delete assignment");
-    }
-  };
-
-  const handleCloseAssignment = async (assignmentId) => {
-    try {
-      await updateAssignment({ assignmentId, status: "closed" }).unwrap();
-      toast.success("Assignment closed successfully");
-      refetch();
-    } catch (error) {
-      toast.error(error.data?.detail || "Failed to close assignment");
-    }
+  const handleCreateAssignment = (data) => {
+    console.log("Create assignment:", data);
+    // API call will be added later
   };
 
   const handleViewSubmissions = (assignment) => {
     setSelectedAssignment(assignment);
-    setGradeData({});
     setShowSubmissionsModal(true);
   };
 
-  const handleGrade = async (submissionId) => {
-    const score = gradeData[submissionId];
-    if (!score || score < 0 || score > selectedAssignment.max_score) {
-      toast.error(`Please enter a valid score (0-${selectedAssignment.max_score})`);
-      return;
-    }
-    try {
-      await gradeSubmission({
-        submissionId,
-        score: parseInt(score),
-        feedback: gradeData[`feedback_${submissionId}`] || "",
-      }).unwrap();
-      toast.success("Submission graded successfully");
-      refetch();
-    } catch (error) {
-      toast.error(error.data?.detail || "Failed to grade submission");
-    }
+  const handleCloseAssignment = (assignmentId) => {
+    console.log("Close assignment:", assignmentId);
+    // API call will be added later
+  };
+
+  const handleDeleteAssignment = (assignmentId) => {
+    if (!confirm("Are you sure you want to delete this assignment?")) return;
+    console.log("Delete assignment:", assignmentId);
+    // API call will be added later
+  };
+
+  const handleGrade = (submissionId, score) => {
+    console.log("Grade submission:", submissionId, score);
+    // API call will be added later
   };
 
   return (
-    <div style={{ padding: "24px", fontFamily: "'DM Sans', sans-serif" }}>
-      {/* Header */}
-      <div style={{
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "space-between",
-        flexWrap: "wrap",
-        gap: 16,
-        marginBottom: 24,
-      }}>
-        <div>
-          <h1 style={{ color: T.text, fontWeight: 800, fontSize: 26, marginBottom: 4 }}>
-            <FileCheck size={28} style={{ color: T.accent, marginRight: 8 }} />
-            Assignments
-          </h1>
-          <p style={{ color: T.textMuted, fontSize: 14 }}>
-            Create and manage student assignments
-          </p>
-        </div>
-        <div style={{ display: "flex", gap: 8 }}>
-          <Button icon={RefreshCw} variant="secondary" onClick={() => refetch()}>Refresh</Button>
-          <Button icon={Plus} onClick={() => setShowCreateModal(true)}>Create Assignment</Button>
-        </div>
+    <div
+      className="min-h-full bg-[#F4F8FD] text-[#0F2744]"
+      style={{ fontFamily: "'DM Sans', system-ui, sans-serif" }}
+    >
+      <style>{`@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap');`}</style>
+
+      <div className="max-w-6xl mx-auto">
+        <PageHeader
+          title="Assignments"
+          description="Create and manage student assignments"
+          actions={
+            <Button variant="primary" onClick={() => setShowCreateModal(true)}>
+              <Icon name="plus" className="w-4 h-4 mr-1" />
+              Create Assignment
+            </Button>
+          }
+        />
+
+        <Card>
+          <CardHeader
+            title="All Assignments"
+            description={`${MOCK_ASSIGNMENTS.length} assignments created`}
+          />
+          <div className="p-5">
+            {MOCK_ASSIGNMENTS.length === 0 ? (
+              <EmptyState
+                icon="file"
+                title="No assignments found"
+                description="Create your first assignment to get started."
+              />
+            ) : (
+              <ul className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                {MOCK_ASSIGNMENTS.map((assignment) => (
+                  <AssignmentCard
+                    key={assignment.id}
+                    assignment={assignment}
+                    onViewSubmissions={handleViewSubmissions}
+                    onClose={handleCloseAssignment}
+                    onDelete={handleDeleteAssignment}
+                  />
+                ))}
+              </ul>
+            )}
+          </div>
+        </Card>
       </div>
 
-      {/* Assignments List */}
-      {isLoading ? (
-        <div style={{ padding: "60px", textAlign: "center", color: T.textMuted }}>
-          Loading assignments...
-        </div>
-      ) : assignmentsData?.assignments?.length === 0 ? (
-        <div style={{
-          padding: "60px",
-          textAlign: "center",
-          color: T.textMuted,
-          background: T.surface,
-          border: `1px solid ${T.border}`,
-          borderRadius: 16,
-        }}>
-          <FileCheck size={48} style={{ color: T.textDim, marginBottom: 16 }} />
-          <h3 style={{ color: T.text, fontWeight: 700, fontSize: 16, marginBottom: 8 }}>
-            No Assignments Found
-          </h3>
-          <p style={{ fontSize: 13, marginBottom: 16 }}>
-            Create your first assignment
-          </p>
-          <Button icon={Plus} onClick={() => setShowCreateModal(true)}>Create Assignment</Button>
-        </div>
-      ) : (
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(320px,1fr))", gap: 16 }}>
-          {assignmentsData?.assignments?.map((assignment) => (
-            <div
-              key={assignment.id}
-              style={{
-                background: T.surface,
-                border: `1px solid ${T.border}`,
-                borderRadius: 16,
-                padding: "20px",
-              }}
-            >
-              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 12 }}>
-                <h3 style={{ color: T.text, fontWeight: 700, fontSize: 15 }}>{assignment.title}</h3>
-                <span style={{
-                  display: "inline-flex",
-                  alignItems: "center",
-                  gap: 4,
-                  padding: "4px 10px",
-                  borderRadius: 8,
-                  fontSize: 11,
-                  fontWeight: 600,
-                  ...STATUS_BADGES[assignment.status] || STATUS_BADGES.active,
-                }}>
-                  {assignment.status}
-                </span>
-              </div>
+      <CreateAssignmentModal
+        isOpen={showCreateModal}
+        onClose={() => setShowCreateModal(false)}
+        onCreate={handleCreateAssignment}
+      />
 
-              <p style={{ fontSize: 12, color: T.textMuted, marginBottom: 12 }}>
-                {assignment.description || "No description"}
-              </p>
-
-              <div style={{ display: "flex", gap: 12, marginBottom: 12, fontSize: 12, color: T.textMuted }}>
-                <span style={{ display: "flex", alignItems: "center", gap: 4 }}>
-                  <Layers size={14} />
-                  {assignment.batch_name || "Batch"}
-                </span>
-                <span style={{ display: "flex", alignItems: "center", gap: 4 }}>
-                  <Award size={14} />
-                  Max: {assignment.max_score}
-                </span>
-              </div>
-
-              <div style={{ fontSize: 11, color: T.textMuted, marginBottom: 12 }}>
-                {assignment.due_date ? `Due: ${new Date(assignment.due_date).toLocaleDateString()}` : "No due date"}
-              </div>
-
-              <div style={{ display: "flex", gap: 8, paddingTop: 12, borderTop: `1px solid ${T.borderSoft}` }}>
-                <Button
-                  icon={Award}
-                  variant="secondary"
-                  size="sm"
-                  onClick={() => handleViewSubmissions(assignment)}
-                >
-                  Submissions
-                </Button>
-                {assignment.status === "active" && (
-                  <Button
-                    icon={CheckCircle}
-                    variant="secondary"
-                    size="sm"
-                    onClick={() => handleCloseAssignment(assignment.id)}
-                    disabled={isUpdating}
-                  >
-                    Close
-                  </Button>
-                )}
-                <Button
-                  icon={Trash2}
-                  variant="danger"
-                  size="sm"
-                  onClick={() => handleDelete(assignment.id)}
-                  disabled={isDeleting}
-                >
-                  Delete
-                </Button>
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
-
-      {/* Create Assignment Modal */}
-      <Modal isOpen={showCreateModal} onClose={() => setShowCreateModal(false)} title="Create Assignment">
-        <form onSubmit={handleCreateAssignment}>
-          <div style={{ marginBottom: 16 }}>
-            <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: T.text, marginBottom: 6 }}>
-              Batch *
-            </label>
-            <select
-              value={formData.batch_id}
-              onChange={(e) => setFormData({ ...formData, batch_id: e.target.value })}
-              required
-              style={{
-                width: "100%",
-                padding: "10px 12px",
-                borderRadius: 10,
-                border: `1px solid ${T.border}`,
-                background: T.bg,
-                fontSize: 13,
-                color: T.text,
-              }}
-            >
-              <option value="">Select a batch...</option>
-              {batchesData?.batches?.map((batch) => (
-                <option key={batch.id} value={batch.id}>
-                  {batch.name}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div style={{ marginBottom: 16 }}>
-            <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: T.text, marginBottom: 6 }}>
-              Title *
-            </label>
-            <input
-              type="text"
-              value={formData.title}
-              onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-              required
-              style={{
-                width: "100%",
-                padding: "10px 12px",
-                borderRadius: 10,
-                border: `1px solid ${T.border}`,
-                background: T.bg,
-                fontSize: 13,
-                color: T.text,
-              }}
-              placeholder="Assignment title"
-            />
-          </div>
-          <div style={{ marginBottom: 16 }}>
-            <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: T.text, marginBottom: 6 }}>
-              Type *
-            </label>
-            <select
-              value={formData.assignment_type}
-              onChange={(e) => setFormData({ ...formData, assignment_type: e.target.value })}
-              required
-              style={{
-                width: "100%",
-                padding: "10px 12px",
-                borderRadius: 10,
-                border: `1px solid ${T.border}`,
-                background: T.bg,
-                fontSize: 13,
-                color: T.text,
-              }}
-            >
-              <option value="assignment">Assignment</option>
-              <option value="quiz">Quiz</option>
-              <option value="project">Project</option>
-            </select>
-          </div>
-          <div style={{ marginBottom: 16 }}>
-            <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: T.text, marginBottom: 6 }}>
-              Description
-            </label>
-            <textarea
-              value={formData.description}
-              onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-              rows={3}
-              style={{
-                width: "100%",
-                padding: "10px 12px",
-                borderRadius: 10,
-                border: `1px solid ${T.border}`,
-                background: T.bg,
-                fontSize: 13,
-                color: T.text,
-                resize: "vertical",
-              }}
-              placeholder="Assignment description"
-            />
-          </div>
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, marginBottom: 20 }}>
-            <div>
-              <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: T.text, marginBottom: 6 }}>
-                Due Date
-              </label>
-              <input
-                type="date"
-                value={formData.due_date}
-                onChange={(e) => setFormData({ ...formData, due_date: e.target.value })}
-                style={{
-                  width: "100%",
-                  padding: "10px 12px",
-                  borderRadius: 10,
-                  border: `1px solid ${T.border}`,
-                  background: T.bg,
-                  fontSize: 13,
-                  color: T.text,
-                }}
-              />
-            </div>
-            <div>
-              <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: T.text, marginBottom: 6 }}>
-                Max Score
-              </label>
-              <input
-                type="number"
-                value={formData.max_score}
-                onChange={(e) => setFormData({ ...formData, max_score: parseInt(e.target.value) })}
-                min="1"
-                style={{
-                  width: "100%",
-                  padding: "10px 12px",
-                  borderRadius: 10,
-                  border: `1px solid ${T.border}`,
-                  background: T.bg,
-                  fontSize: 13,
-                  color: T.text,
-                }}
-              />
-            </div>
-          </div>
-          <div style={{ display: "flex", gap: 8 }}>
-            <Button variant="secondary" onClick={() => setShowCreateModal(false)}>Cancel</Button>
-            <Button type="submit" disabled={isCreating}>
-              {isCreating ? "Creating..." : "Create Assignment"}
-            </Button>
-          </div>
-        </form>
-      </Modal>
-
-      {/* Submissions Modal */}
-      <Modal
+      <SubmissionsModal
         isOpen={showSubmissionsModal}
         onClose={() => setShowSubmissionsModal(false)}
-        title={`Submissions - ${selectedAssignment?.title}`}
-      >
-        {submissionsLoading ? (
-          <div style={{ padding: "40px", textAlign: "center", color: T.textMuted }}>
-            Loading submissions...
-          </div>
-        ) : submissionsData?.submissions?.length === 0 ? (
-          <div style={{ padding: "40px", textAlign: "center", color: T.textMuted }}>
-            No submissions yet
-          </div>
-        ) : (
-          <div style={{ overflowX: "auto" }}>
-            <table style={{ width: "100%", borderCollapse: "collapse" }}>
-              <thead>
-                <tr style={{ borderBottom: `1px solid ${T.borderSoft}`, background: "rgba(255,255,255,.02)" }}>
-                  <th style={{ textAlign: "left", padding: "12px", fontSize: 11, fontWeight: 700, color: T.textDim }}>Student</th>
-                  <th style={{ textAlign: "left", padding: "12px", fontSize: 11, fontWeight: 700, color: T.textDim }}>Submitted</th>
-                  <th style={{ textAlign: "left", padding: "12px", fontSize: 11, fontWeight: 700, color: T.textDim }}>Score</th>
-                  <th style={{ textAlign: "left", padding: "12px", fontSize: 11, fontWeight: 700, color: T.textDim }}>Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {submissionsData?.submissions?.map((submission) => (
-                  <tr key={submission.id} style={{ borderBottom: `1px solid rgba(255,255,255,.04)` }}>
-                    <td style={{ padding: "12px", color: T.text, fontWeight: 600, fontSize: 12 }}>
-                      {submission.student_name}
-                    </td>
-                    <td style={{ padding: "12px", fontSize: 12, color: T.textMuted }}>
-                      {new Date(submission.submitted_at).toLocaleDateString()}
-                    </td>
-                    <td style={{ padding: "12px", fontSize: 12, color: T.textMuted }}>
-                      {submission.score !== null ? `${submission.score}/${selectedAssignment?.max_score}` : "Not graded"}
-                    </td>
-                    <td style={{ padding: "12px" }}>
-                      {submission.score === null ? (
-                        <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-                          <input
-                            type="number"
-                            min="0"
-                            max={selectedAssignment?.max_score}
-                            placeholder="Score"
-                            value={gradeData[submission.id] || ""}
-                            onChange={(e) => setGradeData({ ...gradeData, [submission.id]: e.target.value })}
-                            style={{
-                              width: 60,
-                              padding: "6px 8px",
-                              borderRadius: 6,
-                              border: `1px solid ${T.border}`,
-                              background: T.bg,
-                              fontSize: 12,
-                              color: T.text,
-                            }}
-                          />
-                          <Button
-                            icon={Award}
-                            variant="primary"
-                            size="sm"
-                            onClick={() => handleGrade(submission.id)}
-                            disabled={isGrading}
-                          >
-                            Grade
-                          </Button>
-                        </div>
-                      ) : (
-                        <span style={{
-                          display: "inline-flex",
-                          alignItems: "center",
-                          gap: 4,
-                          padding: "3px 8px",
-                          borderRadius: 6,
-                          fontSize: 10.5,
-                          fontWeight: 600,
-                          background: "rgba(34,197,94,.12)",
-                          color: "#22c55e",
-                        }}>
-                          <CheckCircle size={10} />
-                          Graded
-                        </span>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </Modal>
+        assignment={selectedAssignment}
+        submissions={MOCK_SUBMISSIONS}
+        onGrade={handleGrade}
+      />
     </div>
   );
 }

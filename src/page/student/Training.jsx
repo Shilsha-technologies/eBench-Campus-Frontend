@@ -6,7 +6,7 @@ import {
   useSubmitAssignmentMutation,
   useStudentCertificatesQuery,
   useStudentInternshipsQuery,
-  useSubmitWorkLogMutation,
+  useSubmitTrainingWorkLogMutation,
   useResubmitWorkLogMutation,
 } from "../../redux/services/trainingApi";
 import { T } from "../../components/admin/superadmin/SuperAdminDashboard";
@@ -117,7 +117,7 @@ export default function StudentTraining() {
 
   const [completeMaterial, { isLoading: isCompleting }] = useCompleteMaterialMutation();
   const [submitAssignment, { isLoading: isSubmitting }] = useSubmitAssignmentMutation();
-  const [submitWorkLog, { isLoading: isSubmittingLog }] = useSubmitWorkLogMutation();
+  const [submitWorkLog, { isLoading: isSubmittingLog }] = useSubmitTrainingWorkLogMutation();
   const [resubmitWorkLog, { isLoading: isResubmitting }] = useResubmitWorkLogMutation();
 
   const handleViewTraining = (training) => {

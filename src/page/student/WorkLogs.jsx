@@ -362,7 +362,7 @@ import PageHeader from "../../components/student/shared/PageHeader";
 import { Field, inputClass } from "../../components/student/shared/Field";
 import { EmptyState, ErrorState, PageLoader } from "../../components/student/shared/States";
 import { fmtDate, fmtDateTime, getErrorMessage, todayISO } from "../../components/student/shared/format";
-import { useGetStudentInternshipsQuery, useSubmitWorkLogMutation } from "../../redux/services/studentApi";
+import { useGetStudentInternshipsQuery, useSubmitInternshipWorkLogMutation } from "../../redux/services/studentApi";
 
 const LOGGABLE = ["onboarded", "active"];
 const MIN = 3;
@@ -371,7 +371,7 @@ const MAX = 4000;
 export default function StudentWorkLogs() {
   const [params] = useSearchParams();
   const q = useGetStudentInternshipsQuery();
-  const [submit, { isLoading: saving }] = useSubmitWorkLogMutation();
+  const [submit, { isLoading: saving }] = useSubmitInternshipWorkLogMutation();
 
   const [form, setForm] = useState({ internship_id: params.get("internship") || "", content: "", period_type: "daily", hours: "", log_date: todayISO() });
   const [errors, setErrors] = useState({});

@@ -104,13 +104,6 @@ export const adminApi = api.injectEndpoints({
       }),
       invalidatesTags: ['Admin'],
     }),
-    adminLogin: builder.mutation({
-      query: (data) => ({
-        url: `/admin/login`,
-        method: "POST",
-        body: data
-      })
-    }),
     getSubscriptions: builder.query({
       query: ({ plan = '', page = 1, size = 10 }) => (
         {

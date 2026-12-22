@@ -1,95 +1,79 @@
 import { useState } from "react";
-import {
-  useTrainerBatchesQuery,
-  useAddMaterialMutation,
-  useTrainerMaterialsQuery,
-  useUpdateMaterialMutation,
-  useDeleteMaterialMutation,
-} from "../../redux/services/trainingApi";
-import { T } from "../../components/admin/superadmin/SuperAdminDashboard";
-import {
-  FileText, Plus, Search, RefreshCw, Edit, Trash2, Download,
-  Layers, ExternalLink, XCircle
-} from "lucide-react";
-import toast from "react-hot-toast";
+import Card, { CardHeader } from "../../components/student/shared/Card";
+import Badge from "../../components/student/shared/Badge";
+import Button from "../../components/student/shared/Button";
+import Icon from "../../components/student/shared/Icon";
+import PageHeader from "../../components/student/shared/PageHeader";
+import { EmptyState } from "../../components/student/shared/States";
+import { initials } from "../../components/student/shared/format";
 
-const Button = ({ children, icon: Icon, onClick, variant = "primary", disabled = false }) => {
-  const variants = {
-    primary: { background: "linear-gradient(135deg,#22c55e,#16a34a)", color: "#fff", border: "none" },
-    secondary: { background: "rgba(34,197,94,.08)", color: T.accent, border: `1px solid ${T.accent}30` },
-    danger: { background: "linear-gradient(135deg,#ef4444,#dc2626)", color: "#fff", border: "none" },
-  };
-  const v = variants[variant];
-  return (
-    <button
-      onClick={onClick}
-      disabled={disabled}
-      style={{
-        display: "flex",
-        alignItems: "center",
-        gap: 6,
-        padding: "8px 14px",
-        borderRadius: 10,
-        fontSize: 12,
-        fontWeight: 600,
-        fontFamily: "'DM Sans',sans-serif",
-        cursor: disabled ? "not-allowed" : "pointer",
-        transition: "all .2s",
-        border: v.border,
-        background: disabled ? "rgba(148,163,184,.2)" : v.background,
-        color: disabled ? "#94a3b8" : v.color,
-        opacity: disabled ? 0.6 : 1,
-      }}
-    >
-      {Icon && <Icon size={14} />}
-      {children}
-    </button>
-  );
-};
+// Hardcoded data - will be replaced with API integration later
+const MOCK_MATERIALS = [
+  {
+    id: 1,
+    title: "React Fundamentals Guide",
+    description: "Introduction to React components and state management",
+    material_type: "document",
+    batch_name: "Full Stack Development",
+    file_url: "https://example.com/react-guide.pdf",
+  },
+  {
+    id: 2,
+    title: "Data Science Basics",
+    description: "Introduction to Python for data analysis",
+    material_type: "video",
+    batch_name: "Data Science Fundamentals",
+    file_url: "https://example.com/data-science-video.mp4",
+  },
+  {
+    id: 3,
+    title: "Mobile Development Slides",
+    description: "Flutter and React Native comparison",
+    material_type: "presentation",
+    batch_name: "Mobile App Development",
+    file_url: "https://example.com/mobile-slides.pptx",
+  },
+];
 
-const Modal = ({ isOpen, onClose, title, children }) => {
-  if (!isOpen) return null;
+const MaterialCard = ({ material, onOpen, onDelete }) => {
   return (
-    <div style={{
-      position: "fixed",
-      inset: 0,
-      background: "rgba(0,0,0,.6)",
-      backdropFilter: "blur(4px)",
-      display: "flex",
-      alignItems: "center",
-      justifyContent: "center",
-      zIndex: 1000,
-    }}
-      onClick={onClose}
-    >
-      <div
-        style={{
-          background: T.surface,
-          borderRadius: 20,
-          padding: "24px",
-          maxWidth: 500,
-          width: "90%",
-          maxHeight: "90vh",
-          overflowY: "auto",
-          boxShadow: "0 20px 60px rgba(0,0,0,.3)",
-        }}
-        onClick={e => e.stopPropagation()}
-      >
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 20 }}>
-          <h3 style={{ color: T.text, fontWeight: 700, fontSize: 18 }}>{title}</h3>
-          <button onClick={onClose} style={{ background: "none", border: "none", cursor: "pointer", color: T.textMuted }}>
-            <XCircle size={20} />
-          </button>
+    <li className="rounded-xl border border-[#E2EDF8] bg-white p-4 hover:border-[#B9D4F3] transition-colors">
+      <div className="flex items-center gap-3 mb-3">
+        <span className="w-10 h-10 rounded-xl bg-[#2B7FFF]/10 flex items-center justify-center shrink-0">
+          <Icon name="file" className="w-5 h-5 text-[#2B7FFF]" />
+        </span>
+        <div className="min-w-0 flex-1">
+          <h3 className="font-semibold text-[#0F2744] truncate">{material.title}</h3>
+          <p className="text-xs text-slate-500 capitalize">{material.material_type}</p>
         </div>
-        {children}
       </div>
-    </div>
+
+      <p className="text-sm text-slate-600 mb-3 line-clamp-2">
+        {material.description || "No description"}
+      </p>
+
+      <div className="flex items-center gap-1.5 text-xs text-slate-500 mb-4">
+        <Icon name="briefcase" className="w-3.5 h-3.5 shrink-0" />
+        {material.batch_name || "Batch"}
+      </div>
+
+      <div className="flex gap-2 pt-3 border-t border-[#E2EDF8]">
+        {material.file_url && (
+          <Button variant="secondary" size="sm" onClick={() => onOpen(material.file_url)}>
+            <Icon name="external-link" className="w-4 h-4 mr-1" />
+            Open
+          </Button>
+        )}
+        <Button variant="ghost" size="sm" onClick={() => onDelete(material.id)}>
+          <Icon name="trash" className="w-4 h-4 mr-1" />
+          Delete
+        </Button>
+      </div>
+    </li>
   );
 };
 
-export default function TrainerMaterials() {
-  const [showCreateModal, setShowCreateModal] = useState(false);
-  const [selectedBatch, setSelectedBatch] = useState(null);
+const AddMaterialModal = ({ isOpen, onClose, onAdd }) => {
   const [formData, setFormData] = useState({
     batch_id: "",
     title: "",
@@ -98,282 +82,179 @@ export default function TrainerMaterials() {
     file_url: "",
   });
 
-  const { data: batchesData } = useTrainerBatchesQuery();
-  const { data: materialsData, isLoading, refetch } = useTrainerMaterialsQuery();
-  const [addMaterial, { isLoading: isAdding }] = useAddMaterialMutation();
-  const [updateMaterial, { isLoading: isUpdating }] = useUpdateMaterialMutation();
-  const [deleteMaterial, { isLoading: isDeleting }] = useDeleteMaterialMutation();
+  if (!isOpen) return null;
 
-  const handleAddMaterial = async (e) => {
+  const handleSubmit = (e) => {
     e.preventDefault();
-    try {
-      await addMaterial(formData).unwrap();
-      toast.success("Material added successfully");
-      setShowCreateModal(false);
-      setFormData({
-        batch_id: "",
-        title: "",
-        description: "",
-        material_type: "document",
-        file_url: "",
-      });
-      refetch();
-    } catch (error) {
-      toast.error(error.data?.detail || "Failed to add material");
-    }
-  };
-
-  const handleDelete = async (materialId) => {
-    if (!confirm("Are you sure you want to delete this material?")) return;
-    try {
-      await deleteMaterial(materialId).unwrap();
-      toast.success("Material deleted successfully");
-      refetch();
-    } catch (error) {
-      toast.error(error.data?.detail || "Failed to delete material");
-    }
+    onAdd(formData);
+    setFormData({
+      batch_id: "",
+      title: "",
+      description: "",
+      material_type: "document",
+      file_url: "",
+    });
+    onClose();
   };
 
   return (
-    <div style={{ padding: "24px", fontFamily: "'DM Sans', sans-serif" }}>
-      {/* Header */}
-      <div style={{
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "space-between",
-        flexWrap: "wrap",
-        gap: 16,
-        marginBottom: 24,
-      }}>
-        <div>
-          <h1 style={{ color: T.text, fontWeight: 800, fontSize: 26, marginBottom: 4 }}>
-            <FileText size={28} style={{ color: T.accent, marginRight: 8 }} />
-            Training Materials
-          </h1>
-          <p style={{ color: T.textMuted, fontSize: 14 }}>
-            Upload and manage training materials
-          </p>
+    <div
+      className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+      onClick={onClose}
+    >
+      <div
+        className="bg-white rounded-2xl w-full max-w-md max-h-[90vh] overflow-hidden shadow-2xl"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="px-6 py-4 border-b border-[#E2EDF8] flex items-center justify-between">
+          <h3 className="font-semibold text-[#0F2744]">Add Material</h3>
+          <button onClick={onClose} className="p-2 rounded-lg hover:bg-slate-100 text-slate-500">
+            <Icon name="close" className="w-5 h-5" />
+          </button>
         </div>
-        <div style={{ display: "flex", gap: 8 }}>
-          <Button icon={RefreshCw} variant="secondary" onClick={() => refetch()}>Refresh</Button>
-          <Button icon={Plus} onClick={() => setShowCreateModal(true)}>Add Material</Button>
+        <div className="p-6 overflow-y-auto max-h-[calc(90vh-60px)]">
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div>
+              <label className="block text-sm font-medium text-slate-700 mb-1">Batch *</label>
+              <select
+                value={formData.batch_id}
+                onChange={(e) => setFormData({ ...formData, batch_id: e.target.value })}
+                required
+                className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:border-[#2B7FFF]"
+              >
+                <option value="">Select a batch...</option>
+                <option value="1">Full Stack Development</option>
+                <option value="2">Data Science Fundamentals</option>
+                <option value="3">Mobile App Development</option>
+              </select>
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-slate-700 mb-1">Title *</label>
+              <input
+                type="text"
+                value={formData.title}
+                onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+                required
+                className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:border-[#2B7FFF]"
+                placeholder="Material title"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-slate-700 mb-1">Type *</label>
+              <select
+                value={formData.material_type}
+                onChange={(e) => setFormData({ ...formData, material_type: e.target.value })}
+                required
+                className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:border-[#2B7FFF]"
+              >
+                <option value="document">Document</option>
+                <option value="video">Video</option>
+                <option value="presentation">Presentation</option>
+                <option value="link">Link</option>
+              </select>
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-slate-700 mb-1">Description</label>
+              <textarea
+                value={formData.description}
+                onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                rows={3}
+                className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:border-[#2B7FFF] resize-vertical"
+                placeholder="Material description"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-slate-700 mb-1">File URL *</label>
+              <input
+                type="url"
+                value={formData.file_url}
+                onChange={(e) => setFormData({ ...formData, file_url: e.target.value })}
+                required
+                className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:border-[#2B7FFF]"
+                placeholder="https://example.com/material.pdf"
+              />
+            </div>
+            <div className="flex gap-2 pt-2">
+              <Button variant="secondary" onClick={onClose}>Cancel</Button>
+              <Button variant="primary" type="submit">Add Material</Button>
+            </div>
+          </form>
         </div>
       </div>
+    </div>
+  );
+};
 
-      {/* Materials List */}
-      {isLoading ? (
-        <div style={{ padding: "60px", textAlign: "center", color: T.textMuted }}>
-          Loading materials...
-        </div>
-      ) : materialsData?.materials?.length === 0 ? (
-        <div style={{
-          padding: "60px",
-          textAlign: "center",
-          color: T.textMuted,
-          background: T.surface,
-          border: `1px solid ${T.border}`,
-          borderRadius: 16,
-        }}>
-          <FileText size={48} style={{ color: T.textDim, marginBottom: 16 }} />
-          <h3 style={{ color: T.text, fontWeight: 700, fontSize: 16, marginBottom: 8 }}>
-            No Materials Found
-          </h3>
-          <p style={{ fontSize: 13, marginBottom: 16 }}>
-            Upload your first training material
-          </p>
-          <Button icon={Plus} onClick={() => setShowCreateModal(true)}>Add Material</Button>
-        </div>
-      ) : (
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(320px,1fr))", gap: 16 }}>
-          {materialsData?.materials?.map((material) => (
-            <div
-              key={material.id}
-              style={{
-                background: T.surface,
-                border: `1px solid ${T.border}`,
-                borderRadius: 16,
-                padding: "20px",
-              }}
-            >
-              <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 12 }}>
-                <div style={{
-                  width: 40,
-                  height: 40,
-                  borderRadius: 10,
-                  background: "rgba(34,197,94,.1)",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}>
-                  <FileText size={20} style={{ color: T.accent }} />
-                </div>
-                <div>
-                  <h3 style={{ color: T.text, fontWeight: 700, fontSize: 15 }}>{material.title}</h3>
-                  <p style={{ fontSize: 11.5, color: T.textDim }}>{material.material_type}</p>
-                </div>
-              </div>
+export default function TrainerMaterials() {
+  const [showAddModal, setShowAddModal] = useState(false);
 
-              <p style={{ fontSize: 12, color: T.textMuted, marginBottom: 12 }}>
-                {material.description || "No description"}
-              </p>
+  const handleAddMaterial = (data) => {
+    console.log("Add material:", data);
+    // API call will be added later
+  };
 
-              <div style={{ display: "flex", gap: 12, marginBottom: 12, fontSize: 12, color: T.textMuted }}>
-                <span style={{ display: "flex", alignItems: "center", gap: 4 }}>
-                  <Layers size={14} />
-                  {material.batch_name || "Batch"}
-                </span>
-              </div>
+  const handleOpenMaterial = (fileUrl) => {
+    window.open(fileUrl, "_blank");
+  };
 
-              <div style={{ display: "flex", gap: 8, paddingTop: 12, borderTop: `1px solid ${T.borderSoft}` }}>
-                {material.file_url && (
-                  <Button
-                    icon={ExternalLink}
-                    variant="secondary"
-                    size="sm"
-                    onClick={() => window.open(material.file_url, "_blank")}
-                  >
-                    Open
-                  </Button>
-                )}
-                <Button
-                  icon={Trash2}
-                  variant="danger"
-                  size="sm"
-                  onClick={() => handleDelete(material.id)}
-                  disabled={isDeleting}
-                >
-                  Delete
-                </Button>
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
+  const handleDeleteMaterial = (materialId) => {
+    if (!confirm("Are you sure you want to delete this material?")) return;
+    console.log("Delete material:", materialId);
+    // API call will be added later
+  };
 
-      {/* Add Material Modal */}
-      <Modal isOpen={showCreateModal} onClose={() => setShowCreateModal(false)} title="Add Material">
-        <form onSubmit={handleAddMaterial}>
-          <div style={{ marginBottom: 16 }}>
-            <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: T.text, marginBottom: 6 }}>
-              Batch *
-            </label>
-            <select
-              value={formData.batch_id}
-              onChange={(e) => setFormData({ ...formData, batch_id: e.target.value })}
-              required
-              style={{
-                width: "100%",
-                padding: "10px 12px",
-                borderRadius: 10,
-                border: `1px solid ${T.border}`,
-                background: T.bg,
-                fontSize: 13,
-                color: T.text,
-              }}
-            >
-              <option value="">Select a batch...</option>
-              {batchesData?.batches?.map((batch) => (
-                <option key={batch.id} value={batch.id}>
-                  {batch.name}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div style={{ marginBottom: 16 }}>
-            <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: T.text, marginBottom: 6 }}>
-              Title *
-            </label>
-            <input
-              type="text"
-              value={formData.title}
-              onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-              required
-              style={{
-                width: "100%",
-                padding: "10px 12px",
-                borderRadius: 10,
-                border: `1px solid ${T.border}`,
-                background: T.bg,
-                fontSize: 13,
-                color: T.text,
-              }}
-              placeholder="Material title"
-            />
-          </div>
-          <div style={{ marginBottom: 16 }}>
-            <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: T.text, marginBottom: 6 }}>
-              Type *
-            </label>
-            <select
-              value={formData.material_type}
-              onChange={(e) => setFormData({ ...formData, material_type: e.target.value })}
-              required
-              style={{
-                width: "100%",
-                padding: "10px 12px",
-                borderRadius: 10,
-                border: `1px solid ${T.border}`,
-                background: T.bg,
-                fontSize: 13,
-                color: T.text,
-              }}
-            >
-              <option value="document">Document</option>
-              <option value="video">Video</option>
-              <option value="presentation">Presentation</option>
-              <option value="link">Link</option>
-            </select>
-          </div>
-          <div style={{ marginBottom: 16 }}>
-            <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: T.text, marginBottom: 6 }}>
-              Description
-            </label>
-            <textarea
-              value={formData.description}
-              onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-              rows={3}
-              style={{
-                width: "100%",
-                padding: "10px 12px",
-                borderRadius: 10,
-                border: `1px solid ${T.border}`,
-                background: T.bg,
-                fontSize: 13,
-                color: T.text,
-                resize: "vertical",
-              }}
-              placeholder="Material description"
-            />
-          </div>
-          <div style={{ marginBottom: 20 }}>
-            <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: T.text, marginBottom: 6 }}>
-              File URL *
-            </label>
-            <input
-              type="url"
-              value={formData.file_url}
-              onChange={(e) => setFormData({ ...formData, file_url: e.target.value })}
-              required
-              style={{
-                width: "100%",
-                padding: "10px 12px",
-                borderRadius: 10,
-                border: `1px solid ${T.border}`,
-                background: T.bg,
-                fontSize: 13,
-                color: T.text,
-              }}
-              placeholder="https://example.com/material.pdf"
-            />
-          </div>
-          <div style={{ display: "flex", gap: 8 }}>
-            <Button variant="secondary" onClick={() => setShowCreateModal(false)}>Cancel</Button>
-            <Button type="submit" disabled={isAdding}>
-              {isAdding ? "Adding..." : "Add Material"}
+  return (
+    <div
+      className="min-h-full bg-[#F4F8FD] text-[#0F2744]"
+      style={{ fontFamily: "'DM Sans', system-ui, sans-serif" }}
+    >
+      <style>{`@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap');`}</style>
+
+      <div className="max-w-6xl mx-auto">
+        <PageHeader
+          title="Training Materials"
+          description="Upload and manage training materials"
+          actions={
+            <Button variant="primary" onClick={() => setShowAddModal(true)}>
+              <Icon name="plus" className="w-4 h-4 mr-1" />
+              Add Material
             </Button>
+          }
+        />
+
+        <Card>
+          <CardHeader
+            title="All Materials"
+            description={`${MOCK_MATERIALS.length} materials uploaded`}
+          />
+          <div className="p-5">
+            {MOCK_MATERIALS.length === 0 ? (
+              <EmptyState
+                icon="file"
+                title="No materials found"
+                description="Upload your first training material to get started."
+              />
+            ) : (
+              <ul className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                {MOCK_MATERIALS.map((material) => (
+                  <MaterialCard
+                    key={material.id}
+                    material={material}
+                    onOpen={handleOpenMaterial}
+                    onDelete={handleDeleteMaterial}
+                  />
+                ))}
+              </ul>
+            )}
           </div>
-        </form>
-      </Modal>
+        </Card>
+      </div>
+
+      <AddMaterialModal
+        isOpen={showAddModal}
+        onClose={() => setShowAddModal(false)}
+        onAdd={handleAddMaterial}
+      />
     </div>
   );
 }
