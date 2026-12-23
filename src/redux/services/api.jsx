@@ -10,23 +10,17 @@ const baseQueryWith401Handling = async (args, api, extraOptions) => {
   const result = await rawBaseQuery(args, api, extraOptions);
   let localValue = null
   const currentPath = window.location.pathname.replace(import.meta.env.BASE_URL.replace(/\/$/, ''), '') || '/';
-  if ((result?.error?.status === 401 || result?.error?.status === 403) && (currentPath !== "/login" && currentPath !== '/admin-login' && currentPath !== '/employee/login' && currentPath !== '/record' &&currentPath !== '/mentor/login' && currentPath !=="/trainer/login" )) {
+  if ((result?.error?.status === 401 || result?.error?.status === 403) && (currentPath !== "/login" && currentPath !== '/admin-login' && currentPath !== '/employee/login'  &&currentPath !== '/mentor/login' && currentPath !=="/trainer/login" )) {
     // toast.error("Your session has expired. Please sign in again.")
     if (localStorage.getItem('role') == "sub_vendor") {
       localValue = "sub_vendor"
     }
     localStorage.clear();
     sessionStorage.clear();
-    // ✅ Redirect to login
-    if (localValue == "sub_vendor") {
-      setTimeout(() => {
-        window.location.replace(appPath("/employee/login"));
-      }, 500)
-    } else {
-      setTimeout(() => {
-        window.location.replace(appPath("/"));
-      }, 500)
-    }
+    // ✅ Redirect to unauthorized page
+    setTimeout(() => {
+      window.location.replace(appPath("/unauthorized"));
+    }, 500)
   }
 
   return result;

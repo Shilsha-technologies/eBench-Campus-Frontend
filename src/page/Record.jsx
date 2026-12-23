@@ -269,9 +269,9 @@ export function useRecorder({ mediaStreamRef, onRecordingStop }) {
 
     recordedChunksRef.current = [];
 
-    const recorder = new MediaRecorder(stream, {
-      mimeType: "video/webm;codecs=vp9,opus",
-    });
+    const mimeType = ["video/webm;codecs=vp9,opus", "video/webm", "video/mp4"]
+      .find((t) => MediaRecorder.isTypeSupported(t));
+    const recorder = new MediaRecorder(stream, mimeType ? { mimeType } : undefined);
 
     recorder.ondataavailable = (event) => {
       if (event.data && event.data.size > 0) {
@@ -280,8 +280,9 @@ export function useRecorder({ mediaStreamRef, onRecordingStop }) {
     };
 
     recorder.onstop = () => {
+      // The server rejects types with ";codecs=..."
       const blob = new Blob(recordedChunksRef.current, {
-        type: "video/webm",
+        type: recorder.mimeType.split(";")[0] || "video/webm",
       });
 
       setRecordedBlob(blob);
@@ -341,12 +342,44 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useLocation, useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import Header from './Header';
-import { useUploadTestMutation, usePreTestVerificationMutation, useReportViolationMutation } from '../redux/services/userApi';
+import { useUploadTestMutation, usePreTestVerificationMutation } from '../redux/services/userApi';
+import { base as apiBase } from '../redux/services/api';
+import { createProctor, CalibrationError } from './proctor';
 // import { useMediaStream, useMicTest, useSpeechToText, useRecorder } from '../hooks/useInterview';
 // File: RecordInterviewPage.jsx
 const MAX_SECONDS = 120;
 const WARN_SECONDS = 10;
+const WARNINGS = {
+  tab_switch: 'Warning: do not switch tabs or windows.',
+  fullscreen_exit: 'Warning: stay in fullscreen.',
+  no_face: 'Warning: your face is not visible.',
+  multiple_faces: 'Warning: more than one face detected.',
+  head_turned: 'Warning: keep your head facing the screen.',
+  eyes_off_screen: 'Warning: keep your eyes on the screen.',
+  eyes_closed: 'Warning: keep your eyes open.',
+  camera_blocked: 'Warning: your camera is blocked or too dark.',
+};
+const RED_TOAST = {
+  duration: 7000,
+  style: { background: '#dc2626', color: '#fff', fontWeight: 600 },
+  iconTheme: { primary: '#fff', secondary: '#dc2626' },
+};
 const STEPS = ['Instructions', 'Device check', 'Photo verification', 'Record', 'Review'];
+
+// One red toast per violation type. If the tab is hidden, show it when the candidate returns.
+const pending = {};
+const showWarning = (type, message) => {
+  const waiting = type in pending;
+  pending[type] = message;
+  const show = () => {
+    if (document.hidden) return;
+    document.removeEventListener('visibilitychange', show);
+    toast.error(pending[type], { ...RED_TOAST, id: type });
+    delete pending[type];
+  };
+  if (!document.hidden) show();
+  else if (!waiting) document.addEventListener('visibilitychange', show);
+};
 
 const fmt = (s) => {
   const t = Math.max(0, Math.ceil(s));
@@ -400,7 +433,7 @@ function SecondaryButton({ className = '', ...props }) {
   return (
     <button
       {...props}
-      className={`px-5 py-3 rounded-xl bg-white text-slate-700 text-sm font-semibold border border-slate-300 transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:opacity-50 disabled:cursor-not-allowed ${className}`}
+      className={`px-5 py-3 rounded-xl bg-white text-slate-700 text-sm font-semibold border border-slate-300 transition-colors hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:opacity-50 disabled:cursor-not-allowed ${className}`}
     />
   );
 }
@@ -435,7 +468,6 @@ export default function RecordInterviewPage() {
 
   const [uploadTest, { isLoading }] = useUploadTestMutation();
   const [preTestVerification, { isLoading: isVerifying }] = usePreTestVerificationMutation();
-  const [reportViolation] = useReportViolationMutation();
   const { micTestActive, micTestPassed, micLevelRef, startMicTest, stopMicTest } = useMicTest({ mediaStreamRef, canvasRef });
   const { transcript, interim, startRecognition, stopRecognition, setTranscript, resetTranscript } = useSpeechToText();
 
@@ -451,7 +483,9 @@ export default function RecordInterviewPage() {
   const [recordedSeconds, setRecordedSeconds] = useState(0);
   const [confirmRetake, setConfirmRetake] = useState(false);
   const [submitted, setSubmitted] = useState(false);
-  const [tabSwitchCount, setTabSwitchCount] = useState(0);
+  const [proctorMessage, setProctorMessage] = useState('');
+  const [violationCount, setViolationCount] = useState(0);
+  const [proctorStarting, setProctorStarting] = useState(false);
   const [showTourGuide, setShowTourGuide] = useState(false);
 
   const elapsedRef = useRef(0);
@@ -460,8 +494,19 @@ export default function RecordInterviewPage() {
   const tickRef = useRef(null);
   const stopFlowRef = useRef(() => {});
   const submittingRef = useRef(false);
+  const proctorRef = useRef(null);
+  const autoSubmittedRef = useRef(false);
+  const reasonRef = useRef('');
+  const autoSubmitRef = useRef(() => {});
+  const lastBlobRef = useRef(null);
+  const blobWaiterRef = useRef(null);
+  const begunRef = useRef(false);
+  const [lockedReason, setLockedReason] = useState(null); // set when the server auto-submits
 
   const onRecordingStop = (blob) => {
+    lastBlobRef.current = blob;
+    blobWaiterRef.current?.(blob);
+    if (autoSubmittedRef.current) return;
     if (blob && blob.size > 0) toast.success('Recording saved. Review it before submitting.');
     else toast.error('No video data was captured. Please record again.');
   };
@@ -578,6 +623,10 @@ export default function RecordInterviewPage() {
 
     canvas.toBlob(async (blob) => {
       if (blob) {
+        if (!begunRef.current) {
+          const res = await fetch(`${apiBase}/candidate/begin_test`, { method: 'POST', credentials: 'include' }).catch(() => null);
+          begunRef.current = Boolean(res?.ok);
+        }
         const formData = new FormData();
         formData.append('file', blob, 'snapshot.png');
         try {
@@ -624,12 +673,94 @@ export default function RecordInterviewPage() {
     }
   };
 
+  // Face / tab monitoring. Returns false when recording must not start.
+  const startProctoring = async () => {
+    if (!proctorRef.current) {
+      proctorRef.current = createProctor({
+        apiBase,
+        onStatus: setProctorMessage,
+        onDetect: (type, n) => {
+          if (n) setViolationCount((c) => Math.max(c, n));
+          showWarning(type, n ? `${WARNINGS[type]} (${Math.min(n, 3)}/3)` : WARNINGS[type]);
+        },
+        onAutoSubmit: (reason) => autoSubmitRef.current(reason),
+      });
+    }
+    setProctorStarting(true);
+    try {
+      const { autoSubmitted } = await proctorRef.current.start(mediaStreamRef.current);
+      return !autoSubmitted;
+    } catch (e) {
+      if (e instanceof CalibrationError) {
+        toast.error(e.message);
+        return false;
+      }
+      if (e?.name === 'ModelLoadError') {
+        // Camera checks unavailable (e.g. blocked network): do not block the test.
+        console.error('Face detection unavailable', e);
+        toast('Camera checks are unavailable. Tab switching is still monitored.', { icon: 'ℹ️' });
+        return true;
+      }
+      throw e;
+    } finally {
+      setProctorStarting(false);
+      setProctorMessage('');
+    }
+  };
+
+  const exitFullscreen = () => { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); };
+
+  // The server closed the test (3 violations): lock the UI and UPLOAD the recording.
+  autoSubmitRef.current = async (reason) => {
+    if (autoSubmittedRef.current) return;
+    autoSubmittedRef.current = true;
+    reasonRef.current = reason;
+    toast.error('3rd violation: your test is being submitted.', RED_TOAST);
+    setLockedReason(reason || 'Violation limit reached');
+    setConfirmRetake(false);
+    if (submittingRef.current) return; // a manual upload is already running
+    const hasRecording = recording || lastBlobRef.current;
+    const ready = lastBlobRef.current
+      ? Promise.resolve(lastBlobRef.current)
+      : new Promise((resolve) => { blobWaiterRef.current = resolve; });
+    clearTick();
+    proctorRef.current?.stop();
+    stopRecording();
+    stopRecognition();
+    stopMicTest();
+    stopAllTracks();
+    exitFullscreen();
+    if (!hasRecording) {
+      proctorRef.current?.finish();
+      navigate('/cheating', { replace: true, state: { reason } });
+      return;
+    }
+    setStep(4);
+    uploadVideo(await ready);
+  };
+
+  // After a refresh, ask the server where this session stands.
+  useEffect(() => {
+    fetch(`${apiBase}/candidate/proctoring/status`, { credentials: 'include' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((res) => {
+        const d = res?.data;
+        if (!d) return;
+        setViolationCount(Math.max(d.tab_switch_count + d.fullscreen_exit_count, d.face_violation_count));
+        if (d.auto_submitted) navigate('/cheating', { replace: true, state: { reason: d.auto_submit_reason } });
+      })
+      .catch(() => {});
+  }, [navigate]);
+
   const startRecordingFlow = async () => {
+    // Must run directly in the click, before any await. iPhone Safari has no page fullscreen.
+    document.documentElement.requestFullscreen?.().catch(() => {});
+    lastBlobRef.current = null;
     try {
       if (!mediaStreamRef.current) await attachStream();
       setTranscript(''); resetTranscript();
       bankedRef.current = 0; elapsedRef.current = 0; setElapsed(0);
-      setTabSwitchCount(0); // Reset tab switch count on new recording
+      if (!(await startProctoring())) return;
       await startRecording();
       startRecognition();
       runTick();
@@ -650,6 +781,8 @@ export default function RecordInterviewPage() {
   const stopRecordingFlow = (auto = false) => {
     bankElapsed();
     clearTick();
+    proctorRef.current?.stop(); // before leaving fullscreen
+    exitFullscreen();
     setRecordedSeconds(Math.round(Math.min(bankedRef.current, MAX_SECONDS)));
     stopRecording();
     stopRecognition();
@@ -660,8 +793,8 @@ export default function RecordInterviewPage() {
   };
   stopFlowRef.current = stopRecordingFlow;
 
-  const handlePause = () => { bankElapsed(); clearTick(); pauseRecording(); stopRecognition(); };
-  const handleResume = () => { resumeRecording(); startRecognition(); runTick(); };
+  const handlePause = () => { bankElapsed(); clearTick(); pauseRecording(); stopRecognition(); proctorRef.current?.suspendFace(true); };
+  const handleResume = () => { resumeRecording(); startRecognition(); runTick(); proctorRef.current?.suspendFace(false); };
 
   /* ----- retake / upload ----- */
   const doRetake = () => {
@@ -669,19 +802,20 @@ export default function RecordInterviewPage() {
     setVideoURL(null);
     setTranscript(''); resetTranscript();
     bankedRef.current = 0; elapsedRef.current = 0; setElapsed(0); setRecordedSeconds(0);
-    setTabSwitchCount(0); // Reset tab switch count on retake
     setConfirmRetake(false);
     setStep(3);
   };
 
-  const uploadVideo = async () => {
-    if (!videoURL || !recordedBlob || isLoading || submittingRef.current) return;
+  const uploadVideo = async (arg) => {
+    const blob = arg instanceof Blob ? arg : lastBlobRef.current;
+    if (!blob || submittingRef.current) return;
     submittingRef.current = true;
-    const file = new File([recordedBlob], 'interview.webm', { type: 'video/webm' });
+    const file = new File([blob], blob.type === 'video/mp4' ? 'interview.mp4' : 'interview.webm', { type: blob.type });
     const formData = new FormData();
     formData.append('file', file);
     formData.append('candidate_session', candidateId);
     try {
+      await proctorRef.current?.flush(); // save pending violation screenshots first
       const result = await uploadTest(formData);
       if (result?.error) {
         toast.error(result?.error?.data?.detail ?? 'Upload failed. Please try again.');
@@ -689,8 +823,10 @@ export default function RecordInterviewPage() {
         return;
       }
       setSubmitted(true);
+      proctorRef.current?.finish();
       toast.success('Video uploaded successfully!');
-      setTimeout(() => navigate('/test-success'), 1500);
+      setTimeout(() => navigate(autoSubmittedRef.current ? '/cheating' : '/test-success',
+        { replace: true, state: { reason: reasonRef.current } }), 1500);
     } catch (err) {
       submittingRef.current = false;
       toast.error(err?.data?.detail ?? 'Something went wrong. Please try again.');
@@ -698,48 +834,12 @@ export default function RecordInterviewPage() {
   };
 
   // cleanup
-  useEffect(() => () => { clearTick(); stopAllTracks(); stopMicTest(); stopRecognition(); },
+  useEffect(() => () => { clearTick(); stopAllTracks(); stopMicTest(); stopRecognition(); proctorRef.current?.finish(); },
     // eslint-disable-next-line react-hooks/exhaustive-deps
     []);
 
   const goTo = (n) => { if (n !== 1 && n !== 2 && n !== 3) stopMicTest(); setStep(n); };
   const hasTranscript = Boolean(transcript?.trim());
-
-  // Tab switch detection - only active during recording step
-  useEffect(() => {
-    const handleVisibilityChange = async () => {
-      if (document.hidden && step === 3 && recording) {
-        const newCount = tabSwitchCount + 1;
-        setTabSwitchCount(newCount);
-
-        try {
-          await reportViolation({
-            violation_type: 'tab_switch',
-            detail: 'Candidate switched browser tab'
-          });
-          toast(`⚠ Tab switch detected — violation recorded (${newCount}/3)`, { icon: '⚠️' });
-        } catch (err) {
-          console.error('Failed to report violation:', err);
-        }
-
-        if (newCount >= 3) {
-          // Auto-submit and redirect to cheating page
-          stopRecordingFlow(true);
-          stopAllTracks();
-          navigate('/cheating');
-        }
-      }
-    };
-
-    if (step === 3) {
-      document.addEventListener('visibilitychange', handleVisibilityChange);
-    }
-
-    return () => {
-      document.removeEventListener('visibilitychange', handleVisibilityChange);
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [step, recording, tabSwitchCount, reportViolation, navigate]);
 
   /* ---------- steps ---------- */
 
@@ -778,6 +878,7 @@ export default function RecordInterviewPage() {
 
       <div className="mt-4 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-900">
         <strong>⚠️ Important:</strong> Do not switch browser tabs during recording. Tab switching will be tracked, and 3 violations will result in automatic disqualification.
+        <br />During recording your camera is monitored: keep your face visible, stay alone in the frame and look at the screen. Your face and eyes are analysed on your device, and a photo is saved for review when a violation occurs. By continuing you consent to this.
       </div>
 
       <div className="mt-8 flex justify-end">
@@ -981,11 +1082,11 @@ export default function RecordInterviewPage() {
             />
           </div>
 
-          {tabSwitchCount > 0 && (
+          {violationCount > 0 && (
             <span className={`px-2.5 py-0.5 rounded-lg text-xs font-semibold tabular-nums ${
-              tabSwitchCount >= 2 ? 'bg-red-100 text-red-800' : 'bg-amber-100 text-amber-800'
+              violationCount >= 2 ? 'bg-red-100 text-red-800' : 'bg-amber-100 text-amber-800'
             }`}>
-              Tab switches: {tabSwitchCount}/3
+              Violations: {violationCount}/3
             </span>
           )}
 
@@ -1011,8 +1112,8 @@ export default function RecordInterviewPage() {
           <div className="mt-3 flex flex-col sm:flex-row gap-3">
             {!recording ? (
               <>
-                <PrimaryButton className="flex-1" disabled={cameraState !== 'live'} onClick={startRecordingFlow}>
-                  Start recording
+                <PrimaryButton className="flex-1" disabled={cameraState !== 'live' || proctorStarting} onClick={startRecordingFlow}>
+                  {proctorStarting ? (proctorMessage || 'Preparing camera checks…') : 'Start recording'}
                 </PrimaryButton>
                 <SecondaryButton onClick={() => goTo(2)}>Back to photo verification</SecondaryButton>
               </>
@@ -1039,7 +1140,7 @@ export default function RecordInterviewPage() {
             <span className="text-xs text-slate-500">Gray text is still being processed</span>
           </div>
 
-          <div className="mt-3 flex-1 min-h-[220px] lg:min-h-80 max-h-[60vh] overflow-auto rounded-xl bg-slate-50 p-4 text-base leading-relaxed text-slate-800">
+          <div className="mt-3 flex-1 min-h-[220px] lg:min-h-[320px] max-h-[60vh] overflow-auto rounded-xl bg-slate-50 p-4 text-base leading-relaxed text-slate-800">
             {transcript || interim ? (
               <p className="whitespace-pre-wrap">{transcript}<span className="text-slate-400"> {interim}</span></p>
             ) : (
@@ -1098,7 +1199,7 @@ export default function RecordInterviewPage() {
               <div className="h-full w-1/3 bg-indigo-600 rounded-full motion-safe:animate-[pulse_1.2s_ease-in-out_infinite]" />
             </div>
           )}
-          <SecondaryButton className="w-full" disabled={isLoading || submitted} onClick={() => setConfirmRetake(true)}>
+          <SecondaryButton className="w-full" disabled={isLoading || submitted || Boolean(lockedReason)} onClick={() => setConfirmRetake(true)}>
             Retake recording
           </SecondaryButton>
         </Card>

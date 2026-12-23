@@ -132,6 +132,13 @@ export const userApi = api.injectEndpoints({
         body: data,
       }),
     }),
+    getProctoringStatus: builder.query({
+      query: () => ({
+        url: '/candidate/proctoring/status',
+        method: 'GET',
+        credentials: 'include',
+      }),
+    }),
   }),
 });
 
@@ -153,5 +160,6 @@ export const {
   useLazyRunCodingStatusQuery,
   useUploadTestMutation,
   useReportViolationMutation,
-  usePreTestVerificationMutation
+  usePreTestVerificationMutation,
+  useGetProctoringStatusQuery
 } = userApi;
