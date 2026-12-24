@@ -29,7 +29,7 @@ const DashboardLayout = lazy(() =>
 const AdminDashboard = lazy(() => import("./page/AdminboardPage"));
 const AdminSubscription = lazy(() => import("./page/AdminSubscription"));
 
-const RoleManagement = lazy(() => import("./page/vendor/role/RoleManagement"))
+const RoleManagement = lazy(() => import("./page/vendor/role/RoleManagement"));
 const SubscriptionList = lazy(() =>
   import("./components/admin/SubscriptionList")
 );
@@ -145,10 +145,10 @@ const PaymentFailed = lazy(() =>
 const Unauthorized = lazy(() => import("./libs/UnauthorizedPage"));
 const NotFound = lazy(() => import("./page/NotFound"));
 const SubvendorResetPassword = lazy(() => import("./page/subVendor/SubvendorResetPassword"));
-const ViewSubVendorDetails = lazy(() => import('./page/vendor/role/ViewSubVendor'))
+const ViewSubVendorDetails = lazy(() => import('./page/vendor/role/ViewSubVendor'));
 
-const DashboardSubVendorLayout = lazy(() => import('./components/subvendor/DashboardLayout/DashboardLayout'))
-const ProfileSection = lazy(() => import('./page/subVendor/SubVendorProfile'))
+const DashboardSubVendorLayout = lazy(() => import('./components/subvendor/DashboardLayout/DashboardLayout'));
+const ProfileSection = lazy(() => import('./page/subVendor/SubVendorProfile'));
 
 /* =========================
    Lazy Loaded Mentor Pages
@@ -164,6 +164,7 @@ const TrainerLogin = lazy(() => import('./page/trainer/Login'));
 const TrainerDashboard = lazy(() => import('./page/trainer/TrainerDashboard'));
 const TrainerBatches = lazy(() => import('./page/trainer/TrainerBatches'));
 const TrainerSessions = lazy(() => import('./page/trainer/TrainerSessions'));
+const TrainerAttendance = lazy(() => import('./page/trainer/TrainerAttendance')); // ← ADDED
 const TrainerMaterials = lazy(() => import('./page/trainer/TrainerMaterials'));
 const TrainerAssignments = lazy(() => import('./page/trainer/TrainerAssignments'));
 const TrainerResetPassword = lazy(() => import('./page/trainer/ResetPassword'));
@@ -177,7 +178,8 @@ const CampusTrainingSummary = lazy(() => import('./page/campus/CampusTrainingSum
 const CampusResetPassword = lazy(() => import('./page/campus/ResetPassword'));
 const CampusStudentManagement = lazy(() => import('./page/campus/StudentManagement'));
 
-const MentorResetPassword = lazy(() => import('./page/mentor/ResetPassword'))
+const MentorResetPassword = lazy(() => import('./page/mentor/ResetPassword'));
+
 /* =========================
    Lazy Loaded Student Pages
 ========================= */
@@ -202,6 +204,7 @@ const StudentRequestTest = lazy(() => import('./page/student/RequestTest'));
 const StudentTestHistory = lazy(() => import('./page/student/TestHistory'));
 const StudentResults = lazy(() => import('./page/student/Results'));
 const StudentCredits = lazy(() => import('./page/student/Credits'));
+
 /* =========================
    App Component
 ========================= */ //110011
@@ -489,6 +492,7 @@ function App() {
                     <Route path="profile" element={<MentorProfile />} />
                     <Route path="settings" element={<MentorSettings />} />
                   </Route>
+
                   {/* ===== Trainer Routes ===== */}
                   <Route
                     path="/trainer/*"
@@ -498,9 +502,11 @@ function App() {
                       </ProtectedRoute>
                     }
                   >
+                    <Route index element={<Navigate to="dashboard" replace />} />
                     <Route path="dashboard" element={<TrainerDashboard />} />
                     <Route path="batches" element={<TrainerBatches />} />
                     <Route path="sessions" element={<TrainerSessions />} />
+                    <Route path="attendance" element={<TrainerAttendance />} />
                     <Route path="materials" element={<TrainerMaterials />} />
                     <Route path="assignments" element={<TrainerAssignments />} />
                     <Route path="profile" element={<TrainerProfile />} />

@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { 
-  useListBatchesQuery, 
-  useEnrollStudentsMutation, 
+import {
+  useListBatchesQuery,
+  useEnrollStudentsMutation,
   useGetBatchEnrollmentsQuery,
   useDropEnrollmentMutation
 } from "../../../redux/services/trainingApi";
@@ -391,9 +391,9 @@ uuid-3`}
                     </td>
                     <td style={{ padding: "12px" }}>
                       {enrollment.status === "enrolled" && (
-                        <Button 
-                          icon={Trash2} 
-                          variant="danger" 
+                        <Button
+                          icon={Trash2}
+                          variant="danger"
                           size="sm"
                           onClick={() => handleDropEnrollment(enrollment.enrollment_id)}
                           disabled={isDropping}

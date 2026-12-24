@@ -7,6 +7,8 @@ import {
   useGetBatchEnrollmentsQuery,
   useGetBatchQuery,
   useDeleteBatchMutation,
+  useListProgramsQuery,
+  useListStaffQuery,
 } from "../../../redux/services/trainingApi";
 import { T } from "../../../components/admin/superadmin/SuperAdminDashboard";
 import {
@@ -213,7 +215,7 @@ export default function BatchesManagement() {
   const [formData, setFormData] = useState({
     program_id: "",
     name: "",
-    capacity: 30,
+    capacity: 0,
     start_date: "",
     end_date: "",
   });
@@ -224,6 +226,9 @@ export default function BatchesManagement() {
     page,
     limit: 20,
   });
+
+  const { data: programsData } = useListProgramsQuery();
+  const { data: staffData } = useListStaffQuery({ staff_type: "trainer", approval_status: "approved" });
 
   const [createBatch, { isLoading: isCreating }] = useCreateBatchMutation();
   const [updateBatch, { isLoading: isUpdating }] = useUpdateBatchMutation();
@@ -236,7 +241,7 @@ export default function BatchesManagement() {
       await createBatch(formData).unwrap();
       toast.success("Batch created successfully");
       setShowCreateModal(false);
-      setFormData({ program_id: "", name: "", capacity: 30, start_date: "", end_date: "" });
+      setFormData({ program_id: "", name: "", capacity: 0, start_date: "", end_date: "" });
       refetch();
     } catch (error) {
       toast.error(error.data?.detail || "Failed to create batch");
@@ -432,10 +437,9 @@ export default function BatchesManagement() {
           <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
             <div>
               <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: T.text, marginBottom: 6 }}>
-                Program ID *
+                Program *
               </label>
-              <input
-                type="text"
+              <select
                 required
                 value={formData.program_id}
                 onChange={(e) => setFormData({ ...formData, program_id: e.target.value })}
@@ -447,9 +451,16 @@ export default function BatchesManagement() {
                   background: T.bg,
                   fontSize: 13,
                   color: T.text,
+                  cursor: "pointer",
                 }}
-                placeholder="Enter program UUID"
-              />
+              >
+                <option value="">Select a program</option>
+                {programsData?.programs?.map((program) => (
+                  <option key={program.id} value={program.id}>
+                    {program.title}
+                  </option>
+                ))}
+              </select>
             </div>
             <div>
               <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: T.text, marginBottom: 6 }}>
@@ -549,10 +560,9 @@ export default function BatchesManagement() {
           <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
             <div>
               <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: T.text, marginBottom: 6 }}>
-                Trainer ID *
+                Trainer *
               </label>
-              <input
-                type="text"
+              <select
                 required
                 value={assignFormData.trainer_id}
                 onChange={(e) => setAssignFormData({ ...assignFormData, trainer_id: e.target.value })}
@@ -564,9 +574,18 @@ export default function BatchesManagement() {
                   background: T.bg,
                   fontSize: 13,
                   color: T.text,
+                  cursor: "pointer",
                 }}
-                placeholder="Enter trainer UUID"
-              />
+              >
+                <option value="">Select a trainer</option>
+                {staffData?.staff
+                  ?.filter((staff) => !staff.is_disabled)
+                  .map((trainer) => (
+                  <option key={trainer.id} value={trainer.id}>
+                    {trainer.name} ({trainer.email})
+                  </option>
+                ))}
+              </select>
             </div>
             <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
               <Button variant="secondary" onClick={() => setShowAssignModal(false)}>Cancel</Button>

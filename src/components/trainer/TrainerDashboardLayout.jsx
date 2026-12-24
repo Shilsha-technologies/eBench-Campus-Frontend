@@ -9,6 +9,7 @@ import { appPath } from "../../libs/appPath";
 import {
   useStaffProfileQuery,
   useStaffLogoutMutation,
+  useTrainerDashboardQuery,
 } from "../../redux/services/trainingApi";
 
 const NAV = [
@@ -21,6 +22,7 @@ const NAV = [
     items: [
       { id: "batches", label: "Batches", icon: "internship" },
       { id: "sessions", label: "Sessions", icon: "worklog" },
+      { id: "attendance", label: "Attendance", icon: "worklog" },
       { id: "materials", label: "Materials", icon: "assessment" },
       { id: "assignments", label: "Assignments", icon: "profile" },
     ],
@@ -38,6 +40,7 @@ const ALL_ITEMS = NAV.flatMap((g) => g.items);
 const TITLES = {
   batches: "Batches",
   sessions: "Sessions",
+  attendance: "Attendance",
   materials: "Materials",
   assignments: "Assignments",
 };
@@ -49,21 +52,24 @@ export default function TrainerDashboardLayout() {
   const navigate = useNavigate();
   const { pathname } = useLocation();
 
-  // Shared RTK cache with pages — no extra requests.
   const { data: profileRes } = useStaffProfileQuery();
+  const { data: dashRes } = useTrainerDashboardQuery();
   const fallback = useMentorAuth();
   const [staffLogout] = useStaffLogoutMutation();
 
-  const staff = profileRes?.profile ?? profileRes?.profile ?? null;
+  const staff = profileRes?.profile ?? null;
   const name = staff?.name || fallback.name || "Trainer";
   const email = staff?.email || fallback.email || "";
   const staffId = staff?.id || fallback.id || "";
-  const role = staff?.staff_type ? staff.staff_type[0].toUpperCase() + staff.staff_type.slice(1) : "Trainer";
+  const role = staff?.staff_type
+    ? staff.staff_type[0].toUpperCase() + staff.staff_type.slice(1)
+    : "Trainer";
 
-  // Hardcoded value - will be replaced with API integration later
-  const activeBatches = 3;
+  const activeBatches = dashRes?.summary?.active_batches;
 
-  const currentId = ALL_ITEMS.find((i) => pathname.includes(`/trainer/${i.id}`))?.id;
+  const currentId = ALL_ITEMS.find((i) =>
+    pathname.includes(`/trainer/${i.id}`)
+  )?.id;
   const title =
     ALL_ITEMS.find((i) => i.id === currentId)?.label ||
     TITLES[pathname.split("/trainer/")[1]?.split("/")[0]] ||
@@ -76,16 +82,17 @@ export default function TrainerDashboardLayout() {
 
   useEffect(() => {
     if (!menuOpen) return;
-    const close = (e) => !menuRef.current?.contains(e.target) && setMenuOpen(false);
+    const close = (e) =>
+      !menuRef.current?.contains(e.target) && setMenuOpen(false);
     document.addEventListener("mousedown", close);
     return () => document.removeEventListener("mousedown", close);
   }, [menuOpen]);
 
   const handleLogout = async () => {
     try {
-      await staffLogout().unwrap(); // Step 19: POST /staff/logout
+      await staffLogout().unwrap();
     } catch {
-      /* ignore network/logout errors — still clear client state */
+      /* ignore */
     }
     localStorage.clear();
     sessionStorage.clear();
@@ -113,7 +120,6 @@ export default function TrainerDashboardLayout() {
         />
       )}
 
-      {/* ── Sidebar ── */}
       <aside
         aria-label="Trainer navigation"
         className={`fixed top-0 left-0 h-full w-64 bg-linear-to-b from-[#0F2744] to-[#16355E] z-40 flex flex-col transition-transform duration-200 lg:translate-x-0 ${
@@ -147,7 +153,10 @@ export default function TrainerDashboardLayout() {
                       }`
                     }
                   >
-                    <Icon name={item.icon} className="w-[18px] h-[18px] shrink-0" />
+                    <Icon
+                      name={item.icon}
+                      className="w-[18px] h-[18px] shrink-0"
+                    />
                     {item.label}
                   </NavLink>
                 ))}
@@ -163,13 +172,14 @@ export default function TrainerDashboardLayout() {
             </div>
             <div className="min-w-0">
               <p className="text-sm font-semibold text-white truncate">{name}</p>
-              <p className="text-xs text-[#94B8D8] truncate">{staffId || email}</p>
+              <p className="text-xs text-[#94B8D8] truncate">
+                {staffId || email}
+              </p>
             </div>
           </div>
         </div>
       </aside>
 
-      {/* ── Main ── */}
       <div className="flex-1 flex flex-col min-w-0 lg:ml-64">
         <header className="sticky top-0 z-20 bg-white/85 backdrop-blur border-b border-[#E2EDF8] px-4 h-16 flex items-center gap-3">
           <button
@@ -204,13 +214,16 @@ export default function TrainerDashboardLayout() {
                 {initials(name)}
               </div>
               <div className="text-left">
-                <p className="text-sm font-semibold text-slate-900 leading-tight">{name}</p>
-                <p className="text-xs text-slate-500 truncate max-w-[140px]">{email}</p>
+                <p className="text-sm font-semibold text-slate-900 leading-tight">
+                  {name}
+                </p>
+                <p className="text-xs text-slate-500 truncate max-w-[140px]">
+                  {email}
+                </p>
               </div>
               <Icon name="chevronDown" className="w-4 h-4 text-slate-400" />
             </button>
 
-            {/* Mobile avatar only */}
             <button
               onClick={() => setMenuOpen((o) => !o)}
               aria-haspopup="menu"

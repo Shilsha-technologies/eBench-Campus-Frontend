@@ -1,115 +1,120 @@
+// src/pages/trainer/TrainerAssignments.jsx
 import { useState } from "react";
+import toast from "react-hot-toast";
+import {
+  useTrainerBatchesQuery,
+  useTrainerAssignmentsQuery,
+  useCreateAssignmentMutation,
+  useUpdateAssignmentMutation,
+  useDeleteAssignmentMutation,
+  useAssignmentSubmissionsQuery,
+  useGradeSubmissionMutation,
+  useCompleteEnrollmentMutation,
+} from "../../redux/services/trainingApi";
 import Card, { CardHeader } from "../../components/student/shared/Card";
 import Badge from "../../components/student/shared/Badge";
 import Button from "../../components/student/shared/Button";
 import Icon from "../../components/student/shared/Icon";
 import PageHeader from "../../components/student/shared/PageHeader";
-import { EmptyState } from "../../components/student/shared/States";
-import { initials } from "../../components/student/shared/format";
+import { EmptyState, ErrorState, PageLoader } from "../../components/student/shared/States";
+import { asArray, fmtDate, toastApiError } from "./trainerHelpers";
 
-// Hardcoded data - will be replaced with API integration later
-const MOCK_ASSIGNMENTS = [
-  {
-    id: 1,
-    title: "React Components Assignment",
-    description: "Build a reusable component library",
-    batch_name: "Full Stack Development",
-    assignment_type: "assignment",
-    due_date: "2024-01-25",
-    max_score: 100,
-    status: "active",
-  },
-  {
-    id: 2,
-    title: "Data Analysis Quiz",
-    description: "Test your Python data analysis skills",
-    batch_name: "Data Science Fundamentals",
-    assignment_type: "quiz",
-    due_date: "2024-01-28",
-    max_score: 50,
-    status: "active",
-  },
-  {
-    id: 3,
-    title: "Mobile App Project",
-    description: "Create a complete mobile application",
-    batch_name: "Mobile App Development",
-    assignment_type: "project",
-    due_date: "2024-02-15",
-    max_score: 200,
-    status: "closed",
-  },
-];
-
-const MOCK_SUBMISSIONS = [
-  { id: 1, student_name: "John Doe", submitted_at: "2024-01-24", score: null },
-  { id: 2, student_name: "Jane Smith", submitted_at: "2024-01-24", score: 85 },
-  { id: 3, student_name: "Bob Johnson", submitted_at: "2024-01-23", score: 92 },
-];
-
-const AssignmentCard = ({ assignment, onViewSubmissions, onClose, onDelete }) => {
-  return (
-    <li className="rounded-xl border border-[#E2EDF8] bg-white p-4 hover:border-[#B9D4F3] transition-colors">
-      <div className="flex items-start justify-between gap-3 mb-3">
-        <div className="flex-1 min-w-0">
-          <h3 className="font-semibold text-[#0F2744] truncate">{assignment.title}</h3>
-          <p className="text-xs text-slate-500 capitalize">{assignment.assignment_type}</p>
-        </div>
-        <Badge status={assignment.status} />
+/* ── Card ── */
+const AssignmentCard = ({ assignment, onSubmissions, onDelete }) => (
+  <li className="rounded-xl border border-[#E2EDF8] bg-white p-4 hover:border-[#B9D4F3] transition-colors">
+    <div className="flex items-start justify-between gap-3 mb-3">
+      <div className="flex-1 min-w-0">
+        <h3 className="font-semibold text-[#0F2744] truncate">{assignment.title}</h3>
+        <p className="text-xs text-slate-500 capitalize">
+          {assignment.assignment_type || assignment.type || "assignment"}
+        </p>
       </div>
+      <Badge status={assignment.status || "active"} />
+    </div>
 
-      <p className="text-sm text-slate-600 mb-3 line-clamp-2">
-        {assignment.description || "No description"}
-      </p>
+    <p className="text-sm text-slate-600 mb-3 line-clamp-2">
+      {assignment.description || "No description"}
+    </p>
 
-      <div className="flex items-center gap-4 text-xs text-slate-500 mb-3">
+    <div className="flex items-center gap-4 text-xs text-slate-500 mb-3">
+      <span className="flex items-center gap-1.5">
+        <Icon name="award" className="w-3.5 h-3.5 shrink-0" />
+        Max: {assignment.max_score ?? "—"}
+      </span>
+      {assignment.due_date && (
         <span className="flex items-center gap-1.5">
-          <Icon name="briefcase" className="w-3.5 h-3.5 shrink-0" />
-          {assignment.batch_name || "Batch"}
+          <Icon name="calendar" className="w-3.5 h-3.5 shrink-0" />
+          Due {fmtDate(assignment.due_date)}
         </span>
-        <span className="flex items-center gap-1.5">
-          <Icon name="award" className="w-3.5 h-3.5 shrink-0" />
-          Max: {assignment.max_score}
-        </span>
-      </div>
+      )}
+    </div>
 
-      <div className="text-xs text-slate-500 mb-4">
-        {assignment.due_date ? `Due: ${new Date(assignment.due_date).toLocaleDateString()}` : "No due date"}
-      </div>
+    <div className="flex gap-2 pt-3 border-t border-[#E2EDF8]">
+      <Button variant="secondary" size="sm" onClick={() => onSubmissions(assignment)}>
+        <Icon name="award" className="w-4 h-4 mr-1" /> Submissions
+      </Button>
+      <Button variant="ghost" size="sm" onClick={() => onDelete(assignment.id)}>
+        <Icon name="trash" className="w-4 h-4 mr-1" /> Delete
+      </Button>
+    </div>
+  </li>
+);
 
-      <div className="flex gap-2 pt-3 border-t border-[#E2EDF8]">
-        <Button variant="secondary" size="sm" onClick={() => onViewSubmissions(assignment)}>
-          <Icon name="award" className="w-4 h-4 mr-1" />
-          Submissions
-        </Button>
-        {assignment.status === "active" && (
-          <Button variant="ghost" size="sm" onClick={() => onClose(assignment.id)}>
-            <Icon name="check" className="w-4 h-4 mr-1" />
-            Close
-          </Button>
-        )}
-        <Button variant="ghost" size="sm" onClick={() => onDelete(assignment.id)}>
-          <Icon name="trash" className="w-4 h-4 mr-1" />
-          Delete
-        </Button>
-      </div>
-    </li>
-  );
-};
+/* ── Submissions modal ── */
+const SubmissionsModal = ({ isOpen, onClose, assignment }) => {
+  const [grades, setGrades] = useState({});
 
-const SubmissionsModal = ({ isOpen, onClose, assignment, submissions, onGrade }) => {
-  const [gradeData, setGradeData] = useState({});
+  const {
+    data: subRes,
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = useAssignmentSubmissionsQuery(assignment?.id, {
+    skip: !isOpen || !assignment?.id,
+  });
+
+  const [gradeSubmission, { isLoading: grading }] = useGradeSubmissionMutation();
+  const [completeEnrollment] = useCompleteEnrollmentMutation();
+
+  const submissions = asArray(subRes?.submissions);
 
   if (!isOpen) return null;
 
-  const handleGrade = (submissionId) => {
-    const score = gradeData[submissionId];
-    if (!score || score < 0 || score > assignment.max_score) {
-      alert(`Please enter a valid score (0-${assignment.max_score})`);
+  const submitGrade = async (sub) => {
+    const raw = grades[sub.id];
+    if (raw === undefined || raw === "") {
+      toast.error("Enter a score first");
       return;
     }
-    onGrade(submissionId, score);
-    setGradeData({ ...gradeData, [submissionId]: "" });
+    const score = Number(raw);
+    if (Number.isNaN(score) || score < 0 || score > (assignment.max_score ?? 100)) {
+      toast.error(`Score must be 0–${assignment.max_score ?? 100}`);
+      return;
+    }
+    try {
+      await gradeSubmission({ submissionId: sub.id, score }).unwrap();
+      toast.success("Submission graded");
+      setGrades((g) => ({ ...g, [sub.id]: "" }));
+      refetch();
+    } catch (err) {
+      toastApiError(err, "Failed to grade submission");
+    }
+  };
+
+  const completeStudent = async (sub) => {
+    if (!sub.enrollment_id) {
+      toast.error("No enrollment id available on this row");
+      return;
+    }
+    if (!confirm("Mark this training as completed for the student?")) return;
+    try {
+      await completeEnrollment(sub.enrollment_id).unwrap();
+      toast.success("Enrollment completed");
+      refetch();
+    } catch (err) {
+      toastApiError(err, "Failed to complete enrollment");
+    }
   };
 
   return (
@@ -122,61 +127,102 @@ const SubmissionsModal = ({ isOpen, onClose, assignment, submissions, onGrade })
         onClick={(e) => e.stopPropagation()}
       >
         <div className="px-6 py-4 border-b border-[#E2EDF8] flex items-center justify-between">
-          <h3 className="font-semibold text-[#0F2744]">Submissions - {assignment?.title}</h3>
-          <button onClick={onClose} className="p-2 rounded-lg hover:bg-slate-100 text-slate-500">
+          <h3 className="font-semibold text-[#0F2744]">
+            Submissions — {assignment?.title}
+          </h3>
+          <button
+            onClick={onClose}
+            className="p-2 rounded-lg hover:bg-slate-100 text-slate-500"
+          >
             <Icon name="close" className="w-5 h-5" />
           </button>
         </div>
+
         <div className="p-6 overflow-y-auto max-h-[calc(90vh-60px)]">
-          {submissions.length === 0 ? (
+          {isLoading ? (
+            <PageLoader rows={4} />
+          ) : isError ? (
+            <ErrorState error={error} onRetry={refetch} title="Couldn't load submissions" />
+          ) : submissions.length === 0 ? (
             <EmptyState
               icon="file"
               title="No submissions yet"
-              description="Students haven't submitted their work yet."
+              description="Students haven't submitted yet."
             />
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full">
                 <thead>
                   <tr className="border-b border-[#E2EDF8]">
-                    <th className="text-left py-3 px-4 text-xs font-semibold text-slate-500 uppercase tracking-wide">Student</th>
-                    <th className="text-left py-3 px-4 text-xs font-semibold text-slate-500 uppercase tracking-wide">Submitted</th>
-                    <th className="text-left py-3 px-4 text-xs font-semibold text-slate-500 uppercase tracking-wide">Score</th>
-                    <th className="text-left py-3 px-4 text-xs font-semibold text-slate-500 uppercase tracking-wide">Actions</th>
+                    {["Student", "Submitted", "Score", "Actions"].map((h) => (
+                      <th
+                        key={h}
+                        className="text-left py-3 px-4 text-xs font-semibold text-slate-500 uppercase tracking-wide"
+                      >
+                        {h}
+                      </th>
+                    ))}
                   </tr>
                 </thead>
                 <tbody>
-                  {submissions.map((submission) => (
-                    <tr key={submission.id} className="border-b border-[#E2EDF8]/50">
-                      <td className="py-3 px-4 font-medium text-[#0F2744]">{submission.student_name}</td>
-                      <td className="py-3 px-4 text-sm text-slate-600">
-                        {new Date(submission.submitted_at).toLocaleDateString()}
-                      </td>
-                      <td className="py-3 px-4 text-sm text-slate-600">
-                        {submission.score !== null ? `${submission.score}/${assignment?.max_score}` : "Not graded"}
-                      </td>
-                      <td className="py-3 px-4">
-                        {submission.score === null ? (
-                          <div className="flex gap-2 items-center">
-                            <input
-                              type="number"
-                              min="0"
-                              max={assignment?.max_score}
-                              placeholder="Score"
-                              value={gradeData[submission.id] || ""}
-                              onChange={(e) => setGradeData({ ...gradeData, [submission.id]: e.target.value })}
-                              className="w-16 px-2 py-1 border border-slate-300 rounded text-sm"
-                            />
-                            <Button variant="primary" size="sm" onClick={() => handleGrade(submission.id)}>
-                              Grade
-                            </Button>
-                          </div>
-                        ) : (
-                          <Badge status="completed" />
-                        )}
-                      </td>
-                    </tr>
-                  ))}
+                  {submissions.map((sub) => {
+                    const graded = sub.score != null || sub.grade != null;
+                    const score = sub.score ?? sub.grade;
+                    return (
+                      <tr key={sub.id} className="border-b border-[#E2EDF8]/50">
+                        <td className="py-3 px-4 font-medium text-[#0F2744]">
+                          {sub.student_name || "—"}
+                          {sub.student_email && (
+                            <div className="text-xs text-slate-500">
+                              {sub.student_email}
+                            </div>
+                          )}
+                        </td>
+                        <td className="py-3 px-4 text-sm text-slate-600">
+                          {fmtDate(sub.submitted_at)}
+                        </td>
+                        <td className="py-3 px-4 text-sm text-slate-600">
+                          {graded ? `${score}/${assignment?.max_score ?? "—"}` : "Not graded"}
+                        </td>
+                        <td className="py-3 px-4">
+                          {graded ? (
+                            <div className="flex items-center gap-2">
+                              <Badge status="completed" />
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => completeStudent(sub)}
+                              >
+                                Complete
+                              </Button>
+                            </div>
+                          ) : (
+                            <div className="flex gap-2 items-center">
+                              <input
+                                type="number"
+                                min="0"
+                                max={assignment?.max_score ?? 100}
+                                placeholder="Score"
+                                value={grades[sub.id] ?? ""}
+                                onChange={(e) =>
+                                  setGrades((g) => ({ ...g, [sub.id]: e.target.value }))
+                                }
+                                className="w-16 px-2 py-1 border border-slate-300 rounded text-sm"
+                              />
+                              <Button
+                                variant="primary"
+                                size="sm"
+                                onClick={() => submitGrade(sub)}
+                                loading={grading}
+                              >
+                                Grade
+                              </Button>
+                            </div>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>
@@ -187,8 +233,9 @@ const SubmissionsModal = ({ isOpen, onClose, assignment, submissions, onGrade })
   );
 };
 
-const CreateAssignmentModal = ({ isOpen, onClose, onCreate }) => {
-  const [formData, setFormData] = useState({
+/* ── Create modal ── */
+const CreateAssignmentModal = ({ isOpen, onClose, batches, onSubmit, saving }) => {
+  const [form, setForm] = useState({
     batch_id: "",
     title: "",
     description: "",
@@ -199,18 +246,16 @@ const CreateAssignmentModal = ({ isOpen, onClose, onCreate }) => {
 
   if (!isOpen) return null;
 
-  const handleSubmit = (e) => {
+  const submit = (e) => {
     e.preventDefault();
-    onCreate(formData);
-    setFormData({
-      batch_id: "",
-      title: "",
-      description: "",
-      assignment_type: "assignment",
-      due_date: "",
-      max_score: 100,
+    onSubmit({
+      batch_id: form.batch_id,
+      title: form.title.trim(),
+      description: form.description.trim() || undefined,
+      assignment_type: form.assignment_type,
+      due_date: form.due_date || undefined,
+      max_score: Number(form.max_score) || 100,
     });
-    onClose();
   };
 
   return (
@@ -224,42 +269,54 @@ const CreateAssignmentModal = ({ isOpen, onClose, onCreate }) => {
       >
         <div className="px-6 py-4 border-b border-[#E2EDF8] flex items-center justify-between">
           <h3 className="font-semibold text-[#0F2744]">Create Assignment</h3>
-          <button onClick={onClose} className="p-2 rounded-lg hover:bg-slate-100 text-slate-500">
+          <button
+            onClick={onClose}
+            className="p-2 rounded-lg hover:bg-slate-100 text-slate-500"
+          >
             <Icon name="close" className="w-5 h-5" />
           </button>
         </div>
         <div className="p-6 overflow-y-auto max-h-[calc(90vh-60px)]">
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form onSubmit={submit} className="space-y-4">
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">Batch *</label>
+              <label className="block text-sm font-medium text-slate-700 mb-1">
+                Batch *
+              </label>
               <select
-                value={formData.batch_id}
-                onChange={(e) => setFormData({ ...formData, batch_id: e.target.value })}
+                value={form.batch_id}
+                onChange={(e) => setForm({ ...form, batch_id: e.target.value })}
                 required
                 className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:border-[#2B7FFF]"
               >
-                <option value="">Select a batch...</option>
-                <option value="1">Full Stack Development</option>
-                <option value="2">Data Science Fundamentals</option>
-                <option value="3">Mobile App Development</option>
+                <option value="">Select a batch…</option>
+                {batches.map((b) => (
+                  <option key={b.id} value={b.id}>
+                    {b.name}
+                  </option>
+                ))}
               </select>
             </div>
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">Title *</label>
+              <label className="block text-sm font-medium text-slate-700 mb-1">
+                Title *
+              </label>
               <input
                 type="text"
-                value={formData.title}
-                onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+                value={form.title}
+                onChange={(e) => setForm({ ...form, title: e.target.value })}
                 required
                 className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:border-[#2B7FFF]"
-                placeholder="Assignment title"
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">Type *</label>
+              <label className="block text-sm font-medium text-slate-700 mb-1">
+                Type *
+              </label>
               <select
-                value={formData.assignment_type}
-                onChange={(e) => setFormData({ ...formData, assignment_type: e.target.value })}
+                value={form.assignment_type}
+                onChange={(e) =>
+                  setForm({ ...form, assignment_type: e.target.value })
+                }
                 required
                 className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:border-[#2B7FFF]"
               >
@@ -269,39 +326,50 @@ const CreateAssignmentModal = ({ isOpen, onClose, onCreate }) => {
               </select>
             </div>
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">Description</label>
+              <label className="block text-sm font-medium text-slate-700 mb-1">
+                Description
+              </label>
               <textarea
-                value={formData.description}
-                onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                value={form.description}
+                onChange={(e) => setForm({ ...form, description: e.target.value })}
                 rows={3}
-                className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:border-[#2B7FFF] resize-vertical"
-                placeholder="Assignment description"
+                className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:border-[#2B7FFF]"
               />
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">Due Date</label>
+                <label className="block text-sm font-medium text-slate-700 mb-1">
+                  Due Date
+                </label>
                 <input
                   type="date"
-                  value={formData.due_date}
-                  onChange={(e) => setFormData({ ...formData, due_date: e.target.value })}
+                  value={form.due_date}
+                  onChange={(e) => setForm({ ...form, due_date: e.target.value })}
                   className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:border-[#2B7FFF]"
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">Max Score</label>
+                <label className="block text-sm font-medium text-slate-700 mb-1">
+                  Max Score
+                </label>
                 <input
                   type="number"
-                  value={formData.max_score}
-                  onChange={(e) => setFormData({ ...formData, max_score: parseInt(e.target.value) })}
+                  value={form.max_score}
+                  onChange={(e) =>
+                    setForm({ ...form, max_score: e.target.value })
+                  }
                   min="1"
                   className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:border-[#2B7FFF]"
                 />
               </div>
             </div>
             <div className="flex gap-2 pt-2">
-              <Button variant="secondary" onClick={onClose}>Cancel</Button>
-              <Button variant="primary" type="submit">Create Assignment</Button>
+              <Button variant="secondary" type="button" onClick={onClose}>
+                Cancel
+              </Button>
+              <Button variant="primary" type="submit" loading={saving}>
+                Create Assignment
+              </Button>
             </div>
           </form>
         </div>
@@ -310,35 +378,48 @@ const CreateAssignmentModal = ({ isOpen, onClose, onCreate }) => {
   );
 };
 
+/* ── Page ── */
 export default function TrainerAssignments() {
-  const [showCreateModal, setShowCreateModal] = useState(false);
-  const [showSubmissionsModal, setShowSubmissionsModal] = useState(false);
+  const [selectedBatchId, setSelectedBatchId] = useState("");
+  const [showCreate, setShowCreate] = useState(false);
   const [selectedAssignment, setSelectedAssignment] = useState(null);
 
-  const handleCreateAssignment = (data) => {
-    console.log("Create assignment:", data);
-    // API call will be added later
+  const { data: batchesRes } = useTrainerBatchesQuery();
+  const batches = asArray(batchesRes?.batches);
+
+  const {
+    data: asgRes,
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = useTrainerAssignmentsQuery(selectedBatchId, { skip: !selectedBatchId });
+
+  const [createAssignment, { isLoading: creating }] = useCreateAssignmentMutation();
+  const [deleteAssignment] = useDeleteAssignmentMutation();
+
+  const assignments = asArray(asgRes?.assignments);
+
+  const handleCreate = async (payload) => {
+    try {
+      await createAssignment(payload).unwrap();
+      toast.success("Assignment created");
+      setShowCreate(false);
+      refetch();
+    } catch (err) {
+      toastApiError(err, "Failed to create assignment");
+    }
   };
 
-  const handleViewSubmissions = (assignment) => {
-    setSelectedAssignment(assignment);
-    setShowSubmissionsModal(true);
-  };
-
-  const handleCloseAssignment = (assignmentId) => {
-    console.log("Close assignment:", assignmentId);
-    // API call will be added later
-  };
-
-  const handleDeleteAssignment = (assignmentId) => {
-    if (!confirm("Are you sure you want to delete this assignment?")) return;
-    console.log("Delete assignment:", assignmentId);
-    // API call will be added later
-  };
-
-  const handleGrade = (submissionId, score) => {
-    console.log("Grade submission:", submissionId, score);
-    // API call will be added later
+  const handleDelete = async (id) => {
+    if (!confirm("Delete this assignment?")) return;
+    try {
+      await deleteAssignment(id).unwrap();
+      toast.success("Assignment deleted");
+      refetch();
+    } catch (err) {
+      toastApiError(err, "Failed to delete assignment");
+    }
   };
 
   return (
@@ -351,36 +432,70 @@ export default function TrainerAssignments() {
       <div className="max-w-6xl mx-auto">
         <PageHeader
           title="Assignments"
-          description="Create and manage student assignments"
+          description="Create and manage student assignments and quizzes"
           actions={
-            <Button variant="primary" onClick={() => setShowCreateModal(true)}>
-              <Icon name="plus" className="w-4 h-4 mr-1" />
-              Create Assignment
+            <Button
+              variant="primary"
+              onClick={() => setShowCreate(true)}
+              disabled={!selectedBatchId}
+            >
+              <Icon name="plus" className="w-4 h-4 mr-1" /> Create Assignment
             </Button>
           }
         />
 
         <Card>
           <CardHeader
-            title="All Assignments"
-            description={`${MOCK_ASSIGNMENTS.length} assignments created`}
+            title="Assignments"
+            description={
+              selectedBatchId
+                ? `${assignments.length} assignments in selected batch`
+                : "Pick a batch to view assignments"
+            }
           />
           <div className="p-5">
-            {MOCK_ASSIGNMENTS.length === 0 ? (
+            <div className="mb-4">
+              <label className="block text-sm font-medium text-slate-700 mb-1">
+                Batch
+              </label>
+              <select
+                value={selectedBatchId}
+                onChange={(e) => setSelectedBatchId(e.target.value)}
+                className="w-full max-w-md px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:border-[#2B7FFF]"
+              >
+                <option value="">Select a batch…</option>
+                {batches.map((b) => (
+                  <option key={b.id} value={b.id}>
+                    {b.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {!selectedBatchId ? (
               <EmptyState
                 icon="file"
-                title="No assignments found"
-                description="Create your first assignment to get started."
+                title="Choose a batch"
+                description="Select a batch above to see its assignments."
+              />
+            ) : isLoading ? (
+              <PageLoader rows={3} />
+            ) : isError ? (
+              <ErrorState error={error} onRetry={refetch} title="Couldn't load assignments" />
+            ) : assignments.length === 0 ? (
+              <EmptyState
+                icon="file"
+                title="No assignments yet"
+                description="Create your first assignment for this batch."
               />
             ) : (
               <ul className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-                {MOCK_ASSIGNMENTS.map((assignment) => (
+                {assignments.map((a) => (
                   <AssignmentCard
-                    key={assignment.id}
-                    assignment={assignment}
-                    onViewSubmissions={handleViewSubmissions}
-                    onClose={handleCloseAssignment}
-                    onDelete={handleDeleteAssignment}
+                    key={a.id}
+                    assignment={a}
+                    onSubmissions={setSelectedAssignment}
+                    onDelete={handleDelete}
                   />
                 ))}
               </ul>
@@ -390,17 +505,17 @@ export default function TrainerAssignments() {
       </div>
 
       <CreateAssignmentModal
-        isOpen={showCreateModal}
-        onClose={() => setShowCreateModal(false)}
-        onCreate={handleCreateAssignment}
+        isOpen={showCreate}
+        onClose={() => setShowCreate(false)}
+        batches={batches}
+        onSubmit={handleCreate}
+        saving={creating}
       />
 
       <SubmissionsModal
-        isOpen={showSubmissionsModal}
-        onClose={() => setShowSubmissionsModal(false)}
+        isOpen={!!selectedAssignment}
+        onClose={() => setSelectedAssignment(null)}
         assignment={selectedAssignment}
-        submissions={MOCK_SUBMISSIONS}
-        onGrade={handleGrade}
       />
     </div>
   );

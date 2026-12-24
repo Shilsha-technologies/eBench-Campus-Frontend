@@ -90,16 +90,16 @@ export const validateEmailByRole = (email, role) => {
       message: 'Please enter a valid email address'
     };
   }
-  
+
   const domain = extractDomain(email);
-  
+
   if (!domain) {
     return {
       isValid: false,
       message: 'Please enter a valid email address'
     };
   }
-  
+
   // Campus role - only allow work/business emails
   if (role === 'campus') {
     // Check if domain is in personal domains list
@@ -109,31 +109,22 @@ export const validateEmailByRole = (email, role) => {
         message: 'Please enter your work email address'
       };
     }
-    
+
     // Allow all other domains (assumed to be work domains)
     return {
       isValid: true,
       message: ''
     };
   }
-  
-  // Student role - only allow personal emails
+
+  // Student role - allow any valid email
   if (role === 'student') {
-    // Check if domain is in personal domains list
-    if (DOMAIN_CONFIG.PERSONAL_DOMAINS.includes(domain)) {
-      return {
-        isValid: true,
-        message: ''
-      };
-    }
-    
-    // Reject all other domains (assumed to be work domains)
     return {
-      isValid: false,
-      message: 'Please enter a valid personal email address'
+      isValid: true,
+      message: ''
     };
   }
-  
+
   // Default case - if role is not specified, accept valid email format
   return {
     isValid: true,

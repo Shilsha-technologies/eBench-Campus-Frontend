@@ -471,14 +471,6 @@ export default function CreateAccount() {
                     {errors.email.message}
                   </p>
                 )}
-                {watchedModule && (
-                  <p style={{ color: "#6B84A0", fontSize: 12, marginTop: 4 }}>
-                    {watchedModule === "campus"
-                      ? "Use your work email (e.g., work@company.com)"
-                      : "Use your personal email (e.g., personal@gmail.com)"
-                    }
-                  </p>
-                )}
               </div>
 
               {/* ── Password ── */}
