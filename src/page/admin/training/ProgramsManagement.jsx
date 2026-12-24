@@ -268,7 +268,7 @@ export default function ProgramsManagement() {
       }}>
         <div>
           <h1 style={{ color: T.text, fontWeight: 800, fontSize: 26, marginBottom: 4 }}>
-            <BookOpen size={28} style={{ color: T.accent, marginRight: 8 }} />
+            {/* <BookOpen size={28} style={{ color: T.accent, marginRight: 8 }} /> */}
             Programs Management
           </h1>
           <p style={{ color: T.textMuted, fontSize: 14 }}>

@@ -166,7 +166,7 @@ export default function ActivityLog() {
     limit: 20,
   });
 
-  // Mock activity data - replace with actual API call when available
+  // Mock activity data - replace with actual API call when available 
   const activities = [
     {
       id: "1",
@@ -241,7 +241,6 @@ export default function ActivityLog() {
       timestamp: "2026-12-21T09:55:00+00:00",
     },
   ];
-
   return (
     <div style={{ padding: "24px", fontFamily: "'DM Sans', sans-serif" }}>
       {/* Header */}
@@ -255,7 +254,7 @@ export default function ActivityLog() {
       }}>
         <div>
           <h1 style={{ color: T.text, fontWeight: 800, fontSize: 26, marginBottom: 4 }}>
-            <Activity size={28} style={{ color: T.accent, marginRight: 8 }} />
+            {/* <Activity size={28} style={{ color: T.accent, marginRight: 8 }} /> */}
             Activity Log
           </h1>
           <p style={{ color: T.textMuted, fontSize: 14 }}>

@@ -207,7 +207,7 @@ export default function StaffManagement() {
       }}>
         <div>
           <h1 style={{ color: T.text, fontWeight: 800, fontSize: 26, marginBottom: 4 }}>
-            <User size={28} style={{ color: T.accent, marginRight: 8 }} />
+            {/* <User size={28} style={{ color: T.accent, marginRight: 8 }} /> */}
             Staff Management
           </h1>
           <p style={{ color: T.textMuted, fontSize: 14 }}>

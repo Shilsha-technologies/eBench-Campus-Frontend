@@ -292,7 +292,7 @@ export default function MentorAssignment() {
       }}>
         <div>
           <h1 style={{ color: T.text, fontWeight: 800, fontSize: 26, marginBottom: 4 }}>
-            <Briefcase size={28} style={{ color: T.accent, marginRight: 8 }} />
+            {/* <Briefcase size={28} style={{ color: T.accent, marginRight: 8 }} /> */}
             Mentor Assignments
           </h1>
           <p style={{ color: T.textMuted, fontSize: 14 }}>
@@ -391,6 +391,10 @@ export default function MentorAssignment() {
       ) : assignmentsData?.assignments?.length === 0 ? (
         <div style={{
           padding: "60px",
+          display:'flex',
+          flexDirection:'column',
+          justifyContent:'center',
+          alignItems:'center',
           textAlign: "center",
           color: T.textMuted,
           background: T.surface,

@@ -301,7 +301,7 @@ export default function BatchesManagement() {
       }}>
         <div>
           <h1 style={{ color: T.text, fontWeight: 800, fontSize: 26, marginBottom: 4 }}>
-            <Layers size={28} style={{ color: T.accent, marginRight: 8 }} />
+            {/* <Layers size={28} style={{ color: T.accent, marginRight: 8 }} /> */}
             Batches Management
           </h1>
           <p style={{ color: T.textMuted, fontSize: 14 }}>

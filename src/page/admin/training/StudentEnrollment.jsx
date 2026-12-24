@@ -154,7 +154,7 @@ export default function StudentEnrollment() {
       }}>
         <div>
           <h1 style={{ color: T.text, fontWeight: 800, fontSize: 26, marginBottom: 4 }}>
-            <UserPlus size={28} style={{ color: T.accent, marginRight: 8 }} />
+            {/* <UserPlus size={28} style={{ color: T.accent, marginRight: 8 }} /> */}
             Student Enrollment
           </h1>
           <p style={{ color: T.textMuted, fontSize: 14 }}>

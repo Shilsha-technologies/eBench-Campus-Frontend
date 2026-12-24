@@ -7,6 +7,7 @@ import {
   Briefcase, RefreshCw
 } from "lucide-react";
 import toast from "react-hot-toast";
+import {useNavigate} from 'react-router-dom'
 
 const StatCard = ({ title, value, icon: Icon, color, trend }) => (
   <div style={{
@@ -77,6 +78,7 @@ const ActionCard = ({ title, description, icon: Icon, color, onClick }) => (
 export default function TrainingDashboard() {
   const { data, isLoading, error, refetch } = useGetTrainingDashboardQuery();
 
+  const navigate=useNavigate();
   useEffect(() => {
     if (error) {
       toast.error("Failed to load dashboard data");
@@ -117,7 +119,7 @@ export default function TrainingDashboard() {
             alignItems: "center",
             gap: 10
           }}>
-            <Crown size={28} style={{ color: T.gold }} />
+            {/* <Crown size={28} style={{ color: T.gold }} /> */}
             Training Operations Dashboard
           </h1>
           <p style={{ color: T.textMuted, fontSize: 14 }}>
@@ -184,42 +186,42 @@ export default function TrainingDashboard() {
                 description="Add new trainers or mentors"
                 icon={UserCheck}
                 color="#22c55e"
-                onClick={() => window.location.href = "/superadmin/training/staff"}
+                onClick={() => navigate("/superadmin/training-staff")}
               />
               <ActionCard
                 title="Create Program"
                 description="Define new training programs"
                 icon={BookOpen}
                 color="#3b82f6"
-                onClick={() => window.location.href = "/superadmin/training/programs"}
+                onClick={() => navigate("/superadmin/training-programs")}
               />
               <ActionCard
                 title="Create Batch"
                 description="Start a new training batch"
                 icon={Users}
                 color="#f59e0b"
-                onClick={() => window.location.href = "/superadmin/training/batches"}
+                onClick={() => navigate("/superadmin/training-batches")}
               />
               <ActionCard
                 title="Generate Recommendations"
                 description="Analyze candidate scores for training needs"
                 icon={TrendingUp}
                 color="#ef4444"
-                onClick={() => window.location.href = "/superadmin/training/recommendations"}
+                onClick={() => navigate("/superadmin/training-recommendations")}
               />
               <ActionCard
                 title="Assign Mentors"
                 description="Link mentors to students for internships"
                 icon={Briefcase}
                 color="#8b5cf6"
-                onClick={() => window.location.href = "/superadmin/training/mentor-assignments"}
+                onClick={() => navigate("/superadmin/training-mentor")}
               />
               <ActionCard
                 title="View Activity Log"
                 description="Audit trail of all training operations"
                 icon={Activity}
                 color="#06b6d4"
-                onClick={() => window.location.href = "/superadmin/training/activity"}
+                onClick={() => navigate("/superadmin/training-activity")}
               />
             </div>
           </div>
